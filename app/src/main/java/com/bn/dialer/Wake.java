@@ -30,6 +30,16 @@ final class Wake {
         }
     }
 
+    /**
+     * Normal offers: never wake or unlock. If the screen is off, only remember that the phone should go back
+     * to sleep once the USSD window closes (the phone may light the screen briefly while it dials).
+     */
+    static void markIfScreenOff(Context c) {
+        cancelLock();
+        PowerManager pm = (PowerManager) c.getApplicationContext().getSystemService(Context.POWER_SERVICE);
+        if (pm != null && !pm.isInteractive()) woke = true;
+    }
+
     /** Runs {@code proceed} once the phone is awake and unlocked (or straight away if it already is). */
     @SuppressWarnings("deprecation")
     static void begin(Context c, final Runnable proceed) {

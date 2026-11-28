@@ -225,6 +225,8 @@ public class Bridge {
     @JavascriptInterface
     public void dialUssdWake(final String code, final int simSlot, final boolean wake) {
         if (!wake) {
+            // Normal offers run as they are: no waking, no PIN, works with the screen off.
+            MAIN.post(() -> Wake.markIfScreenOff(ctx));
             dialUssd(code, simSlot);
             return;
         }

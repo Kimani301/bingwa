@@ -594,7 +594,13 @@ function normPhone(p){if(!p)return null;let d=String(p).replace(/\D/g,'');if(d.s
 const PH='((?:\\+?254|0)[17]\\d{8})';
 
 let seen=L('bs_seen',[]);
-const mpesaSender=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,'').includes('mpesa');
+/* only the genuine M-PESA sender name counts: not a phone number, not "MPESA-OFFER", not "FAKE-MPESA" */
+const mpesaSender=x=>/^\s*m-?pesa\s*$/i.test(String(x||''));
+/* the ONLY M-Pesa text Bn accepts as a sale, e.g.
+   UKP0C3I6JM Confirmed.on 25/11/26 at 12:22 PMKSH22.00 received from 254799296936 JANE WAMBUI KIMANI. New Account balance is KSH22.21. ...
+   anything else from M-Pesa (sent money, withdrawals, airtime, other receipts) is ignored and never saved. */
+const PAYSMS=/^\s*([A-Z0-9]{10})\s+Confirmed\.?\s*on\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+at\s+(\d{1,2}:\d{2}\s*[AP]M)\s*(?:KSH|KES)\s?([\d,]+(?:\.\d+)?)\s+received\s+from\s+((?:\+?254|0)[17]\d{8})\s+(.+?)\.?\s+New\s+Account\s+balance\s+is\s+(?:KSH|KES)\s?([\d,]+(?:\.\d+)?)/i;
+const isPaySms=b=>PAYSMS.test(String(b||''));
 function findPhone(t){const m=String(t).match(/(?:\+?254|\b0)[\s-]?[17](?:[\s-]?\d){8}/);return m?m[0]:null}
 /* catch-up: read M-Pesa texts straight from the phone inbox so none is missed, even if the live listener was asleep */
 let lastScan=0;
@@ -606,18 +612,18 @@ function catchUp(){
   let n=0;
   a.sort((x,y)=>x.t-y.t).forEach(m=>{
     const b=String(m.b||'');
-    if(!(/\bconfirmed\b/i.test(b)&&/\breceived\b/i.test(b)))return;
-    const code=(b.match(/\b(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10}\b/)||[])[0];
+    if(!isPaySms(b))return;
+    const code=(b.match(PAYSMS)||[])[1];
     if(!code||seen.includes(code)||sales.some(x=>x.code===code))return;
     if(first&&Date.now()-m.t>10*60e3){seen.push(code);W('bs_seen',seen.slice(-400));return}   /* first run: old texts are only marked as seen, never dialled */
-    n++;onSmsReceived(m.a,b,null);
+    n++;onSmsReceived(m.a,b,null,m.t);
   });
   if(n)addLog('Caught up '+n+' missed M-Pesa text'+(n>1?'s':''));
 }
 setTimeout(catchUp,2500);setInterval(catchUp,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)catchUp()});
 
-window.onSmsReceived=function(sender,body,slot){
+window.onSmsReceived=function(sender,body,slot,at){
   body=String(body||'');let m;
   if(cal&&/^ussd$/i.test(String(sender)))return calReply(body);
   if(balWait&&/^ussd$/i.test(String(sender))){
@@ -632,11 +638,12 @@ window.onSmsReceived=function(sender,body,slot){
   if(/recommendation for/i.test(body)&&(m=body.match(/for\s+(\S+)\s+submitted successfully/i)))return gotSubmitted(normPhone(m[1]),body);
   if(/purchased a gift bundle/i.test(body)&&(m=body.match(new RegExp('for\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body);
   if(/recommendation failed/i.test(body)){m=body.match(new RegExp(PH));return gotFail(m?normPhone(m[1]):null,body,/already been recommended/i.test(body)?'Customer already recommended':body.trim().slice(0,160))}
-  if(/\breceived\b/i.test(body)&&/\bconfirmed\b/i.test(body)){
-    if(!mpesaSender(sender))return addLog('Ignored payment text from '+sender);
+  if(mpesaSender(sender)){
+    if(!isPaySms(body))return addLog('Ignored an M-Pesa text that is not a till payment (not saved)');
     if(set.readSim!=='both'&&slot!=null&&String(slot)!==set.readSim)return addLog('Ignored payment text from SIM '+(+slot+1));
-    return gotPayment(body);
+    return gotPayment(body,at||Date.now());
   }
+  if(isPaySms(body))return addLog('Ignored payment text from '+sender+' (sender is not M-PESA)');
   if(/safaricom/i.test(String(sender))){
     const pm=findPhone(body),ph=pm?normPhone(pm):null;
     const t=ph&&sales.find(x=>x.phone===ph&&Date.now()-x.t<15*60000);
@@ -653,16 +660,35 @@ function smsName(body){
   const w=cut.split(/\s+/).filter(x=>/^[A-Za-z][A-Za-z.'\-]*$/.test(x));
   return w.slice(0,2).join(' ').replace(/[.\s]+$/,'').toLowerCase().replace(/(^|[ .'\-])([a-z])/g,(x,a,b)=>a+b.toUpperCase()).slice(0,40);
 }
-async function gotPayment(body){
-  const code=(body.match(/\b(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10}\b/)||[])[0]||('NOCODE'+uid());
+/* anti-fake checks on a payment text that already has the exact M-Pesa format.
+   1. the time written in the text must be close to when the text really arrived (stops replays of old texts)
+   2. the new till balance written in the text must follow from a balance we have seen before:
+      new balance - amount = an earlier balance. Someone editing or inventing a text cannot know your real till balance. */
+function fakeCheck(pay,at){
+  if(set.fakeGuard===false)return '';
+  const d=pay[2].split('/').map(Number),t=pay[3].match(/(\d{1,2}):(\d{2})\s*([AP])M/i);
+  if(t){
+    let h=+t[1]%12;if(/p/i.test(t[3]))h+=12;
+    const when=new Date(d[2]<100?2000+d[2]:d[2],d[1]-1,d[0],h,+t[2]).getTime();
+    if(Math.abs(when-at)>30*60e3)return 'the time in the text ('+pay[3].trim()+' '+pay[2]+') is not when it arrived';
+  }
+  const amount=parseFloat(pay[4].replace(/,/g,'')),bal=parseFloat(pay[7].replace(/,/g,'')),hist=L('bs_bal',[]);
+  if(hist.length&&!hist.some(b=>Math.abs(b+amount-bal)<0.02))return 'the till balance KSh '+bal+' does not follow your last balance';
+  return '';
+}
+const noteBal=b=>{const h=L('bs_bal',[]);h.push(b);W('bs_bal',h.slice(-40))};
+async function gotPayment(body,at){
+  const pay=String(body).match(PAYSMS);if(!pay)return;
+  const code=pay[1].toUpperCase();
   if(sales.some(s=>s.code===code)||seen.includes(code))return addLog('Duplicate ignored: '+code);seen.push(code);seen=seen.slice(-400);W('bs_seen',seen);
-  const am=body.match(/(?:Ksh|KES)\.?\s?([\d,]+(?:\.\d+)?)/i);
-  const pm=findPhone(body);
-  const amount=am?parseFloat(am[1].replace(/,/g,'')):0;
-  const phone=pm?normPhone(pm):null;
+  const amount=parseFloat(pay[4].replace(/,/g,''));
+  const phone=normPhone(pay[5]);
   if(window.Web&&await Web.claims(code,amount,phone))return addLog('Website payment '+code+' is handled by its web order');
+  const bal=parseFloat(pay[7].replace(/,/g,'')),why=fakeCheck(pay,at||Date.now());
   const o=offers.find(x=>offerLive(x)&&x.amount===amount);
   const s={id:uid(),code,amount,phone,client:smsName(body),name:o?o.name:'',ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now()};
+  if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
+  noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
   if(!phone)fail(s,'No valid phone number in the payment SMS');
   else if(!o)fail(s,'No active offer priced KSh '+amount);
@@ -712,10 +738,11 @@ function done(){nextAt=Date.now()+gapMs();save();pump();render()}
 /* ---------- dialing (one USSD at a time, no automatic retries) ---------- */
 let balWait=null,balTs=0,needBal=false,balAt=0,balTry=0;
 let cal=null,calQ=[],calSum=[],calIds=[];
-const SPD={fast:[100,150],balanced:[250,350],safe:[600,900]};/* [ms before each reply step, ms gap between customers] */
+const SPD={fast:[60,80],balanced:[120,150],safe:[350,500]};/* [ms before each reply step, ms gap between customers] */
 const spd=()=>SPD[set.speed]||SPD.balanced;
 if(set.gapV!==2){set.gap=2;set.gapV=2}
-const gapMs=()=>Math.max(spd()[1],Math.max(0,+(set.gap??3)||0)*1000);/* pause between one customer's codes and the next */
+let lastNormal=false;/* the last dial was a normal (single-code) offer */
+const gapMs=()=>lastNormal?Math.max(spd()[1],100):Math.max(spd()[1],Math.max(0,+(set.gap??3)||0)*1000);/* pause between one customer's codes and the next */
 let nextAt=0,pt=null;
 const simSlot=()=>set.dialSim==='auto'?-1:+set.dialSim;
 const busy=()=>!!balWait||!!cal||sales.some(s=>s.status==='dialing');
@@ -789,8 +816,8 @@ function ussdOne(s,txt){
   s.status='pending';s.ts=Date.now();done();
 }
 function dial(s){
-  s.status='dialing';s.reason='';delete s.soft;s.ts=Date.now();s.step=0;if(s.steps)s.balBefore=bal?bal.v:null;save();render();
-  if(hasBridge()){try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),true);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
+  lastNormal=!s.steps;s.status='dialing';s.reason='';delete s.soft;s.ts=Date.now();s.step=0;if(s.steps)s.balBefore=bal?bal.v:null;save();render();
+  if(hasBridge()){try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),!!s.steps);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
   else addLog('TEST MODE - would dial '+(s.steps?s.steps.join(' > '):s.ussd));
 }
 function pump(){
@@ -805,7 +832,9 @@ function pump(){
   if(q)dial(q)}
 function dialNow(id){
   const s=sales.find(x=>x.id===id);if(!s)return;
-  if((s.status==='failed'||s.status==='success')&&!confirm((s.soft?'This sale timed out waiting for Safaricom, but the customer may already have the bundle. Check with them first.\n\n':'')+'Dial again for '+s.phone+'?'))return;
+  if(s.held&&!confirm('This payment text was held because it may be fake:\n'+String(s.reason||'').replace(/^HELD, may be fake: /,'')+'\n\nOpen your M-Pesa app and check that '+s.code+' is a real payment of KSh '+s.amount+'. Dial this offer for '+s.phone+'?'))return;
+  if(s.held){if(s.bal!=null)noteBal(s.bal);delete s.held;s.reason=''}
+  else if((s.status==='failed'||s.status==='success')&&!confirm((s.soft?'This sale timed out waiting for Safaricom, but the customer may already have the bundle. Check with them first.\n\n':'')+'Dial again for '+s.phone+'?'))return;
   s.msg='';delete s.smsOk;delete s.smsDup;delete s.smsNo;
   if(!s.ussd){const o=offers.find(x=>x.amount===s.amount&&offerLive(x));if(!o||!s.phone)return toast('Still no active offer or number for this sale');build(s,o)}
   if(busy()){s.status='queued';s.reason='';save();render();return toast('Queued - another dial is running')}
@@ -831,7 +860,7 @@ const slowTick=()=>{
   save();pump();render();
 };
 setInterval(slowTick,5000);
-setInterval(pump,400);
+setInterval(pump,60);
 /* called by the Android service every second, so sales keep going with the screen off */
 let tkN=0;
 var updHas=false;
@@ -997,7 +1026,7 @@ function refreshBal(q){
   if(!hasBridge()){needBal=false;addLog('TEST MODE - would dial '+set.balCode);return say('Test mode: send a test balance SMS from Settings')}
   if(!q){needBal=false;balTry=0}
   balTs=Date.now();balWait=setTimeout(()=>{balWait=null;if(q)balFail('no reply from Safaricom');else{say('No balance reply. Try again.');render()}},60000);
-  try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),true);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
+  try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),false);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
   render();
 }
 
@@ -1073,11 +1102,16 @@ function sellNow(){
   if(!ph)return toast('Enter a valid number like 0712345678');
   if(BX('isBlocked',ph))return toast('This number is blocked');
   if(window.Team&&!Team.canDial())return toast('Sign in first');
+  /* another dial is running: do NOT record or queue anything, the seller just tries again in a moment */
+  if(busy())return toast('Another dial is in progress. Wait for it to finish, then tap Sell again. Nothing was recorded.');
+  /* the same offer to the same number is already on its way: stop accidental repeats */
+  const dup=sales.find(x=>x.phone===ph&&x.amount===o.amount&&Date.now()-x.t<15*60000&&['queued','dialing','pending','success'].includes(x.status));
+  if(dup&&!confirm('KSh '+o.amount+' for '+ph+' is already '+(dup.status==='success'?'sent':'in progress')+'. Send it again?'))return;
   const s={id:uid(),code:'SELL'+uid(),amount:o.amount,phone:ph,client:sellName.trim().slice(0,40),name:o.name,ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now(),manual:1};
   build(s,o);sales.unshift(s);addLog('Manual sale: '+o.name+' to '+ph);
   sellPhone='';sellName='';sellBuilt=false;sellId='';try{sdlg.close()}catch(e){}
   save();
-  if(busy())toast('Queued - another dial is running');else toast('Sending '+o.name+' to '+ph+'...');
+  toast('Sending '+o.name+' to '+ph+'...');
   pump();render();
 }
 
@@ -1188,7 +1222,8 @@ function offerRow(o){
     +'<button class="btn ico d" aria-label="Delete" title="Delete" onclick="delOffer(\''+o.id+'\')">\uD83D\uDDD1</button></div></li>';
 }
 const SAMPLES=[
-  ()=>['MPESA','QK'+Math.random().toString(36).slice(2,10).toUpperCase()+' Confirmed. Ksh20.00 received from 254712345678 JOHN DOE on 18/11/26 at 8:54 AM. New business balance is Ksh1,250.00.'],
+  ()=>['MPESA','Q'+Math.random().toString(36).slice(2,11).toUpperCase().padEnd(9,'7')+' Confirmed.on 25/11/26 at 12:22 PMKSH20.00 received from 254712345678 JOHN DOE KAMAU. New Account balance is KSH42.21. Transaction cost, KSH0.00.  Receiving payments of Ksh 500 & below in your Lipa na M-PESA till is now FREE!'],
+  ()=>['MPESA','UKP0C3I6JM Confirmed. Ksh500.00 sent to SHOP on 25/11/26 at 12:22 PM. New M-PESA balance is Ksh100.00.'],
   ()=>['Safaricom','Recommendation for 0712345678 submitted successfully. Keep selling!! Be a Bingwa Sokoni Champion.'],
   ()=>['Safaricom','Thank you for choosing Safaricom. You have purchased a gift bundle of 250 MBs for 0712345678. Continue connecting with Family & Friends!'],
   ()=>['Safaricom','Recommendation failed. The customer 0712345678 has already been recommended. Kindly recommend to another customer. Thank you'],
@@ -1253,7 +1288,7 @@ function settingsView(){
   <label class="f" for="wk">Shop key</label><input type="password" id="wk" autocomplete="off" value="${esc(set.webKey||'')}" onchange="set.webKey=this.value.trim();save();Web.sync()">
   <div class="btns"><button class="btn" onclick="Web.test()">Test connection</button></div></div>
   <div class="own"><h2>Data</h2><div class="btns"><button class="btn d" onclick="bnClearHist()">Clear sales history</button></div><p class="hint">The weekly chart on Home is not cleared by this. It starts fresh every Monday.</p></div>`,
-    dialing:`  <h2>Dialing speed</h2><label class="f" for="sp">How fast Bn sends each step and moves to the next customer</label>${sel('sp','speed',[['fast','Fast'],['balanced','Balanced (recommended)'],['safe','Careful (slow phones)']])}<p class="hint">Fast waits 0.1s between steps, Balanced 0.25s, Careful 0.6s. If your phone skips steps, pick a slower option.</p><label class="f" for="gap">Seconds to wait between customers</label><input type="number" id="gap" min="0" step="1" value="${set.gap??3}" onchange="set.gap=Math.max(0,+this.value||0);save()"><p class="hint">When payments arrive together, Bn finishes the first customer, waits this long, then starts the next, in the order they paid.</p>
+    dialing:`  <h2>Dialing speed</h2><label class="f" for="sp">How fast Bn sends each step and moves to the next customer</label>${sel('sp','speed',[['fast','Fast'],['balanced','Balanced (recommended)'],['safe','Careful (slow phones)']])}<p class="hint">Fast waits 0.06s between steps, Balanced 0.12s, Careful 0.35s. If your phone skips steps, pick a slower option.</p><label class="f" for="gap">Seconds to wait between customers</label><input type="number" id="gap" min="0" step="1" value="${set.gap??3}" onchange="set.gap=Math.max(0,+this.value||0);save()"><p class="hint">When payments arrive together, Bn finishes the first customer, waits this long, then starts the next, in the order they paid.</p><label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fg" ${set.fakeGuard!==false?'checked':''} onchange="set.fakeGuard=this.checked;save()" style="width:auto">Hold payment texts that look fake</label><p class="hint">Bn holds a payment text if its time is not when it arrived, or if its till balance does not follow your last real balance. Held payments are never dialed until you check your M-Pesa app and tap Retry.</p>
   <h2>Confirmation wait</h2><label class="f" for="wait">Minutes to wait for Safaricom's success message before marking a sale Failed</label><input type="number" id="wait" min="1" value="${set.wait}" onchange="set.wait=Math.max(1,+this.value||3);save()">
   <h2>Airtime balance</h2><label class="f" for="bc">USSD code that shows your airtime balance</label><input type="text" id="bc" value="${esc(set.balCode)}" onchange="set.balCode=this.value.trim();save()">
   <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ab" ${set.autoBal?'checked':''} onchange="set.autoBal=this.checked;save()" style="width:auto">Check balance after every sale</label>
@@ -1276,7 +1311,7 @@ function settingsView(){
   <div class="btns"><button class="btn" onclick="smsTest()">\uD83D\uDCE8 Send me a test</button></div></div></div>
 `,
     phone:`  <h2>USSD helper</h2><p class="hint" id="a11y"></p><div class="btns"><button class="btn" onclick="a11yRestart()">\uD83D\uDD04 Restart helper now</button></div>
-  <h2>Screen off</h2><p class="hint">When a customer pays while the phone is locked (any offer, normal or advanced), Bn wakes the screen, types your phone PIN or password, runs the codes, then locks the phone again. Works with a PIN or password (not pattern or fingerprint). The PIN is stored encrypted on this phone only.</p>
+  <h2>Screen off</h2><p class="hint">Normal offers run even when the screen is off, with no unlock needed. For advanced offers, when a customer pays while the phone is locked, Bn wakes the screen, types your phone PIN or password, runs the codes, then switches the screen off again. Works with a PIN or password (not pattern or fingerprint). The PIN is stored encrypted on this phone only.</p>
   <label class="f" for="pin">Phone PIN or password</label><input type="password" id="pin" autocomplete="off"><p class="hint" id="pinst"></p>
   <div class="btns"><button class="btn p" onclick="savePin()">Save</button><button class="btn" onclick="clearPin()">Remove</button><button class="btn" onclick="testWake()">\uD83E\uDDEA Test</button></div>
   <div class="own"><h2>Test an SMS</h2><div class="btns" style="flex-wrap:wrap"><button class="btn" onclick="fill(0)">Payment</button><button class="btn" onclick="fill(1)">Submitted</button><button class="btn" onclick="fill(2)">Success</button><button class="btn" onclick="fill(3)">Failed</button><button class="btn" onclick="fill(4)">USSD menu</button><button class="btn" onclick="fill(5)">Balance</button></div>
@@ -1298,7 +1333,7 @@ function a11yInfo(){
 function pinInfo(){
   const e=$('#pinst');if(!e)return;
   if(!hasBridge()||!NativeBridge.hasUnlockPin){e.textContent='Only available in the Android app.';return}
-  e.textContent=NativeBridge.hasUnlockPin()==='true'?'\u2705 PIN saved. Bn will wake and unlock the phone to run offers.':'Not set. Offers can fail while the screen is off.';
+  e.textContent=NativeBridge.hasUnlockPin()==='true'?'\u2705 PIN saved. Bn will wake and unlock the phone to run advanced offers.':'Not set. Advanced offers can fail while the screen is off (normal offers still run).';
 }
 function savePin(){
   const i=$('#pin'),v=i.value.trim();
