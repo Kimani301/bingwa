@@ -686,12 +686,15 @@ async function gotPayment(body,at){
   if(window.Web&&await Web.claims(code,amount,phone))return addLog('Website payment '+code+' is handled by its web order');
   const bal=parseFloat(pay[7].replace(/,/g,'')),why=fakeCheck(pay,at||Date.now());
   const o=offers.find(x=>offerLive(x)&&x.amount===amount);
+  /* only payments that match an offer price are taken (an offer that is paused or outside its hours still counts, so that sale is kept as Failed, never lost); anything else is ignored (no sale saved, no text sent to the customer).
+     The till balance is still noted when the text looks genuine, so the fake-text check keeps working for the next payment. */
+  if(!o&&set.onlyListed!==false&&!offers.some(x=>+x.amount===amount)){if(!why)noteBal(bal);return addLog('Ignored payment '+code+' KSh '+amount+': no offer is priced at that amount (not saved)')}
   const s={id:uid(),code,amount,phone,client:smsName(body),name:o?o.name:'',ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now()};
   if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
   noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
   if(!phone)fail(s,'No valid phone number in the payment SMS');
-  else if(!o)fail(s,'No active offer priced KSh '+amount);
+  else if(!o)fail(s,offers.some(x=>+x.amount===amount)?'The KSh '+amount+' offer is paused or outside its active hours. Payment kept, tap Retry once it is on':'No active offer priced KSh '+amount);
   else build(s,o);
   sales.unshift(s);addLog('Payment '+code+' KSh '+amount+' from '+(phone||'?'));
   if(phone&&!o)textClient(s,'nooffer');   /* paid an amount with no active offer: the customer is told instead of left waiting */
@@ -1300,6 +1303,7 @@ function settingsView(){
 `,
     texts:`  <div class="own"><h2>Customer messages</h2><p class="hint" style="margin-top:0">Bn texts the customer's number automatically. Use {amount}, {phone} and {name} in your message. Each text uses a little airtime from the SIM below.</p>
   <label class="tg"><span><b>Send messages to customers</b></span><input type="checkbox" ${set.smsAll!==false?'checked':''} onchange="set.smsAll=this.checked;save();document.getElementById('msgbody').classList.toggle('msgoff',!this.checked);toast(this.checked?'Customer messages ON':'Customer messages OFF')"><span class="sl"></span></label>
+  <label class="tg"><span>Only take payments that match an offer price</span><input type="checkbox" ${set.onlyListed!==false?'checked':''} onchange="set.onlyListed=this.checked;save()"><span class="sl"></span></label>
   <div id="msgbody" class="${set.smsAll===false?'msgoff':''}">
   <label class="tg"><span>Text after a successful sale</span><input type="checkbox" ${set.smsOn?'checked':''} onchange="set.smsOn=this.checked;save()"><span class="sl"></span></label>
   <textarea id="mo" rows="3" onchange="set.smsOk=this.value.trim();save()">${esc(set.smsOk)}</textarea>
