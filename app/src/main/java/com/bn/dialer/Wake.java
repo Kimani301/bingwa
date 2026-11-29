@@ -104,7 +104,14 @@ final class Wake {
     private static void lockNow() {
         lockTask = null;
         UssdService s = UssdService.inst;
-        if (s != null) s.lockNow();
+        if (s != null) {
+            if (woke) {
+                s.goHome();                       // close Bn and the dialer first, then lock
+                H.postDelayed(s::lockNow, 700);
+            } else {
+                s.lockNow();
+            }
+        }
         woke = false;
         H.postDelayed(() -> {
             if (wl != null && wl.isHeld()) wl.release();

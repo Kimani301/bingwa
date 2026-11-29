@@ -499,7 +499,9 @@ nav svg{width:46px;height:30px}
   <h2 id="dT" style="margin-top:0">Offer</h2>
   <input type="hidden" id="oId">
   <label class="f" for="oName">Name</label><input type="text" id="oName" placeholder="Bingwa 250MB - 24hrs">
-  <label class="f" for="oAmt">Price (KSh)</label><input type="number" id="oAmt" inputmode="numeric" placeholder="20">
+  <label class="f" for="oCost">Safaricom price (KSh) - what Safaricom charges you</label><input type="number" id="oCost" inputmode="decimal" step="any" min="0" placeholder="18" oninput="priceHint('o')">
+  <label class="f" for="oAmt">Set price (KSh) - what your customer pays</label><input type="number" id="oAmt" inputmode="decimal" step="any" min="0" placeholder="20" oninput="priceHint('o')">
+  <div id="oPH" class="hint" style="margin-top:6px"></div>
   <label class="f" for="oUssd">USSD code (use n where the phone number goes)</label><input type="text" id="oUssd" placeholder="*180*5*2*n*2*1#">
   <div class="btns"><button type="button" class="btn p" onclick="saveOffer()">Save offer</button><button type="button" class="btn" onclick="dlg.close()">Cancel</button></div>
 </dialog>
@@ -507,6 +509,10 @@ nav svg{width:46px;height:30px}
   <h2 id="aT" style="margin-top:0">Advanced offer</h2>
   <input type="hidden" id="aId">
   <label class="f" for="aName">Name</label><input type="text" id="aName" placeholder="Bingwa 250MB @ Ksh 20">
+  <label class="f" for="aCost">Safaricom price (KSh) - what Safaricom charges you</label><input type="number" id="aCost" inputmode="decimal" step="any" min="0" placeholder="Leave empty to read it when calibrating" oninput="priceHint('a')">
+  <label class="f" for="aAmt">Set price (KSh) - what your customer pays</label><input type="number" id="aAmt" inputmode="decimal" step="any" min="0" placeholder="Leave empty to read it from the name" oninput="priceHint('a')">
+  <div id="aPH" class="hint" style="margin-top:6px"></div>
+  <label class="f" for="aCat">Category</label><select id="aCat"><option value="tunukiwa">Tunukiwa (data)</option><option value="minutes">Minutes</option><option value="sms">SMS</option></select>
   <label class="f" for="aCode">Full USSD code</label><input type="text" id="aCode" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="*444*5*3*2*1*n*2#" oninput="advPreview()">
   <div id="aPrev" class="hint" style="margin-top:8px"></div>
   <div class="btns"><button type="button" class="btn p" onclick="saveAdv()">Save offer</button><button type="button" class="btn" onclick="adlg.close()">Cancel</button></div>
@@ -545,7 +551,10 @@ const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
 
 const DEF=[[19,'1GB - 1 hour',1],[20,'Bingwa 250MB - 24hrs',2],[48,'Bingwa 750MB - 24hrs',3],[49,'Bingwa 1.5GB - 3hrs',7],[51,'400MB - 7 days',4],[55,'Bingwa 1GB - till midnight',6],[99,'1.5GB - 24hrs',5]]
   .map(([a,n,k])=>({id:uid()+k,amount:a,name:n,ussd:'*180*5*2*n*'+k+'*1#',on:true}));
-let offers=L('bs_offers',DEF), sales=L('bs_sales',[]), set=Object.assign({auto:true,wait:3,gap:3,rate:10,balCode:'*144#',dialSim:'auto',readSim:'both',autoBal:true,theme:'light',speed:'balanced',smsOn:true,smsFailOn:true,smsSim:'auto',smsOk:'Your offer of Ksh{amount} has been successfully renewed.',smsNoOn:true,smsNo:'Hi, we received your payment of Ksh{amount} but we have no bundle at that price right now. Please contact us to get your bundle or a refund.',smsDup:'Hi, the number {phone} has already been recommended today. Kindly send a new number.'},L('bs_set',{})), bal=L('bs_bal',null), logs=L('bs_log',[]).filter(e=>e&&e.t>Date.now()-864e5), tab='home', per='today', sf='all', ot='normal';
+function balLoad(){const v=L('bs_bal',null);if(Array.isArray(v)){W('bs_tillbal',v.filter(x=>typeof x==='number'));try{localStorage.removeItem('bs_bal')}catch(e){}return null}return v&&typeof v==='object'?v:null}
+let ac='tunukiwa';const ACATS=[['tunukiwa','Tunukiwa (data)'],['minutes','Minutes'],['sms','SMS']],guessCat=n=>/sms/i.test(n)?'sms':/min/i.test(n)?'minutes':'tunukiwa';
+let offers=L('bs_offers',DEF), sales=L('bs_sales',[]), set=Object.assign({auto:true,wait:3,gap:3,rate:10,balCode:'*144#',dialSim:'auto',readSim:'both',autoBal:true,theme:'light',speed:'balanced',smsOn:true,smsFailOn:true,smsSim:'auto',smsOk:'Your offer of Ksh{amount} has been successfully renewed.',smsNoOn:true,smsNo:'Hi, we received your payment of Ksh{amount} but we have no bundle at that price right now. Please contact us to get your bundle or a refund.',smsDup:'Hi, the number {phone} has already been recommended today. Kindly send a new number.'},L('bs_set',{})), bal=balLoad(), logs=L('bs_log',[]).filter(e=>e&&e.t>Date.now()-864e5), tab='home', per='today', sf='all', ot='normal';
+offers.forEach(o=>{if(o&&o.adv&&!o.cat)o.cat=guessCat(o.name)});const advCat=o=>o.cat||guessCat(o.name);
 const save=()=>{try{syncDaily()}catch(e){}try{BX('custSync')}catch(e){}W('bs_offers',offers);W('bs_sales',sales.slice(0,500));W('bs_set',set);window.Team&&Team.dirty();window.Web&&Web.publishSoon()};
 /* weekly sales chart: kept apart from the sales list, so Clear sales history never wipes it. It starts fresh every Monday. */
 const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
@@ -688,12 +697,16 @@ function fakeCheck(pay,at){
     if(Math.abs(when-at)>30*60e3)return 'the time in the text ('+pay[3].trim()+' '+pay[2]+') is not when it arrived';
   }
   if(!pay[7])return '';
-  const amount=parseFloat(pay[4].replace(/,/g,'')),bal=parseFloat(pay[7].replace(/,/g,'')),hist=L('bs_bal',[]);
-  if(hist.length&&!hist.some(b=>Math.abs(b+amount-bal)<0.02))return 'the till balance KSh '+bal+' does not follow your last balance';
+  const amount=parseFloat(pay[4].replace(/,/g,'')),bal=parseFloat(pay[7].replace(/,/g,'')),hist=L('bs_tillbal',[]);
+  if(Array.isArray(hist)&&hist.length&&!hist.some(b=>Math.abs(b+amount-bal)<0.02))return 'the till balance KSh '+bal+' does not follow your last balance';
   return '';
 }
-const noteBal=b=>{if(!isFinite(b))return;const h=L('bs_bal',[]);h.push(b);W('bs_bal',h.slice(-40))};
+const noteBal=b=>{if(!isFinite(b))return;let h=L('bs_tillbal',[]);if(!Array.isArray(h))h=[];h.push(b);W('bs_tillbal',h.slice(-40))};
 async function gotPayment(body,at){
+  try{await gotPayment0(body,at)}
+  catch(e){const p=parsePay(body);if(p){seen=seen.filter(c=>c!==String(p[1]).toUpperCase());W('bs_seen',seen)}addLog('Payment could not be processed ('+(e&&e.message||e)+'). Bn will try again')}
+}
+async function gotPayment0(body,at){
   const pay=parsePay(body);if(!pay)return;
   const code=pay[1].toUpperCase();
   if(sales.some(s=>s.code===code)||seen.includes(code))return addLog('Duplicate ignored: '+code);seen.push(code);seen=seen.slice(-400);W('bs_seen',seen);
@@ -715,9 +728,9 @@ async function gotPayment(body,at){
   save();pump();render();
 }
 function fail(s,r){s.status='failed';s.reason=r;s.ts=Date.now();if(s.steps)endSession()}
-const open=(ph,sts)=>sales.slice().reverse().find(s=>sts.includes(s.status)&&(!ph||s.phone===ph));
+const open=(ph,sts)=>sales.slice().reverse().find(s=>!s.adv&&sts.includes(s.status)&&(!ph||s.phone===ph));   /* advanced sales are confirmed only by the airtime deduction, never by a Safaricom text */
 /* a sale that only timed out (no reply / no confirmation) is not really dead: a late Safaricom text can still settle it */
-function lateOpen(ph){return ph?sales.slice().reverse().find(s=>s.status==='failed'&&s.soft&&s.phone===ph&&Date.now()-s.ts<24*3600e3):null}
+function lateOpen(ph){return ph?sales.slice().reverse().find(s=>!s.adv&&s.status==='failed'&&s.soft&&s.phone===ph&&Date.now()-s.ts<24*3600e3):null}
 function gotSubmitted(ph,body){let s=open(ph,['dialing','queued','pending']);if(!s&&(s=lateOpen(ph))){delete s.soft;s.reason='';addLog('Late "submitted" reply for '+ph+': sale is waiting for confirmation again')}if(!s)return addLog('Submitted reply with no matching sale: '+ph);s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);s.status='pending';s.ts=Date.now();delete s.slow;done()}
 function gotSuccess(ph,body){let s=open(ph,['pending','dialing']),late=false;if(!s&&(s=lateOpen(ph)))late=true;if(!s)return addLog('Success reply with no matching sale: '+ph);if(body)s.msg=String(body).replace(/\s+/g,' ').trim().slice(0,400);s.status='success';s.reason='';delete s.soft;if(late){s.late=1;addLog('Late confirmation: '+ph+' was marked Failed but Safaricom confirmed it. Now Success - do not dial it again')}s.ts=Date.now();try{celebrate(s)}catch(e){}textClient(s,'ok');needBal=true;balAt=Date.now()+4000;done()}
 function gotFail(ph,body,r){let s=open(ph,['dialing','pending']);if(!s&&(s=lateOpen(ph)))delete s.soft;if(!s)return addLog('Failure reply with no matching sale: '+(ph||'?'));s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);fail(s,r);if(isDup(r))textClient(s,'dup');needBal=true;balAt=Date.now()+4000;done()}
@@ -764,7 +777,7 @@ let nextAt=0,pt=null;
 const simSlot=()=>set.dialSim==='auto'?-1:+set.dialSim;
 const busy=()=>!!balWait||!!cal||sales.some(s=>s.status==='dialing');
 function build(s,o){
-  s.name=o.name;s.oid=o.id;s.adv=!!o.adv;if(o.adv)s.cost=o.cost;else delete s.cost;
+  s.name=o.name;s.oid=o.id;s.adv=!!o.adv;if(o.cost!=null&&(o.adv||!o.autoCost))s.cost=o.cost;else delete s.cost;
   if(o.adv){s.steps=o.steps.map(t=>t.replace(/\bn\b/gi,s.phone));s.ussd=s.steps[0]}
   else{delete s.steps;s.ussd=o.ussd.replace(/\bn\b/i,s.phone)}
 }
@@ -800,7 +813,7 @@ function ussdStep(s,txt){
 let balSale=null,balSaleTry=0;
 function advCheckBalance(s){
   if(!hasBridge()||!set.balCode)return;/* test mode / no balance code: falls back to the old pending+timeout behaviour below */
-  balSale=s;balSaleTry=0;
+  balSale=s;balSaleTry=0;delete s.balChk;
   dialAdvBal(s);
 }
 function dialAdvBal(s){
@@ -814,16 +827,17 @@ function advBalResult(v){
   const s=balSale;balSale=null;
   if(!s||s.status!=='pending')return;
   if(v==null){
-    if(balSaleTry<2){balSaleTry++;addLog('Balance check for '+s.phone+' had no reply, retrying');balSale=s;return setTimeout(()=>dialAdvBal(s),5000)}
-    addLog('Could not confirm airtime deduction for '+s.phone+' - leaving it to time out or a Safaricom confirmation text');
-    return;
+    if(balSaleTry<3){balSaleTry++;addLog('Balance check for '+s.phone+' had no reply, retrying');balSale=s;return setTimeout(()=>dialAdvBal(s),5000)}
+    fail(s,'Could not check the airtime balance after the codes ran, so the deduction is unconfirmed. Check your airtime, then Retry only if nothing was deducted');s.soft=1;return done();
   }
   setBal(v);
-  if(s.balBefore==null||v<s.balBefore){
-    s.status='success';s.reason='';s.ts=Date.now();try{celebrate(s)}catch(e){}textClient(s,'ok');done();
-  }else{
-    fail(s,'Airtime balance unchanged - steps completed but nothing was deducted');done();
+  if(s.balBefore==null){fail(s,'No airtime balance was known before dialing, so the deduction could not be checked. Check your airtime');s.soft=1;return done()}
+  if(v<s.balBefore){
+    s.status='success';s.reason='';s.ts=Date.now();addLog('Airtime deducted for '+s.phone+': KSh '+s.balBefore+' to KSh '+v+'. Success');try{celebrate(s)}catch(e){}textClient(s,'ok');return done();
   }
+  /* Safaricom can take a few seconds to take the airtime: look again twice before calling it Failed */
+  if((s.balChk||0)<2){s.balChk=(s.balChk||0)+1;addLog('Airtime not deducted yet for '+s.phone+' (KSh '+v+'). Checking again in 10 seconds');balSale=s;balSaleTry=0;return setTimeout(()=>dialAdvBal(s),10000)}
+  fail(s,'Airtime was not deducted (KSh '+s.balBefore+' before, KSh '+v+' after). The offer did not go through');done();
 }
 function ussdOne(s,txt){
   s.msg=String(txt).replace(/\s+/g,' ').trim().slice(0,400);
@@ -837,6 +851,7 @@ function dial(s){
   if(hasBridge()){try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),!!s.steps);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
   else addLog('TEST MODE - would dial '+(s.steps?s.steps.join(' > '):s.ussd));
 }
+const balTried=new Set();
 function pump(){
   if(window.Team&&!Team.canDial())return;
   if(busy())return;
@@ -846,6 +861,7 @@ function pump(){
   /* customers first: the balance check waits until the queue is empty */
   if(needBal&&Date.now()>=balAt&&!q){if(set.autoBal&&hasBridge()){refreshBal(true);return}needBal=false}
   if(q&&BX('bnHold',q))return;
+  if(q&&q.steps&&hasBridge()&&set.balCode&&(!bal||Date.now()-bal.t>180000)&&!balTried.has(q.id)){balTried.add(q.id);refreshBal(true);return}   /* so the airtime deduction can be measured */
   if(q)dial(q)}
 function dialNow(id){
   const s=sales.find(x=>x.id===id);if(!s)return;
@@ -871,6 +887,9 @@ const slowTick=()=>{
       if(!s.steps)s.soft=1;              /* the dial may still have gone through: a late success text can fix this */
       forceEnd();                        /* close the stuck USSD window before the next customer */
       nextAt=Math.max(nextAt,now+gapMs()+1500);
+    }
+    else if(s.status==='pending'&&s.adv){
+      if(now-s.ts>5*60000){if(balSale===s)balSale=null;fail(s,'Could not confirm that airtime was deducted. Check your airtime before you retry');s.soft=1}
     }
     else if(s.status==='pending'&&now-s.ts>set.wait*60000){
       /* Safaricom's success text can come late: keep waiting, never mark Failed here. Only give up after 24 hours. */
@@ -1056,7 +1075,8 @@ const startOf=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i
 const PER={today:['Today',0],all:['All time',null]};
 function profitOf(x){
   if(x.adv===undefined){const o=offers.find(q=>q.name===x.name&&q.amount===x.amount)||offers.find(q=>q.amount===x.amount);x.adv=!!(o&&o.adv);if(o&&o.adv&&x.cost==null)x.cost=o.cost}
-  if(x.adv)return x.cost!=null?x.amount-x.cost:0;
+  if(x.cost!=null)return x.amount-x.cost;
+  if(x.adv)return 0;
   return x.amount*set.rate/100;
 }
 const fmt=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
@@ -1084,13 +1104,22 @@ const dlg=$('#dlg');
 function openOffer(id){
   const o=offers.find(x=>x.id===id)||{};
   $('#dT').textContent=id?'Edit offer':'Add offer';
-  $('#oId').value=id||'';$('#oName').value=o.name||'';$('#oAmt').value=o.amount||'';$('#oUssd').value=o.ussd||'';
-  dlg.showModal();
+  $('#oId').value=id||'';$('#oName').value=o.name||'';$('#oAmt').value=o.amount||'';$('#oCost').value=o.cost!=null?o.cost:'';$('#oUssd').value=o.ussd||'';
+  priceHint('o');dlg.showModal();
+}
+/* Set price = what the customer pays (offer.amount, matched against M-Pesa payments). Safaricom price = what Safaricom charges you (offer.cost); profit = set price - Safaricom price. */
+function costVal(sel){const t=$(sel).value.trim();if(t==='')return null;const c=+t;return c>=0?c:NaN}
+function priceHint(k){
+  const e=$('#'+k+'PH'),a=+$('#'+k+'Amt').value,c=costVal('#'+k+'Cost');
+  if(!e)return;
+  if(c===null||isNaN(c)||!(a>0)){e.textContent='';return}
+  const p=a-c;e.innerHTML=p<0?'<b style="color:var(--r,#c0392b)">Loss of KSh '+fmt(-p)+' per sale</b>':'Profit per sale: <b>KSh '+fmt(p)+'</b>';
 }
 function saveOffer(){
-  const name=$('#oName').value.trim(),amount=+$('#oAmt').value,ussd=$('#oUssd').value.trim(),id=$('#oId').value;
-  if(!name||!(amount>0)||!/\bn\b/i.test(ussd)||!/^\*.*#$/.test(ussd))return toast('Add a name, a price, and a code like *180*5*2*n*2*1#');
-  if(id){Object.assign(offers.find(x=>x.id===id),{name,amount,ussd})}else offers.push({id:uid(),name,amount,ussd,on:true});
+  const name=$('#oName').value.trim(),amount=+$('#oAmt').value,ussd=$('#oUssd').value.trim(),id=$('#oId').value,cost=costVal('#oCost');
+  if(!name||!(amount>0)||!/\bn\b/i.test(ussd)||!/^\*.*#$/.test(ussd))return toast('Add a name, a set price, and a code like *180*5*2*n*2*1#');
+  if(isNaN(cost))return toast('Enter a valid Safaricom price');
+  if(id){const o=offers.find(x=>x.id===id);Object.assign(o,{name,amount,ussd});if(cost===null)delete o.cost;else o.cost=cost}else{const o={id:uid(),name,amount,ussd,on:true};if(cost!==null)o.cost=cost;offers.push(o)}
   offers.sort((a,b)=>a.amount-b.amount);save();dlg.close();render();
 }
 function togOffer(id){const o=offers.find(x=>x.id===id);o.on=!o.on;save();render()}
@@ -1105,7 +1134,7 @@ function sellView(){
   const grp=(t,l)=>l.length?'<h2 style="margin-top:12px">'+t+'</h2><div class="pick">'+l.map(card).join('')+'</div>':'';
   const nor=all.filter(o=>!o.adv&&offerLive(o)),adv=all.filter(o=>o.adv);
   const rec=sales.slice(0,5);
-  return (nor.length||adv.length?grp('Offers',nor)+grp('Advanced offers',adv):'<p class="empty"><big></big>No active offers. Add or enable one in the Offers tab.</p>')
+  return (nor.length||adv.length?grp('Offers',nor)+ACATS.map(([k,l])=>grp('Advanced \u00B7 '+l,adv.filter(o=>advCat(o)===k))).join(''):'<p class="empty"><big></big>No active offers. Add or enable one in the Offers tab.</p>')
     +(rec.length?'<div class="hd"><h2>Latest</h2><button class="btn" onclick="tab=\'sales\';fresh=true;render()">View all</button></div><ul>'+rec.map(saleRow).join('')+'</ul>':'');
 }
 function sellPick(id){
@@ -1182,9 +1211,13 @@ function chgBanner(){
   const l=chgList();if(!l.length)return '';
   return '<div class="note own" role="alert"><b>\u26A0\uFE0F Safaricom changed the menu</b><br>'+l.map(o=>esc(o.name)).join(', ')+' '+(l.length>1?'were':'was')+' paused so no airtime is lost. Calibrate '+(l.length>1?'them':'it')+' again, then turn '+(l.length>1?'them':'it')+' back on.<div class="btns" style="margin-top:8px"><button class="btn p" onclick="tab=\'offers\';ot=\'adv\';fresh=true;render()">Open offers</button></div></div>';
 }
+function priceLine(o){
+  const c=o.cost!=null&&!(o.autoCost&&o.adv)?o.cost:null;
+  return '<div class="chips" style="margin-top:6px"><span class="sc n">Set KSh '+fmt(o.amount)+'</span>'+(c!==null?'<span class="sc">Safaricom KSh '+fmt(c)+'</span><span class="sc d">Profit KSh '+fmt(o.amount-c)+'</span>':'<span class="sc d">Safaricom price: not set</span>')+'</div>';
+}
 function advRow(o){
   const c=o.cal;
-  return '<li class="oc'+(o.on?'':' off')+'"><div class="oc-h"><div class="amt">'+o.amount+'<small>KSh</small></div><div class="mid"><b>'+esc(o.name)+'</b>'+calLine(o)+'</div>'+'<button type="button" class="osw'+(o.on?' on':'')+'" role="switch" aria-checked="'+o.on+'" aria-label="'+(o.on?'Turn off':'Turn on')+'" onclick="togOffer(\''+o.id+'\')"><i></i><span>'+(o.on?'ON':'OFF')+'</span></button>'+'</div>'+(o.chg&&!o.on?'<p class="note own" style="margin:8px 0 0">\u26A0\uFE0F '+esc(o.chg.why)+'. Paused. <a href="#" onclick="impGo();return false"><b>Find the updated USSD</b></a></p>':'')+stepChips(o)
+  return '<li class="oc'+(o.on?'':' off')+'"><div class="oc-h"><div class="amt">'+o.amount+'<small>KSh</small></div><div class="mid"><b>'+esc(o.name)+'</b>'+priceLine(o)+calLine(o)+'</div>'+'<button type="button" class="osw'+(o.on?' on':'')+'" role="switch" aria-checked="'+o.on+'" aria-label="'+(o.on?'Turn off':'Turn on')+'" onclick="togOffer(\''+o.id+'\')"><i></i><span>'+(o.on?'ON':'OFF')+'</span></button>'+'</div>'+(o.chg&&!o.on?'<p class="note own" style="margin:8px 0 0">\u26A0\uFE0F '+esc(o.chg.why)+'. Paused. <a href="#" onclick="impGo();return false"><b>Find the updated USSD</b></a></p>':'')+stepChips(o)
     +'<div class="oc-b own"><button class="btn p" onclick="calStart(\''+o.id+'\')">\uD83E\uDDEA Calibrate</button>'
     +(c&&c.trail?'<button class="btn" onclick="calShow(\''+o.id+'\')">\uD83D\uDCCB Steps</button>':'')
     +'<button class="btn" onclick="openAdv(\''+o.id+'\')">\u270F\uFE0F Edit</button>'+BX('hoursBtn',o)
@@ -1194,7 +1227,7 @@ const adlg=$('#adlg');
 function openAdv(id){
   const o=offers.find(x=>x.id===id)||{};
   $('#aT').textContent=id?'Edit advanced offer':'Add advanced offer';
-  $('#aId').value=id||'';$('#aName').value=o.name||'';$('#aCode').value=advCode(o.steps);advPreview();
+  $('#aId').value=id||'';$('#aName').value=o.name||'';$('#aAmt').value=o.amount||'';$('#aCost').value=o.cost!=null&&!o.autoCost?o.cost:'';priceHint('a');$('#aCat').value=o.cat||(id?guessCat(o.name):ac);$('#aCode').value=advCode(o.steps);advPreview();
   adlg.showModal();
 }
 /* *444*5*3*2*1*n*2#  ->  ["*444#","5","3","2","1","n","2"] */
@@ -1226,20 +1259,23 @@ function saveAdv(){
   const name=$('#aName').value.trim(),id=$('#aId').value;
   const steps=parseUssd($('#aCode').value);
   if(!name||!steps||!steps.some(x=>/^n$/i.test(x)))return toast('Add the offer name and its full USSD code like *444*5*3*n*2#');
-  let o,run=false;
+  let o,run=false;const cst=costVal('#aCost');
+  if(isNaN(cst))return toast('Enter a valid Safaricom price');
   if(id){
     o=offers.find(x=>x.id===id);run=advCode(o.steps)!==advCode(steps)||!o.cal;
-    Object.assign(o,{name,steps});delete o.expect;if(run)delete o.menus;if(run)delete o.cal;
+    const na=+$('#aAmt').value;if(na>0)o.amount=na;else if($('#aAmt').value.trim()!=='')return toast('Enter a valid set price');
+    if(cst!==null){o.cost=cst;delete o.autoCost}else if(!o.autoCost&&o.cost!=null){o.autoCost=true}
+    Object.assign(o,{name,steps,cat:$('#aCat').value});delete o.expect;if(run)delete o.menus;if(run)delete o.cal;
   }else{
-    let amount=priceIn(name);
+    let amount=+$('#aAmt').value;if(!(amount>0))amount=priceIn(name);
     if(!(amount>0)){const x=prompt('Price the customer pays for '+name+' (KSh)','');if(x===null)return;amount=+x;if(!(amount>0))return toast('Enter a valid price')}
-    o={id:uid(),name,amount,cost:amount,steps,adv:true,on:true,autoCost:true};offers.push(o);run=true;
+    o={id:uid(),name,amount,cost:cst!==null?cst:amount,steps,adv:true,cat:$('#aCat').value,on:true};if(cst===null)o.autoCost=true;offers.push(o);run=true;
   }
-  offers.sort((a,b)=>a.amount-b.amount);save();adlg.close();render();
+  ac=$('#aCat').value;offers.sort((a,b)=>a.amount-b.amount);save();adlg.close();render();
   if(run)setTimeout(()=>calStart(o.id),300);
 }
 function offerRow(o){
-  return '<li class="oc'+(o.on?'':' off')+'"><div class="oc-h"><div class="amt">'+o.amount+'<small>KSh</small></div><div class="mid"><b>'+esc(o.name)+'</b><div class="chips" style="margin-top:6px"><span class="sc d">'+esc(o.ussd)+'</span></div></div>'+'<button type="button" class="osw'+(o.on?' on':'')+'" role="switch" aria-checked="'+o.on+'" aria-label="'+(o.on?'Turn off':'Turn on')+'" onclick="togOffer(\''+o.id+'\')"><i></i><span>'+(o.on?'ON':'OFF')+'</span></button>'+'</div>'
+  return '<li class="oc'+(o.on?'':' off')+'"><div class="oc-h"><div class="amt">'+o.amount+'<small>KSh</small></div><div class="mid"><b>'+esc(o.name)+'</b>'+priceLine(o)+'<div class="chips" style="margin-top:6px"><span class="sc d">'+esc(o.ussd)+'</span></div></div>'+'<button type="button" class="osw'+(o.on?' on':'')+'" role="switch" aria-checked="'+o.on+'" aria-label="'+(o.on?'Turn off':'Turn on')+'" onclick="togOffer(\''+o.id+'\')"><i></i><span>'+(o.on?'ON':'OFF')+'</span></button>'+'</div>'
     +'<div class="oc-b own"><button class="btn p" onclick="openOffer(\''+o.id+'\')">\u270F\uFE0F Edit</button>'+BX('hoursBtn',o)
     +'<button class="btn ico d" aria-label="Delete" title="Delete" onclick="delOffer(\''+o.id+'\')">\uD83D\uDDD1</button></div></li>';
 }
@@ -1293,15 +1329,16 @@ function render(){
     v.innerHTML=seg(sf,[['all','All ('+sales.length+')'],['live','Live'+(nl?' ('+nl+')':'')],['success','Success ('+sales.filter(x=>x.status==='success').length+')'],['failed','Failed'+(nf?' ('+nf+')':'')]],'sf')+(sf==='failed'&&f.length?'<p class="hint" style="margin:8px 2px 0">\u26A0\uFE0F '+f.length+' failed'+(nr?' \u00B7 KSh '+fmt(sales.filter(x=>x.status==='failed'&&!x.refunded).reduce((a,x)=>a+x.amount,0))+' to give back or retry ('+nr+' not refunded yet)':'')+'. Tap a sale, then Retry or Refunded.</p>':'')+(f.length?'<ul>'+f.slice(0,150).map(saleRow).join('')+'</ul>':'<p class="empty"><big></big>'+(sales.length?(sf==='live'?'Nothing in progress right now.':'Nothing here.'):'No sales yet. Payments sent to your till will appear here.')+'</p>');
   }else if(tab==='offers'){
     if(ot==='imp')ot='adv';
-    const adv=ot==='adv',list=offers.filter(o=>!!o.adv===adv).sort((a,b)=>a.amount-b.amount||String(a.name).localeCompare(String(b.name))),act=list.filter(o=>o.on),off=list.filter(o=>!o.on),rowFn=adv?advRow:offerRow;
+    const adv=ot==='adv',list=offers.filter(o=>!!o.adv===adv&&(!adv||advCat(o)===ac)).sort((a,b)=>a.amount-b.amount||String(a.name).localeCompare(String(b.name))),act=list.filter(o=>o.on),off=list.filter(o=>!o.on),rowFn=adv?advRow:offerRow;
     const head=seg(ot,[['normal','Normal ('+offers.filter(o=>!o.adv).length+')'],['adv','Advanced ('+offers.filter(o=>o.adv).length+')']],'ot');
+    const sub=adv?seg(ac,ACATS.map(([k,l])=>[k,l+' ('+offers.filter(o=>o.adv&&advCat(o)===k).length+')']),'ac'):'';
     const paused=list.filter(o=>o.cal&&o.cal.state==='bad'&&!o.on).length;
     const tools='<div class="tools own"><button class="btn p" onclick="'+(adv?'openAdv()':'openOffer()')+'">+ Add offer</button>'+(adv?'<button class="btn" onclick="calAll()">\uD83E\uDDEA Calibrate all</button>':'')+'</div>';
     const info='';
-    v.innerHTML=head+chgBanner()+tools+(paused?'<p class="note">\u26A0\uFE0F '+paused+' offer'+(paused>1?'s were':' was')+' paused because calibration failed. Fix the code, then calibrate again.</p>':'')
+    v.innerHTML=head+sub+chgBanner()+tools+(paused?'<p class="note">\u26A0\uFE0F '+paused+' offer'+(paused>1?'s were':' was')+' paused because calibration failed. Fix the code, then calibrate again.</p>':'')
       +(act.length?'<div class="grp">Active \u00B7 '+act.length+'</div><ul>'+act.map(rowFn).join('')+'</ul>':'')
       +(off.length?'<div class="grp">Off \u00B7 '+off.length+'</div><ul>'+off.map(rowFn).join('')+'</ul>':'')
-      +(list.length?'':'<p class="empty"><big></big>No '+(adv?'advanced ':'')+'offers yet.</p>')+info;
+      +(list.length?'':'<p class="empty"><big></big>No '+(adv?'advanced '+(ACATS.find(x=>x[0]===ac)||['',''])[1]+' ':'')+'offers yet.</p>')+info;
   }else if(tab==='more'){const ae=document.activeElement,typing=v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing){if(BX('bnIsTeam')&&window.Team){Team.view();v.insertAdjacentHTML('afterbegin',BX('moreSeg'))}else v.innerHTML=BX('bnMore')}}
   else if(tab==='team'&&window.Team)Team.view();
   if(fresh){fresh=false;v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>v.classList.remove('anim'),900)}

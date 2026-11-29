@@ -266,6 +266,11 @@ public class UssdService extends AccessibilityService {
         }
     }
 
+    /** Leaves Bn and the dialer: back to the home screen. */
+    void goHome() {
+        performGlobalAction(GLOBAL_ACTION_HOME);
+    }
+
     void lockNow() {
         if (Build.VERSION.SDK_INT >= 28) performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
     }
