@@ -688,6 +688,7 @@ function smsName(body){
    2. the new till balance written in the text must follow from a balance we have seen before:
       new balance - amount = an earlier balance. Someone editing or inventing a text cannot know your real till balance. */
 function fakeCheck(pay,at){
+  return '';/* v1.51: anti-fake holds removed. Every payment text is accepted; nothing is held for a time or till-balance mismatch. */
   if(set.fakeGuard===false)return '';
   if(!pay[2]||!pay[3])return '';
   const d=pay[2].split('/').map(Number),t=pay[3].match(/(\d{1,2}):(\d{2})\s*([AP])M/i);
@@ -804,10 +805,11 @@ function ussdStep(s,txt){
     save();render();
     setTimeout(()=>{
       if(s.status!=='dialing'||s.step!==i)return;
+      addLog('Sale '+s.phone+': sending step '+(i+1)+' of '+s.steps.length+(i===s.steps.length-1?' (LAST step, runs in full on a real sale)':''));
       if(hasBridge()){try{NativeBridge.replyUssd(s.steps[i])}catch(e){fail(s,'Could not send step '+(i+1));return done()}}
       else addLog('TEST MODE - would reply: '+s.steps[i]);
     },spd()[0]);
-  }else{s.status='pending';endSession();advCheckBalance(s);done()}
+  }else{addLog('Sale '+s.phone+': all '+s.steps.length+' steps sent, final reply: '+txt.replace(/\s+/g,' ').slice(0,90));s.status='pending';endSession();advCheckBalance(s);done()}
 }
 /* ---------- advanced offers: confirm success by airtime deduction, not the gift-bundle SMS (that text is only sent for normal offers) ---------- */
 let balSale=null,balSaleTry=0;
@@ -865,7 +867,6 @@ function pump(){
   if(q)dial(q)}
 function dialNow(id){
   const s=sales.find(x=>x.id===id);if(!s)return;
-  if(s.held&&!confirm('This payment text was held because it may be fake:\n'+String(s.reason||'').replace(/^HELD, may be fake: /,'')+'\n\nOpen your M-Pesa app and check that '+s.code+' is a real payment of KSh '+s.amount+'. Dial this offer for '+s.phone+'?'))return;
   if(s.held){if(s.bal!=null)noteBal(s.bal);delete s.held;s.reason=''}
   else if((s.status==='failed'||s.status==='success')&&!confirm((s.soft?'This sale timed out waiting for Safaricom, but the customer may already have the bundle. Check with them first.\n\n':'')+'Dial again for '+s.phone+'?'))return;
   s.msg='';delete s.smsOk;delete s.smsDup;delete s.smsNo;
