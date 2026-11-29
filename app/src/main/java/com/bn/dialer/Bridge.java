@@ -120,6 +120,41 @@ public class Bridge {
         return out.toString();
     }
 
+    /** What the phone has delivered to Bn, plus the newest inbox texts, for the "Check SMS reading" button. */
+    @JavascriptInterface
+    public String smsDiag() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("recv", ctx.checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED);
+            o.put("read", ctx.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED);
+            SharedPreferences p = ctx.getSharedPreferences("bn_smslog", Context.MODE_PRIVATE);
+            o.put("count", p.getInt("n", 0));
+            o.put("live", new JSONArray(p.getString("l", "[]")));
+            JSONArray inbox = new JSONArray();
+            if (ctx.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED) {
+                Cursor c = ctx.getContentResolver().query(Uri.parse("content://sms/inbox"),
+                        new String[]{"address", "body", "date"}, null, null, "date DESC LIMIT 6");
+                if (c != null) {
+                    try {
+                        while (c.moveToNext()) {
+                            JSONObject r = new JSONObject();
+                            String body = c.getString(1) == null ? "" : c.getString(1).replaceAll("\\s+", " ");
+                            r.put("a", c.getString(0));
+                            r.put("b", body.substring(0, Math.min(90, body.length())));
+                            r.put("t", c.getLong(2));
+                            inbox.put(r);
+                        }
+                    } finally {
+                        c.close();
+                    }
+                }
+            }
+            o.put("inbox", inbox);
+        } catch (Exception ignored) {
+        }
+        return o.toString();
+    }
+
     /** Copies text (a client number) to the phone clipboard. */
     @JavascriptInterface
     public String copyText(final String t) {
