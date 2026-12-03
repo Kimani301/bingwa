@@ -259,12 +259,8 @@ public class Bridge {
 
     @JavascriptInterface
     public void dialUssdWake(final String code, final int simSlot, final boolean wake) {
-        if (!wake) {
-            // Normal offers run as they are: no waking, no PIN, works with the screen off.
-            MAIN.post(() -> Wake.markIfScreenOff(ctx));
-            dialUssd(code, simSlot);
-            return;
-        }
+        // v1.52: normal offers and balance checks wake and unlock the phone too (when it is asleep or locked),
+        // exactly like advanced offers, so every sale runs with the screen off. Needs the PIN saved in Settings > Screen off.
         MAIN.post(() -> Wake.begin(ctx, () -> dialUssd(code, simSlot)));
     }
 

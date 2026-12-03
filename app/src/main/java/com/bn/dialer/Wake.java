@@ -58,6 +58,7 @@ final class Wake {
             Bridge.toast(pin == null
                     ? "Screen is off: save your phone PIN in Settings > Screen off so Bn can unlock it"
                     : "Screen is off: turn on the Bn USSD helper so Bn can unlock the phone");
+            if (!pm.isInteractive()) woke = true;   // still put the phone back to sleep afterwards
             proceed.run();
             return;
         }

@@ -92,7 +92,7 @@ public class UssdService extends AccessibilityService {
             Bridge.js("window.onUssdResponse(" + Bridge.q(text) + ")");
             if (!sc.input) {
                 // Final message (no reply box): the page has been told, now close it.
-                h.postDelayed(this::dismiss, 80);
+                h.postDelayed(this::dismiss, 40);
             }
         } catch (Exception ignored) {
         }

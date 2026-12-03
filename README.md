@@ -4,7 +4,7 @@ Bn wraps the Bn web app (app/src/main/assets/index.html) in an Android app that 
 dial USSD codes, send step-by-step replies, and read payment SMS.
 
 ## How the screens are arranged
-- **Top bar** (green): airtime balance (tap to refresh) and the Auto-dial icon (gold = on).
+- **Top** (ledger style): a green bar with the Bn name, a gold rule and the Auto-dial button (gold = on), then a cream band with the airtime balance in serif figures (tap to refresh). The balance is refreshed after every sale.
 - **Home**: Total sales and Profit side by side with Today / All time above them, sales per day, recent activity (shows the client's name, taken from the M-Pesa message or typed on the Sell tab). The Failed card jumps to failed sales.
 - **Sell**: tap an offer, type the client's phone number (and optionally their name), tap Sell. The sale is dialed straight away,
   even if Auto-dial is off, and shows under Latest. Attendants can use it too.
@@ -85,6 +85,9 @@ After that Bn will:
 
 Without this one-time step Bn cannot do it and instead shows a "Bn helper is off" notification.
 The permission stays after app updates (same signing key), but is lost if you uninstall the app.
+
+## Selling while the screen is off
+From v1.52 normal offers and balance checks use the same wake and unlock as advanced offers, so save your PIN in Settings > Screen off for every offer to run with the phone locked.
 
 ## Selling advanced offers while the screen is off
 Open Bn > Settings > **Screen off**, type your phone PIN or password and tap Save (it is stored
