@@ -142,3 +142,24 @@ Edit `app/src/main/assets/index.html` on GitHub and commit. A new APK is built a
 - **Screen off**: both normal and advanced offers wake and unlock the phone (needs the PIN saved in Settings > Phone > Screen off), run the code, then lock it again.
 - **Speed**: Balanced is now 0.4 s between steps and 0.6 s between customers (Fast 0.15 / 0.25, Careful 1 / 1.6). A normal offer no longer waits for
   Safaricom's confirmation text before the next customer starts; it only waits for the USSD reply.
+
+## Menu changes (v1.53)
+An advanced offer is paused for a changed menu only after Bn has seen the same new menu twice (once in a sale, once in its own re-check). One odd reply never pauses an offer. Calibration pauses an offer only after two real failures in a row. Deleting an offer no longer asks for a PIN.
+
+## Repeat purchases (v1.54)
+A number's first delivered purchase of the day earns commission. Any later purchase by the same number the same day is still a sale (it counts in Total sales and shows a 'Repeat, no commission' tag) but adds no profit. The airtime-hold check also treats it as full price.
+
+## No-commission replies (v1.55)
+When Safaricom replies 'You have successfully recommended ... You will not earn commission ... already been recommended today', Bn marks the sale Success (screen reply or SMS), adds no profit and tags it 'Repeat, no commission'. The Total sales and Profit cards on Home are larger with leaf-shaped corners.
+
+## Normal offers only (v1.56)
+The repeat-purchase / no-commission rule applies to NORMAL offers only. Advanced offers always keep profit = your price minus Safaricom's price, even when the same number buys again.
+
+## Deleting needs no PIN (v1.57)
+Deleting an offer, deleting a sale and clearing the sales history no longer ask for the owner PIN (the normal 'Are you sure?' box still appears). The PIN is still used for switching offers on or off, changing prices, sending texts, export and restore.
+
+## Left menu (v1.58)
+The bottom tab bar is hidden. Tap the menu button at the top left to slide out Home, Sell, Sales, Offers, More and Settings. A red dot on the button shows when a tab has a notice (for example an update in Settings).
+
+## Best customer of the week (v1.59)
+Home shows the customer who spent the most on your till this week (paid sales only, totalled by phone number), with the next four underneath and last week's winner at the bottom. It resets every Monday and is not wiped by Clear sales history.

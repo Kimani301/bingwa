@@ -485,20 +485,49 @@ header .balband small{font-size:11px;font-weight:500;color:var(--mute);text-tran
 .per.lgtabs button{flex:none;min-height:34px;padding:4px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mute);font-size:14px;font-weight:500;box-shadow:none}
 .per.lgtabs button.on{background:none!important;color:var(--pr)!important;font-weight:600;border-bottom-color:var(--gold);box-shadow:none!important}
 [data-theme=dark] .per.lgtabs button.on{color:var(--g)!important}
-.stats.lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-.stats.lg .stat{background:var(--card);color:var(--ink);border-radius:0;box-shadow:none;padding:12px 14px;min-width:0;min-height:0}
-.stats.lg .stat+.stat{border-left:1px solid var(--line)}
-.stats.lg .stat small{font-size:12px;font-weight:500;color:var(--mute);opacity:1;text-transform:none;letter-spacing:0}
-.stats.lg .stat b{font:700 clamp(18px,5.6vw,23px)/1.15 var(--ledger);margin:4px 0 0;color:var(--ink);overflow-wrap:anywhere}
+.stats.lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 10px;border:0;border-radius:0;background:none;overflow:visible}
+.stats.lg .stat{position:relative;background:var(--card);color:var(--ink);padding:22px 16px 20px;min-width:0;min-height:112px;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:38px 8px 38px 8px;box-shadow:0 2px 0 var(--line)}
+.stats.lg .stat.s2{border-top-color:var(--g);border-radius:8px 38px 8px 38px}
+.stats.lg .stat small{font-size:13px;font-weight:500;color:var(--mute);opacity:1;text-transform:none;letter-spacing:0}
+.stats.lg .stat b{font:700 clamp(22px,7.4vw,31px)/1.1 var(--ledger);margin:8px 0 0;color:var(--ink);overflow-wrap:anywhere}
 .stats.lg .stat.s2 b{color:var(--g)}
+
+/* v1.58: bottom tab bar hidden. The tabs live in a slide-out menu on the left, opened by the menu button in the top bar. */
+header .brandline #mnu{flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;padding:0;position:relative}
+header .brandline #mnu svg{width:22px;height:22px}
+#mnu i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--r);border:2px solid #14532d;padding:0}
+#mnu i[hidden]{display:none}
+nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(78vw,290px);flex-direction:column;gap:4px;padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));border-radius:0 22px 22px 0;border:0;border-right:1px solid var(--line);box-shadow:8px 0 28px rgba(0,0,0,.28);background:var(--card);backdrop-filter:none;transform:translateX(-105%);transition:transform .22s ease;z-index:30;overflow-y:auto}
+body.mo nav#nav{transform:none}
+nav#nav:before{content:"Bn";display:block;font:700 22px/1.2 var(--ledger);color:var(--ink);padding:4px 10px 12px}
+nav#nav button{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;width:100%;padding:8px 10px;border-radius:14px;font-size:16px;font-weight:600;text-align:left}
+nav#nav button.on{background:var(--prs);color:var(--pr);font-weight:700}
+nav#nav button svg,nav#nav button.on svg{width:26px;height:26px;padding:0;background:none;box-shadow:none;border-radius:0;color:inherit;animation:none}
+nav#nav button i{position:static;margin-left:auto;border:0}
+#mbk{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:29;opacity:0;pointer-events:none;transition:opacity .22s}
+body.mo #mbk{opacity:1;pointer-events:auto}
+main,main[style]{padding-bottom:40px!important}
+@media(prefers-reduced-motion:reduce){nav#nav,#mbk{transition:none!important}}
+
+/* v1.59: best customer card */
+.bc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
+.bct{display:flex;align-items:center;gap:12px}
+.bcc{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#5b4300}
+.bcn{flex:1;min-width:0}.bcn b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcn small,.bca small{display:block;color:var(--mute);font-size:12px}
+.bca{text-align:right;flex:none}.bca b{display:block;font-size:17px;color:var(--pr)}
+.bcr{margin:12px 0 0;padding:10px 0 0 22px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
+.bcr li{padding:3px 0}.bcr li span:last-child{float:right;color:var(--ink)}.bcrn{display:inline-block;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.bcl{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.bcl b{color:var(--ink)}
+.bce{margin:0;padding:8px 0}
 </style>
 </head>
 <body>
 <header>
-  <div class="brandline"><span class="brandmark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 9.2a14 14 0 0 1 19 0"/><path d="M5.8 12.7a9.3 9.3 0 0 1 12.4 0"/><path d="M9.2 16.1a4.6 4.6 0 0 1 5.6 0"/><circle cx="12" cy="19.6" r="1.6" fill="#f59e0b" stroke="none"/></svg></span><span class="brandcopy"><b>Bn</b><small>SMART DATA SALES</small></span><label class="adp" aria-label="Auto-dial" title="Auto-dial"><input type="checkbox" id="auto"><span class="adpw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M17.7 6.8a8.5 8.5 0 1 1-11.4 0"/></svg></span><b id="adl">OFF</b></label></div>
+  <div class="brandline"><button type="button" id="mnu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="mnd" hidden></i></button><span class="brandmark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 9.2a14 14 0 0 1 19 0"/><path d="M5.8 12.7a9.3 9.3 0 0 1 12.4 0"/><path d="M9.2 16.1a4.6 4.6 0 0 1 5.6 0"/><circle cx="12" cy="19.6" r="1.6" fill="#f59e0b" stroke="none"/></svg></span><span class="brandcopy"><b>Bn</b><small>SMART DATA SALES</small></span><label class="adp" aria-label="Auto-dial" title="Auto-dial"><input type="checkbox" id="auto"><span class="adpw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M17.7 6.8a8.5 8.5 0 1 1-11.4 0"/></svg></span><b id="adl">OFF</b></label></div>
   <button class="bal balband" onclick="refreshBal()" aria-label="Check airtime balance"><span class="bk">Airtime balance</span><b id="balv"></b><span class="bn"><span class="rf" id="rf">&#8635;</span><small id="balt"></small></span></button>
 </header>
 <main id="view"></main>
+<div id="mbk"></div>
 <nav id="nav">
   <button data-t="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
   <button data-t="sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Sell</span></button>
@@ -592,8 +621,16 @@ const save=()=>{try{syncDaily()}catch(e){}try{BX('custSync')}catch(e){}W('bs_off
 /* weekly sales chart: kept apart from the sales list, so Clear sales history never wipes it. It starts fresh every Monday. */
 const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
 let daily=L('bs_daily',{});
+/* v1.59: best customer of the week. Kept apart from the sales list (like the chart), so Clear sales history never wipes it. Starts fresh every Monday; the finished week's winner is kept as 'last week'. */
+let wc=L('bs_wc',{ws:0,m:{}}),lastBest=L('bs_lb',null);
+function bestList(m){const g={};Object.values(m||{}).forEach(e=>{const k=e[0]||e[1]||'?',r=g[k]||(g[k]={ph:e[0]||'',nm:'',tot:0,n:0});if(e[1])r.nm=e[1];r.tot+=+e[2]||0;r.n++});return Object.values(g).sort((a,b)=>b.tot-a.tot||b.n-a.n)}
 function syncDaily(){
   const ws=weekStart();let ch=false;
+  {let c2=false;
+   if(!wc||typeof wc!=='object'||!wc.m){wc={ws:ws,m:{}};c2=true}
+   if(wc.ws!==ws){const l=bestList(wc.m);if(l.length){lastBest={ws:wc.ws,c:l[0]};W('bs_lb',lastBest)}wc={ws:ws,m:{}};c2=true}
+   sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!wc.m[x.id]){wc.m[x.id]=[x.phone||'',x.client||'',+x.amount||0];c2=true}});
+   if(c2)W('bs_wc',wc)}
   if(!daily||typeof daily!=='object'||Array.isArray(daily)){daily={};ch=true}
   Object.keys(daily).forEach(k=>{if(!daily[k]||daily[k][0]<ws){delete daily[k];ch=true}});
   sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!daily[x.id]){daily[x.id]=[x.t,x.amount];ch=true}});
@@ -692,7 +729,7 @@ window.onSmsReceived=function(sender,body,slot,at){
   if(/^ussd$/i.test(String(sender))){const a=sales.find(x=>x.status==='dialing');if(a)return a.steps?ussdStep(a,body):ussdOne(a,body)}
   if(/recommendation for/i.test(body)&&(m=body.match(/for\s+(\S+)\s+submitted successfully/i)))return gotSubmitted(normPhone(m[1]),body);
   if(/purchased a gift bundle/i.test(body)&&(m=body.match(new RegExp('for\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body);
-  if(/successfully\s+recommended\s+offer\s+to/i.test(body)&&(m=body.match(new RegExp('offer\\s+to\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body);
+  if(/successfully\s+recommended/i.test(body)&&(m=body.match(new RegExp('\\bto\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body,NOCOM.test(body));
   if(/recommendation failed/i.test(body)){m=body.match(new RegExp(PH));return gotFail(m?normPhone(m[1]):null,body,/already been recommended/i.test(body)?'Customer already recommended':body.trim().slice(0,160))}
   if(mpesaSender(sender)){
     if(!isPaySms(body))return addLog('Ignored an M-Pesa text that is not a till payment: '+body.replace(/\s+/g,' ').slice(0,110));
@@ -766,7 +803,11 @@ const open=(ph,sts)=>sales.slice().reverse().find(s=>!s.adv&&sts.includes(s.stat
 /* a sale that only timed out (no reply / no confirmation) is not really dead: a late Safaricom text can still settle it */
 function lateOpen(ph){return ph?sales.slice().reverse().find(s=>!s.adv&&s.status==='failed'&&s.soft&&s.phone===ph&&Date.now()-s.ts<24*3600e3):null}
 function gotSubmitted(ph,body){let s=open(ph,['dialing','queued','pending']);if(!s&&(s=lateOpen(ph))){delete s.soft;s.reason='';addLog('Late "submitted" reply for '+ph+': sale is waiting for confirmation again')}if(!s)return addLog('Submitted reply with no matching sale: '+ph);s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);s.status='pending';s.ts=Date.now();delete s.slow;done()}
-function gotSuccess(ph,body){let s=open(ph,['pending','dialing']),late=false;if(!s&&(s=lateOpen(ph)))late=true;if(!s)return addLog('Success reply with no matching sale: '+ph);if(body)s.msg=String(body).replace(/\s+/g,' ').trim().slice(0,400);s.status='success';s.reason='';delete s.soft;if(late){s.late=1;addLog('Late confirmation: '+ph+' was marked Failed but Safaricom confirmed it. Now Success - do not dial it again')}s.ts=Date.now();try{celebrate(s)}catch(e){}textClient(s,'ok');wantBal(4000);done()}
+function gotSuccess(ph,body,nc,sale){let s=sale||open(ph,['pending','dialing']),late=false;if(!s&&!nc&&(s=lateOpen(ph)))late=true;
+  if(!s&&nc){const r=sales.filter(x=>!x.adv&&x.phone===ph&&x.status==='success'&&Date.now()-x.ts<10*60000).sort((a,b)=>b.ts-a.ts)[0];if(r){r.nc=1;markRep(r);save();render();return addLog('No-commission note matched to the sale for '+ph)}}
+  if(!s&&(s=lateOpen(ph)))late=true;
+  if(!s)return addLog('Success reply with no matching sale: '+ph);
+  if(nc&&!s.adv)s.nc=1;if(body)s.msg=String(body).replace(/\s+/g,' ').trim().slice(0,400);s.status='success';s.reason='';delete s.soft;markRep(s);if(late){s.late=1;addLog('Late confirmation: '+ph+' was marked Failed but Safaricom confirmed it. Now Success - do not dial it again')}s.ts=Date.now();try{celebrate(s)}catch(e){}textClient(s,'ok');wantBal(4000);done()}
 function gotFail(ph,body,r){let s=open(ph,['dialing','pending']);if(!s&&(s=lateOpen(ph)))delete s.soft;if(!s)return addLog('Failure reply with no matching sale: '+(ph||'?'));s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);fail(s,r);if(isDup(r))textClient(s,'dup');wantBal(4000);done()}
 /* ---------- texts to the customer ---------- */
 const isDup=r=>/already\s+(?:been\s+)?recommended/i.test(String(r||''));
@@ -818,6 +859,10 @@ function build(s,o){
   if(o.adv){s.steps=o.steps.map(t=>t.replace(/\bn\b/gi,s.phone));s.ussd=s.steps[0]}
   else{delete s.steps;s.ussd=o.ussd.replace(/\bn\b/i,s.phone)}
 }
+/* v1.55: Safaricom now lets a number be recommended again the same day, but pays commission only the first time. That reply says "successfully recommended ... will not earn commission ... already been recommended today". It is a SUCCESS with no profit, never a failure. */
+const NOCOM=/(?:will\s+)?not\s+earn\s+(?:any\s+)?commission/i;
+const isNoCom=t=>/successfully\s+recommended/i.test(String(t||''))&&NOCOM.test(String(t||''));
+const failish=t=>FAILRE.test(t)&&!isNoCom(t);
 const FAILRE=/(invalid|incorrect|unable|insufficient|not (?:allowed|eligible|available|registered)|failed|error|connection problem|already|unsuccessful)/i;
 function endSession(){try{if(hasBridge()&&NativeBridge.endUssd)NativeBridge.endUssd()}catch(e){}}
 /* timed-out dial: make sure the USSD window really closes (also a stuck 'USSD code running' box) */
@@ -825,14 +870,20 @@ function forceEnd(){try{if(hasBridge()){if(NativeBridge.closeUssd)NativeBridge.c
 function ussdStep(s,txt){
   s.msg=String(txt).replace(/\s+/g,' ').trim().slice(0,400);
   addLog('USSD step '+(s.step+1)+' reply: '+txt.replace(/\s+/g,' ').slice(0,90));
-  if(FAILRE.test(txt)){const why=txt.replace(/\s+/g,' ').trim().slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');return done()}
+  if(failish(txt)){const why=txt.replace(/\s+/g,' ').trim().slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');return done()}
   if(s.step<s.steps.length-1){
     const o=offers.find(x=>x.id===s.oid)||offers.find(x=>x.adv&&x.name===s.name);
-    if(o&&o.menus&&o.menus[s.step]!=null&&menuSig(txt)!==o.menus[s.step]){
-      fail(s,'Menu changed - nothing was sent');
-      o.on=false;o.chg={t:Date.now(),why:'Menu changed'};o.cal={t:Date.now(),state:'bad',msg:'Menu changed',trail:(o.cal&&o.cal.trail)||[],paused:true};delete o.menus;
-      addLog('Menu changed at step '+(s.step+1)+' for '+o.name+'. Sale stopped, offer paused');
-      toast('Menu changed: '+o.name+' paused. Open Offers and calibrate it again.');save();return done();
+    if(o&&o.menus&&o.menus[s.step]!=null&&!(o.sus&&o.sus.done)&&menuSig(txt)!==o.menus[s.step]){
+      /* v1.52: one different screen is NOT proof the menu changed. Stop this sale (nothing is sent), then check the menu again. Only a second check that agrees pauses the offer. */
+      const live=menuSig(txt),wasMenu=String(o.menus[s.step]).includes('|')&&live.includes('|');
+      fail(s,wasMenu?'Menu looked different - nothing was sent. Bn is checking it again.':'Unexpected reply - nothing was sent');
+      if(wasMenu&&(!o.sus||Date.now()-o.sus.t>15*60000)){
+        o.sus={t:Date.now(),step:s.step,sig:live};
+        addLog('Menu looked different at step '+(s.step+1)+' for '+o.name+'. Sale stopped. Checking again before pausing anything');
+        if(!calQ.includes(o.id))calQ.push(o.id);
+        setTimeout(calNext,3000);
+      }
+      save();return done();
     }
   }
   s.step++;s.ts=Date.now();
@@ -871,7 +922,7 @@ function advBalResult(v){
   setBal(v);
   if(s.balBefore==null){fail(s,'No airtime balance was known before dialing, so the deduction could not be checked. Check your airtime');s.soft=1;return done()}
   if(v<s.balBefore){
-    s.status='success';s.reason='';s.ts=Date.now();addLog('Airtime deducted for '+s.phone+': KSh '+s.balBefore+' to KSh '+v+'. Success');try{celebrate(s)}catch(e){}textClient(s,'ok');return done();
+    s.status='success';s.reason='';s.ts=Date.now();markRep(s);addLog('Airtime deducted for '+s.phone+': KSh '+s.balBefore+' to KSh '+v+'. Success');try{celebrate(s)}catch(e){}textClient(s,'ok');return done();
   }
   /* Safaricom can take a few seconds to take the airtime: look again twice before calling it Failed */
   if((s.balChk||0)<2){s.balChk=(s.balChk||0)+1;addLog('Airtime not deducted yet for '+s.phone+' (KSh '+v+'). Checking again in 10 seconds');balSale=s;balSaleTry=0;return setTimeout(()=>dialAdvBal(s),10000)}
@@ -881,7 +932,8 @@ function ussdOne(s,txt){
   s.msg=String(txt).replace(/\s+/g,' ').trim().slice(0,400);
   const t=txt.replace(/\s+/g,' ').trim();
   addLog('USSD reply: '+t.slice(0,90));
-  if(FAILRE.test(t)){const why=t.slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');wantBal(4000);return done()}
+  if(isNoCom(t))return gotSuccess(s.phone,t,1,s);   /* success, no commission */
+  if(failish(t)){const why=t.slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');wantBal(4000);return done()}
   s.status='pending';s.ts=Date.now();wantBal(6000);done();
 }
 function dial(s){
@@ -965,22 +1017,24 @@ function menuSig(t){
   return L.length>=2?L.join('|'):n(String(t||'').trim().slice(0,400));
 }
 const PAYRE=/(airtime|m-?pesa|pay(?:ment)?\s*(?:with|method|using|via)|choose\s*payment)/i;
+const TRANS=/(connection problem|mmi|time ?out|timed out|no reply|not reply|try again|network|busy|unavailable|could not dial|could not send|cancel)/i;   /* network hiccups: never a reason to pause an offer */
 const normMenu=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
 function calStart(id,quiet){
   const o=offers.find(x=>x.id===id&&x.adv);if(!o){calQ=[];return}
   if(!hasBridge()||!NativeBridge.replyUssd){calQ=[];return toast('Calibrate only works in the Android app')}
   if(busy()){calQ=[];return toast('Another dial is running. Try again in a moment.')}
   let n=normPhone(set.calNum);
+  if(!n&&quiet&&o.sus){calQ=[];return}
   if(!n){
     const x=prompt('Your phone number','');
     if(x===null){calQ=[];return}
     n=normPhone(x);if(!n){calQ=[];return toast('Enter a valid number like 0712345678')}
     set.calNum=n;save();
   }
-  cal={o,quiet:!!quiet,steps:o.steps.map(t=>t.replace(/\bn\b/gi,n)),step:0,ts:Date.now(),trail:[]};
+  cal={o,quiet:!!quiet,verify:!!(o.sus&&!o.sus.done&&quiet),steps:o.steps.map(t=>t.replace(/\bn\b/gi,n)),step:0,ts:Date.now(),trail:[]};
   addLog('Calibrating '+o.name);
   toast('Calibrating '+o.name);
-  try{NativeBridge.dialUssd(cal.steps[0],simSlot())}catch(e){calEnd('fail','Could not dial: '+e)}
+  try{if(cal.verify&&NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(cal.steps[0],simSlot(),true);else NativeBridge.dialUssd(cal.steps[0],simSlot())}catch(e){calEnd('fail','Could not dial: '+e)}
   render();
 }
 function calReply(txt){
@@ -990,7 +1044,7 @@ function calReply(txt){
   const row={did:c.step===0?'Dialed '+c.steps[0]:'Sent '+c.steps[c.step],menu:String(txt).trim().slice(0,400)};
   c.trail.push(row);
   addLog('Calibrate step '+(c.step+1)+' reply: '+clean.slice(0,90));
-  if(FAILRE.test(clean)){row.bad=1;return calEnd('fail','Safaricom said: '+clean.slice(0,160))}
+  if(failish(clean)){row.bad=1;return calEnd('fail','Safaricom said: '+clean.slice(0,160))}
   c.step++;
   if(c.step<c.steps.length-1){            /* more steps to go, and the next one is not the last */
     const i=c.step;
@@ -1004,6 +1058,23 @@ function calEnd(kind,text){
   const c=cal;if(!c)return;
   cal=null;endSession();
   const o=c.o,last=c.steps[c.steps.length-1];
+  if(c.verify&&o.sus){
+    /* v1.52: second look at a menu that seemed different. Same as saved: false alarm. Same as the sale saw: confirmed, pause. Anything else: do not pause. */
+    let res='unclear';
+    if(kind==='reached'&&o.menus){
+      const rows=c.trail.filter(r=>!r.skip&&!r.bad),diff=[];
+      rows.forEach((r,i)=>{if(o.menus[i]!=null&&menuSig(r.menu)!==o.menus[i])diff.push(i)});
+      if(!diff.length)res='same';
+      else if(diff[0]===o.sus.step&&menuSig(rows[diff[0]].menu)===o.sus.sig)res='changed';
+    }
+    const stp=o.sus.step+1;
+    if(res==='same'){delete o.sus;o.cal={t:Date.now(),state:'ok',msg:'Checked again: the menu has not changed. Offer stays on.',trail:c.trail};addLog('Checked '+o.name+' again: menu unchanged. Offer kept on')}
+    else if(res==='changed'){o.on=false;o.chg={t:Date.now(),why:'Menu changed (confirmed)'};o.cal={t:Date.now(),state:'bad',msg:'Menu changed at step '+stp+' (seen twice, confirmed)',trail:c.trail,paused:true};delete o.menus;delete o.sus;addLog('Menu change CONFIRMED at step '+stp+' for '+o.name+'. Offer paused');toast('Menu changed: '+o.name+' paused. Open Offers and calibrate it again.')}
+    else{o.sus.done=1;o.sus.t=Date.now();o.cal=kind==='reached'?{t:Date.now(),state:'review',msg:'Ready to confirm',trail:c.trail}:{t:Date.now(),state:'bad',msg:text||'Could not check the menu',trail:c.trail};addLog('Could not confirm a menu change for '+o.name+'. Offer kept on')}
+    save();nextAt=Date.now()+spd()[1];
+    if(calQ.length)setTimeout(calNext,2500);
+    render();pump();return;
+  }
   let state,msg;
   if(kind==='reached'){
     c.trail.push({did:'Not sent: '+last,menu:'',skip:1});
@@ -1012,9 +1083,10 @@ function calEnd(kind,text){
     if(!c.trail.length||!c.trail[c.trail.length-1].bad)c.trail.push({did:'Stopped',menu:text,bad:1});
     state='bad';msg=text;
   }
-  o.cal={t:Date.now(),state,msg,trail:c.trail,rewake:!!(o.cal&&o.cal.paused)};
+  const prevN=(o.cal&&o.cal.state==='bad')?(o.cal.badN||1):0;
+  o.cal={t:Date.now(),state,msg,trail:c.trail,rewake:!!(o.cal&&o.cal.paused),badN:state==='bad'?prevN+1:0};
   let paused=false;
-  if(state==='bad'&&set.calOff!==false&&o.on){o.on=false;paused=true;o.cal.paused=true}
+  if(state==='bad'&&set.calOff!==false&&o.on&&o.cal.badN>=2&&!TRANS.test(String(msg))){o.on=false;paused=true;o.cal.paused=true}
   addLog('Calibrate '+o.name+': '+state.toUpperCase()+' - '+msg+(paused?' Offer paused.':''));
   save();nextAt=Date.now()+spd()[1];
   calSum.push(o.id);
@@ -1065,7 +1137,7 @@ function calCancel(id){
 }
 function calApprove(id,ok){
   const o=offers.find(x=>x.id===id);if(!o||!o.cal)return;
-  if(ok){o.menus=(o.cal.trail||[]).filter(r=>!r.skip&&!r.bad).map(r=>menuSig(r.menu));o.cal.state='ok';o.cal.t=Date.now();o.cal.msg='OK';if(o.autoCost){const tr=(o.cal.trail||[]).filter(r=>!r.skip&&!r.bad),pc=tr.length?priceIn(tr[tr.length-1].menu):null;if(pc>0&&pc<=o.amount)o.cost=pc;delete o.autoCost}if(o.cal.rewake&&!o.on)o.on=true;delete o.cal.paused;delete o.cal.rewake}
+  if(ok){o.menus=(o.cal.trail||[]).filter(r=>!r.skip&&!r.bad).map(r=>menuSig(r.menu));o.cal.state='ok';o.cal.t=Date.now();o.cal.msg='OK';if(o.autoCost){const tr=(o.cal.trail||[]).filter(r=>!r.skip&&!r.bad),pc=tr.length?priceIn(tr[tr.length-1].menu):null;if(pc>0&&pc<=o.amount)o.cost=pc;delete o.autoCost}if(o.cal.rewake&&!o.on)o.on=true;delete o.cal.paused;delete o.cal.rewake;delete o.sus}
   else{o.cal.state='bad';o.cal.t=Date.now();o.cal.msg='You marked this as not okay.';if(set.calOff!==false&&o.on){o.on=false;o.cal.paused=true}}
   addLog('Calibrate '+o.name+': '+(ok?'saved as OK':'marked not okay'));
   save();render();
@@ -1111,13 +1183,35 @@ function refreshBal(q){
 /* ---------- dashboard ---------- */
 const startOf=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);return +d};
 const PER={today:['Today',0],all:['All time',null]};
+/* v1.53: Safaricom pays commission only on a number's FIRST delivered purchase of the day. Later purchases are still sales, with no profit. */
+const dayOf=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
+function repNow(s){
+  if(s.adv||s.steps||!s.phone)return false;   /* normal offers only: advanced offers keep their own price, profit = your price minus Safaricom's */
+  const d=dayOf(s.t);
+  return sales.some(y=>y!==s&&!y.adv&&y.phone===s.phone&&y.status==='success'&&!y.refunded&&dayOf(y.t)===d);
+}
+function markRep(s){if(s.adv||s.steps){delete s.rep;delete s.nc;return}if(s.nc===1||repNow(s))s.rep=1;else delete s.rep}
 function profitOf(x){
   if(x.adv===undefined){const o=offers.find(q=>q.name===x.name&&q.amount===x.amount)||offers.find(q=>q.amount===x.amount);x.adv=!!(o&&o.adv);if(o&&o.adv&&x.cost==null)x.cost=o.cost}
+  if(x.rep&&!x.adv&&!x.steps)return 0;
   if(x.cost!=null)return x.amount-x.cost;
   if(x.adv)return 0;
   return x.amount*set.rate/100;
 }
 const fmt=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+function bestCard(){
+  syncDaily();
+  const l=bestList(wc.m),nm=r=>esc(r.nm||r.ph||'Customer'),sub=r=>r.nm&&r.ph?'<small>'+esc(r.ph)+'</small>':'';
+  const lb=lastBest&&lastBest.c?'<div class="bcl">Last week\u2019s best: <b>'+nm(lastBest.c)+'</b> \u00b7 KSh '+fmt(lastBest.c.tot)+'</div>':'';
+  let body;
+  if(!l.length)body='<p class="empty bce">No paid sales yet this week. Your best customer will show here.</p>';
+  else{
+    const t=l[0];
+    body='<div class="bct"><span class="bcc" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><div class="bcn"><b>'+nm(t)+'</b>'+sub(t)+'</div><div class="bca"><b>KSh '+fmt(t.tot)+'</b><small>'+t.n+(t.n===1?' purchase':' purchases')+'</small></div></div>'
+      +(l.length>1?'<ol class="bcr" start="2">'+l.slice(1,5).map(r=>'<li><span class="bcrn">'+nm(r)+'</span><span>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x</span></li>').join('')+'</ol>':'');
+  }
+  return '<div class="hd"><h2>Best customer this week</h2><small class="wk">by amount spent \u00b7 resets Monday</small></div><div class="bc">'+body+lb+'</div>';
+}
 function home(){
   const st=PER[per][1]===null?0:startOf(PER[per][1]);
   const ok=sales.filter(x=>x.t>=st&&x.status==='success');
@@ -1133,6 +1227,7 @@ function home(){
   <div class="stats lg"><div class="stat s1"><small>Total sales</small><b>KSh ${fmt(tot)}</b></div><div class="stat s2 own"><small>Profit</small><b>KSh ${fmt(ok.reduce((a,x)=>a+profitOf(x),0))}</b></div></div>
   <div class="hd"><h2>Sales this week</h2><small class="wk">KSh ${fmt(wk)} · resets Monday</small></div>
   <div class="chartbox"><svg viewBox="0 0 320 126" role="img" aria-label="Sales per day this week, Monday to Sunday"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a6b"/><stop offset="1" stop-color="#166534"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c35a"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><g stroke="var(--line)" stroke-dasharray="3 5"><line x1="0" y1="30.5" x2="320" y2="30.5"/><line x1="0" y1="55.5" x2="320" y2="55.5"/><line x1="0" y1="80.5" x2="320" y2="80.5"/></g><line x1="0" y1="104.5" x2="320" y2="104.5" stroke="var(--line)" stroke-width="2"/>${bars}</svg></div>
+  ${bestCard()}
   <div class="hd"><h2>Recent sales</h2><button class="btn" onclick="tab='sales';fresh=true;render()">View all</button></div>
   ${rec.length?'<ul>'+rec.map(saleRow).join('')+'</ul>':'<p class="empty"><big></big>No activity yet. Payments sent to your till will appear here.</p>'}`;
 }
@@ -1234,11 +1329,12 @@ function saleRow(s){
     <div class="sr-g"><div><small>Phone</small><b>${esc(s.phone||'None')}</b></div><div><small>Time</small><b>${tm(s.t)}</b></div></div>
     ${s.offer||s.name?`<div class="sr-g one"><div><small>Offer</small><b>${esc(s.offer||s.name)}</b></div></div>`:''}
     <div class="sr-g one"><div><small>Safaricom message</small><b style="font-weight:600;white-space:pre-wrap;word-break:break-word">${esc(s.msg||'Waiting for message')}</b></div></div>
+    ${s.rep&&!s.adv&&s.status==='success'?`<div class="sr-g one"><div><small>Commission</small><b>Repeat purchase today: counted as a sale, no commission, profit KSh 0</b></div></div>`:''}
     ${s.reason?`<div class="sr-why"><small>Reason for fail</small><em>${esc(s.reason)}</em></div>`:''}
     ${s.slow&&s.status==='pending'?`<div class="sr-why"><small>Still waiting</small><em>Safaricom's success text is late. Bn keeps waiting and will mark this Success when it arrives. It is not marked Failed.</em></div>`:''}
     ${s.soft?`<div class="sr-why"><small>Check first</small><em>The customer may still have received the bundle. If Safaricom's success text arrives later, this sale turns to Success by itself. Check before you dial again.</em></div>`:''}
     <div class="sr-a">${acts}</div></div>`;
-  return `<li class="row sr ${s.status}${open?' open':''}"><div class="sr-h" role="button" tabindex="0" aria-expanded="${open}" onclick="togSale('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togSale('${s.id}')}"><div class="amt">${s.amount}<small>KSh</small></div><div class="mid"><b>${name}</b>${s.client&&s.phone?`<span>${esc(s.phone)}</span>`:''}${s.msg?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.msg)}</span>`:''}</div><div class="end"><span class="chip ${c}">${lab}</span></div><span class="sr-ar" aria-hidden="true">&#9662;</span>${cp}</div>${open?det:''}</li>`;
+  return `<li class="row sr ${s.status}${open?' open':''}"><div class="sr-h" role="button" tabindex="0" aria-expanded="${open}" onclick="togSale('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togSale('${s.id}')}"><div class="amt">${s.amount}<small>KSh</small></div><div class="mid"><b>${name}</b>${s.client&&s.phone?`<span>${esc(s.phone)}</span>`:''}${s.msg?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.msg)}</span>`:''}</div><div class="end"><span class="chip ${c}">${lab}</span>${s.rep&&!s.adv&&s.status==='success'?'<span class="chip b" style="margin-top:4px">Repeat, no commission</span>':''}</div><span class="sr-ar" aria-hidden="true">&#9662;</span>${cp}</div>${open?det:''}</li>`;
 }
 const chipH=(c,t)=>'<span class="chip '+c+'">'+t+'</span>';
 function stepChips(o){
@@ -1403,7 +1499,7 @@ function settingsView(){
   <label class="f" for="ds">SIM used to dial codes</label>${sel('ds','dialSim',[['auto','Phone default'],['0','SIM 1'],['1','SIM 2']])}
   <label class="f" for="rs">Read M-Pesa payment messages from</label>${sel('rs','readSim',[['both','Both SIMs'],['0','SIM 1 only'],['1','SIM 2 only']])}
   <div class="own"><h2>Calibrate offers</h2><label class="f" for="cn">Your own number, used when calibrating (nothing is bought)</label><input type="text" id="cn" inputmode="numeric" placeholder="0712345678" value="${esc(set.calNum||'')}" onchange="const v=normPhone(this.value);if(v||!this.value.trim()){set.calNum=v||'';save();this.value=set.calNum}else toast('Enter a valid number')">
-  <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.calOff!==false?'checked':''} onchange="set.calOff=this.checked;save()" style="width:auto">Pause an offer automatically if calibration fails</label></div>
+  <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.calOff!==false?'checked':''} onchange="set.calOff=this.checked;save()" style="width:auto">Pause an offer automatically if calibration fails twice in a row</label></div>
 `,
     texts:`  <div class="own"><h2>Customer messages</h2><p class="hint" style="margin-top:0">Bn texts the customer's number automatically. Use {amount}, {phone} and {name} in your message. Each text uses a little airtime from the SIM below.</p>
   <label class="tg"><span><b>Send messages to customers</b></span><input type="checkbox" ${set.smsAll!==false?'checked':''} onchange="set.smsAll=this.checked;save();document.getElementById('msgbody').classList.toggle('msgoff',!this.checked);toast(this.checked?'Customer messages ON':'Customer messages OFF')"><span class="sl"></span></label>
@@ -1759,6 +1855,19 @@ $('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.data
 $('#auto').onchange=e=>{set.auto=e.target.checked;save();toast(set.auto?'Auto-dial is ON':'Auto-dial is OFF');pump();render()};
 render();pump();
 
+/* v1.58: left slide-out menu replaces the bottom tab bar */
+(function(){
+  const bd=document.body,mn=document.getElementById('mnu'),nv=document.getElementById('nav'),bk=document.getElementById('mbk');
+  function openM(o){bd.classList.toggle('mo',o);mn.setAttribute('aria-expanded',o?'true':'false')}
+  function dot(){const d=document.getElementById('mnd');if(d)d.hidden=!nv.querySelector('i:not([hidden])')}
+  mn.onclick=()=>openM(!bd.classList.contains('mo'));
+  bk.onclick=()=>openM(false);
+  nv.addEventListener('click',e=>{if(e.target.closest('button'))openM(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')openM(false)});
+  new MutationObserver(dot).observe(nv,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  dot();
+})();
+
 /* slide the chosen sub tab into the middle of the bar */
 (function(){const v=document.getElementById('view');if(!v||!window.MutationObserver)return;
   const c=()=>{const b=v.querySelector('.per.sub button.on');const bar=b&&b.parentElement;if(bar)bar.scrollLeft=b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2};
@@ -1796,21 +1905,21 @@ function bnPinOk(){
   set.ownerPin=hash(v);unl=Date.now()+120000;save();aud('Owner PIN set','');pd.close();toast('Owner PIN saved');render();
 }
 function bnPinNo(){pcb=null;pd.close()}
-function bnSetPin(){guard('change the PIN',()=>pinShow('set','New owner PIN','Choose 4 to 8 digits. You will need it to delete sales, delete offers, switch offers on or off and change prices.'))}
+function bnSetPin(){guard('change the PIN',()=>pinShow('set','New owner PIN','Choose 4 to 8 digits. You will need it to switch offers on or off, change prices, send texts, export and restore. Deleting needs no PIN.'))}
 function bnRemovePin(){guard('remove the PIN',()=>{delete set.ownerPin;save();aud('Owner PIN removed','');toast('PIN removed');render()})}
 
 /* ---------- wrap risky actions with PIN + audit ---------- */
 const _ds=window.delSale;
-window.delSale=function(id){const s=sales.find(x=>x.id===id);guard('delete a sale',()=>{const n=sales.length;_ds(id);if(sales.length<n)aud('Deleted sale',s?money(s.amount)+' '+(s.phone||'')+' '+(s.client||''):id)})};
+window.delSale=function(id){const s=sales.find(x=>x.id===id);const n=sales.length;_ds(id);if(sales.length<n)aud('Deleted sale',s?money(s.amount)+' '+(s.phone||'')+' '+(s.client||''):id)};   /* v1.57: no PIN to delete a sale */
 const _do=window.delOffer;
-window.delOffer=function(id){const o=offers.find(x=>x.id===id);guard('delete an offer',()=>{const n=offers.length;_do(id);if(offers.length<n)aud('Deleted offer',o?o.name+' '+o.amount:id)})};
+window.delOffer=function(id){const o=offers.find(x=>x.id===id);const n=offers.length;_do(id);if(offers.length<n)aud('Deleted offer',o?o.name+' '+o.amount:id)};   /* v1.52: no PIN to delete an offer */
 const _to=window.togOffer;
 window.togOffer=function(id){const o=offers.find(x=>x.id===id);guard('switch this offer on or off',()=>{_to(id);if(o)aud(o.on?'Offer ON':'Offer OFF',o.name+' '+o.amount)})};
 const _so=window.saveOffer;
 window.saveOffer=function(){const ed=!!$('#oId').value,go=()=>{_so();if(!dlg.open)aud(ed?'Edited offer':'Added offer',$('#oName').value+' '+$('#oAmt').value)};ed?guard('change an offer',go):go()};
 const _sa=window.saveAdv;
 window.saveAdv=function(){const ed=!!$('#aId').value,go=()=>{_sa();if(!adlg.open)aud(ed?'Edited advanced offer':'Added advanced offer',$('#aName').value+' '+$('#aAmt').value)};ed?guard('change an offer',go):go()};
-function bnClearHist(){guard('delete all sales history',()=>{if(!confirm('Delete all sales history? The weekly sales chart is kept.'))return;syncDaily();const n=sales.length;sales=[];save();aud('Cleared sales history',n+' sales');render();settingsView()})}
+function bnClearHist(){if(!confirm('Delete all sales history? The weekly sales chart is kept.'))return;syncDaily();const n=sales.length;sales=[];save();aud('Cleared sales history',n+' sales');render();settingsView()}   /* v1.57: no PIN, only the confirmation */
 
 /* ---------- refund list + blocked numbers ---------- */
 function bnRefund(id){const s=sales.find(x=>x.id===id);if(!s)return;if(!confirm('Mark '+money(s.amount)+' for '+(s.phone||'this customer')+' as refunded?'))return;s.refunded=Date.now();save();aud('Marked refunded',money(s.amount)+' '+(s.phone||''));toast('Marked refunded');render()}
@@ -1862,7 +1971,7 @@ function alertOwner(msg){
 }
 function bnHold(q){
   if(set.lowOn===false||!bal||Date.now()<lowOver)return false;
-  const need=Math.max(0,q.amount-profitOf(q));
+  const need=Math.max(0,q.amount-(repNow(q)?0:profitOf(q)));
   if(bal.v>=need){if(lowFlag){lowFlag=0;addLog('Airtime is enough again. Dialing resumed')}return false}
   if(!lowFlag){lowFlag=Date.now();addLog('Airtime KSh '+bal.v+' cannot cover a KSh '+need+' sale. Dialing is on hold');if(bal.v<LOW_AIRTIME)alertOwner('Bn: airtime is low (KSh '+bal.v+'). Sales are on hold. Please top up.');render()}
   if(Date.now()-bal.t>120000&&Date.now()-lowAt>120000&&hasBridge()&&set.balCode&&!busy()){lowAt=Date.now();refreshBal(true)}
@@ -1940,8 +2049,8 @@ function reportText(k){
 }
 const csvq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
 function salesCsv(l){
-  const rows=[['Date','Time','Phone','Name','Offer','Amount','Status','Refunded','Reason','Code']];
-  l.slice().sort((a,b)=>a.t-b.t).forEach(s=>{const d=new Date(s.t);rows.push([d.toLocaleDateString(),hm(s.t),s.phone||'',s.client||'',s.name||'',s.amount,s.status,s.refunded?'yes':'',s.reason||'',s.code||''])});
+  const rows=[['Date','Time','Phone','Name','Offer','Amount','Status','Refunded','Reason','Code','Repeat today (no commission)']];
+  l.slice().sort((a,b)=>a.t-b.t).forEach(s=>{const d=new Date(s.t);rows.push([d.toLocaleDateString(),hm(s.t),s.phone||'',s.client||'',s.name||'',s.amount,s.status,s.refunded?'yes':'',s.reason||'',s.code||'',s.rep&&!s.adv?'yes':''])});
   return rows.map(r=>r.map(csvq).join(',')).join('\n');
 }
 function custCsv(){const rows=[['Phone','Name','Purchases','Total KSh','Last purchase','Usual offer']];custList().forEach(c=>rows.push([c.p,c.n,c.c,c.t,new Date(c.l).toLocaleDateString(),topOf(c)]));return rows.map(r=>r.map(csvq).join(',')).join('\n')}
