@@ -519,6 +519,33 @@ main,main[style]{padding-bottom:40px!important}
 .bcr li{padding:3px 0}.bcr li span:last-child{float:right;color:var(--ink)}.bcrn{display:inline-block;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .bcl{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.bcl b{color:var(--ink)}
 .bce{margin:0;padding:8px 0}
+
+/* v1.61: small Sell tab stays on the display while the other tabs are in the left menu */
+#sellfab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--pr);color:#fff;font:700 15px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#sellfab:active{transform:scale(.96)}
+body[data-tab=sell] #sellfab,body.mo #sellfab{display:none}
+main,main[style]{padding-bottom:72px!important}
+
+/* v1.63: first-run setup guide */
+#wiz{position:fixed;inset:0;z-index:27;background:var(--bg);color:var(--ink);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#wiz[hidden]{display:none}
+#wiz .wzi{max-width:520px;margin:0 auto}
+#wiz .wzt{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:10px}
+#wiz .wzt button{background:none;border:0;color:var(--mute);font:inherit;text-decoration:underline;padding:6px}
+#wiz .wzb{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+#wiz .wzb i{display:block;height:100%;background:var(--pr);border-radius:99px;transition:width .25s}
+#wiz h2{font-size:24px;margin:0 0 8px}
+#wiz p.wzd{font-size:15px;line-height:1.5;margin:0 0 14px;color:var(--ink)}
+#wiz ul.wzl{list-style:none;margin:0 0 12px;padding:0}
+#wiz .wzr{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+#wiz .wzr b{flex:1;font-size:15px}
+#wiz .wzr .btn{flex:none;padding:8px 12px;font-size:14px}
+#wiz .wzk{font-size:13px;line-height:1.45;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+#wiz label.wzf{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+#wiz input,#wiz select{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#wiz small.wzh{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
+#wiz .wzn{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+#wiz .wzn .btn{padding:12px 20px;font-size:16px}
 </style>
 </head>
 <body>
@@ -527,7 +554,9 @@ main,main[style]{padding-bottom:40px!important}
   <button class="bal balband" onclick="refreshBal()" aria-label="Check airtime balance"><span class="bk">Airtime balance</span><b id="balv"></b><span class="bn"><span class="rf" id="rf">&#8635;</span><small id="balt"></small></span></button>
 </header>
 <main id="view"></main>
+<button type="button" id="sellfab" aria-label="Sell"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 3 3 7z"/><path d="M21 3l-11 10.5"/></svg>Sell</button>
 <div id="mbk"></div>
+<div id="wiz" hidden role="dialog" aria-label="Setup guide"></div>
 <nav id="nav">
   <button data-t="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
   <button data-t="sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Sell</span></button>
@@ -616,6 +645,7 @@ const DEF=[[19,'1GB - 1 hour',1],[20,'Bingwa 250MB - 24hrs',2],[48,'Bingwa 750MB
   .map(([a,n,k])=>({id:uid()+k,amount:a,name:n,ussd:'*180*5*2*n*'+k+'*1#',on:true}));
 function balLoad(){const v=L('bs_bal',null);if(Array.isArray(v)){W('bs_tillbal',v.filter(x=>typeof x==='number'));try{localStorage.removeItem('bs_bal')}catch(e){}return null}return v&&typeof v==='object'?v:null}
 let ac='tunukiwa';const ACATS=[['tunukiwa','Tunukiwa (data)'],['minutes','Minutes'],['sms','SMS']],guessCat=n=>/sms/i.test(n)?'sms':/min/i.test(n)?'minutes':'tunukiwa';
+try{if(localStorage.getItem('bs_set')===null&&localStorage.getItem('bs_setup')===null&&window.NativeBridge)localStorage.setItem('bs_setup','"pending"')}catch(e){}
 let offers=L('bs_offers',DEF), sales=L('bs_sales',[]), set=Object.assign({auto:true,wait:3,gap:3,rate:10,balCode:'*144#',dialSim:'auto',readSim:'both',autoBal:true,theme:'light',speed:'balanced',smsOn:true,smsFailOn:true,smsSim:'auto',smsOk:'Your offer of Ksh{amount} has been successfully renewed.',smsNoOn:true,smsNo:'Hi, we received your payment of Ksh{amount} but we have no bundle at that price right now. Please contact us to get your bundle or a refund.',smsDup:'Hi, the number {phone} has already been recommended today. Kindly send a new number.'},L('bs_set',{})), bal=balLoad(), logs=L('bs_log',[]).filter(e=>e&&e.t>Date.now()-864e5), tab='home', per='today', sf='all', ot='normal';
 offers.forEach(o=>{if(o&&o.adv&&!o.cat)o.cat=guessCat(o.name)});const advCat=o=>o.cat||guessCat(o.name);
 const save=()=>{try{syncDaily()}catch(e){}try{BX('custSync')}catch(e){}W('bs_offers',offers);W('bs_sales',sales.slice(0,500));W('bs_set',set);window.Team&&Team.dirty();window.Web&&Web.publishSoon()};
@@ -842,7 +872,7 @@ function smsTest(){
 function done(){nextAt=Date.now()+gapMs();save();pump();render()}
 
 /* ---------- dialing (one USSD at a time, no automatic retries) ---------- */
-let balWait=null,balTs=0,needBal=false,balAt=0,balTry=0,balDirty=0;
+let balEst=0,balWait=null,balTs=0,needBal=false,balAt=0,balTry=0,balDirty=0;
 /* v1.52: a sale just changed the airtime. Ask for a fresh balance (it runs when the queue is empty). balDirty remembers WHEN, so a check that started before the sale ended can never wipe the request. */
 function wantBal(ms){if(set.autoBal===false)return;needBal=true;balDirty=Date.now();balAt=Date.now()+(ms||0)}
 let cal=null,calQ=[],calSum=[],calIds=[];
@@ -934,10 +964,11 @@ function ussdOne(s,txt){
   const t=txt.replace(/\s+/g,' ').trim();
   addLog('USSD reply: '+t.slice(0,90));
   if(isNoCom(t))return gotSuccess(s.phone,t,1,s);   /* success, no commission */
-  if(failish(t)){const why=t.slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');wantBal(4000);return done()}
-  s.status='pending';s.ts=Date.now();wantBal(6000);done();
+  if(failish(t)){const why=t.slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');wantBal(2000);return done()}
+  s.status='pending';s.ts=Date.now();wantBal(3000);done();
 }
 function dial(s){
+  try{balEst+=Math.max(0,s.amount-(repNow(s)?0:profitOf(s)))}catch(e){}if(bal){const _b=$('#balv');if(_b)_b.textContent='~KSh '+Math.max(0,bal.v-balEst).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
   lastNormal=!s.steps;s.status='dialing';s.reason='';delete s.soft;s.ts=Date.now();s.step=0;if(s.steps)s.balBefore=bal?bal.v:null;save();render();
   if(hasBridge()){try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),!!s.steps);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
   else addLog('TEST MODE - would dial '+(s.steps?s.steps.join(' > '):s.ussd));
@@ -950,7 +981,7 @@ function pump(){
   const w=nextAt-Date.now();
   if(w>0){clearTimeout(pt);pt=setTimeout(pump,w+20);return}
   /* customers first: the balance check waits until the queue is empty */
-  if(needBal&&Date.now()>=balAt&&!q){if(set.autoBal&&hasBridge()){refreshBal(true);return}needBal=false}
+  if(needBal&&Date.now()>=balAt&&(!q||Date.now()-(bal?bal.t:0)>150000)){if(set.autoBal&&hasBridge()){refreshBal(true);return}needBal=false}
   if(q&&BX('bnHold',q))return;
   if(q&&q.steps&&hasBridge()&&set.balCode&&(!bal||Date.now()-bal.t>180000)&&!balTried.has(q.id)){balTried.add(q.id);refreshBal(true);return}   /* so the airtime deduction can be measured */
   if(q)dial(q)}
@@ -976,7 +1007,7 @@ const slowTick=()=>{
       fail(s,s.steps?'No reply at step '+(s.step+1):'No reply after dialing');
       if(!s.steps)s.soft=1;              /* the dial may still have gone through: a late success text can fix this */
       forceEnd();                        /* close the stuck USSD window before the next customer */
-      wantBal(5000);                     /* the airtime may still have been taken */
+      wantBal(2500);                     /* the airtime may still have been taken */
       nextAt=Math.max(nextAt,now+gapMs()+1500);
     }
     else if(s.status==='pending'&&s.adv){
@@ -1162,11 +1193,11 @@ function calLine(o){
 
 /* ---------- airtime balance ---------- */
 window.onUssdResponse=t=>onSmsReceived('USSD',t);
-function setBal(v){needBal=balDirty>balTs;balTry=0;bal={v,t:Date.now()};W('bs_bal',bal);addLog('Airtime balance KSh '+v);render();pump()}
+function setBal(v){balEst=0;needBal=balDirty>balTs;balTry=0;bal={v,t:Date.now()};W('bs_bal',bal);addLog('Airtime balance KSh '+v);render();pump()}
 function editBal(){const x=prompt('Airtime balance (KSh)',bal?bal.v:'');if(x===null)return;const v=parseFloat(String(x).replace(/,/g,''));if(isNaN(v))return toast('Enter a number');balTs=Date.now();setBal(v)}
 function balFail(why){
   clearTimeout(balWait);balWait=null;
-  if(balTry<2){balTry++;needBal=true;balAt=Date.now()+15000;addLog('Balance check failed ('+why+'). Trying again in 15 seconds')}
+  if(balTry<2){balTry++;needBal=true;balAt=Date.now()+6000;addLog('Balance check failed ('+why+'). Trying again in 6 seconds')}
   else{balTry=0;needBal=false;addLog('Balance check failed: '+why+'. Tap the balance to try again')}
   render();
 }
@@ -1176,7 +1207,7 @@ function refreshBal(q){
   if(!set.balCode){needBal=false;return say('Set the balance code in Settings')}
   if(!hasBridge()){needBal=false;addLog('TEST MODE - would dial '+set.balCode);return say('Test mode: send a test balance SMS from Settings')}
   if(!q){needBal=false;balTry=0}
-  balTs=Date.now();balWait=setTimeout(()=>{balWait=null;if(q)balFail('no reply from Safaricom');else{say('No balance reply. Try again.');render()}},60000);
+  balTs=Date.now();balWait=setTimeout(()=>{balWait=null;if(q)balFail('no reply from Safaricom');else{say('No balance reply. Try again.');render()}},30000);
   try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),false);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
   render();
 }
@@ -1329,12 +1360,12 @@ function saleRow(s){
     <div class="sr-g"><div><small>Phone</small><b>${esc(s.phone||'None')}</b></div><div><small>Time</small><b>${tm(s.t)}</b></div></div>
     ${s.offer||s.name?`<div class="sr-g one"><div><small>Offer</small><b>${esc(s.offer||s.name)}</b></div></div>`:''}
     <div class="sr-g one"><div><small>Safaricom message</small><b style="font-weight:600;white-space:pre-wrap;word-break:break-word">${esc(s.msg||'Waiting for message')}</b></div></div>
-    ${s.rep&&!s.adv&&s.status==='success'?`<div class="sr-g one"><div><small>Commission</small><b>Repeat purchase today: counted as a sale, no commission, profit KSh 0</b></div></div>`:''}
+    ${s.rep&&!s.adv&&s.status==='success'?`<div class="sr-g one"><div><small>Repeat</small><b>Repeat purchase today</b></div></div>`:''}
     ${s.reason?`<div class="sr-why"><small>Reason for fail</small><em>${esc(s.reason)}</em></div>`:''}
     ${s.slow&&s.status==='pending'?`<div class="sr-why"><small>Still waiting</small><em>Safaricom's success text is late. Bn keeps waiting and will mark this Success when it arrives. It is not marked Failed.</em></div>`:''}
     ${s.soft?`<div class="sr-why"><small>Check first</small><em>The customer may still have received the bundle. If Safaricom's success text arrives later, this sale turns to Success by itself. Check before you dial again.</em></div>`:''}
     <div class="sr-a">${acts}</div></div>`;
-  return `<li class="row sr ${s.status}${open?' open':''}"><div class="sr-h" role="button" tabindex="0" aria-expanded="${open}" onclick="togSale('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togSale('${s.id}')}"><div class="amt">${s.amount}<small>KSh</small></div><div class="mid"><b>${name}</b>${s.client&&s.phone?`<span>${esc(s.phone)}</span>`:''}${s.msg?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.msg)}</span>`:''}</div><div class="end"><span class="chip ${c}">${lab}</span>${s.rep&&!s.adv&&s.status==='success'?'<span class="chip b" style="margin-top:4px">Repeat, no commission</span>':''}</div><span class="sr-ar" aria-hidden="true">&#9662;</span>${cp}</div>${open?det:''}</li>`;
+  return `<li class="row sr ${s.status}${open?' open':''}"><div class="sr-h" role="button" tabindex="0" aria-expanded="${open}" onclick="togSale('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togSale('${s.id}')}"><div class="amt">${s.amount}<small>KSh</small></div><div class="mid"><b>${name}</b>${s.client&&s.phone?`<span>${esc(s.phone)}</span>`:''}${s.msg?`<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.msg)}</span>`:''}</div><div class="end"><span class="chip ${c}">${lab}</span>${s.rep&&!s.adv&&s.status==='success'?'<span class="chip b" style="margin-top:4px">Repeat</span>':''}</div><span class="sr-ar" aria-hidden="true">&#9662;</span>${cp}</div>${open?det:''}</li>`;
 }
 const chipH=(c,t)=>'<span class="chip '+c+'">'+t+'</span>';
 function stepChips(o){
@@ -1438,11 +1469,12 @@ function sim(){onSmsReceived($('#smsF').value,$('#smsT').value)}
 var fresh=true;
 function render(){
   const nf=sales.filter(s=>s.status==='failed').length;
-  $('#balv').textContent=bal?'KSh '+bal.v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):'KSh --';
+  $('#balv').textContent=bal?(balEst>0?'~':'')+'KSh '+Math.max(0,bal.v-balEst).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):'KSh --';
   $('#balt').textContent=balWait?'Checking airtime...':(needBal&&bal)?'Updating after the last sale...':bal?'Airtime updated '+new Date(bal.t).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'}):'Tap the balance to check airtime';
   $('#rf').classList.toggle('spin',!!balWait||needBal);
   $('#auto').checked=set.auto;$('#adl').textContent=set.auto?'ON':'OFF';{const d=$('#sdot');if(d)d.hidden=!updHas}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  document.body.dataset.tab=tab;
   $('#nb').textContent=nf;$('#nb').hidden=!nf;
   {const np=offers.filter(o=>o.cal&&o.cal.state==='bad'&&o.cal.paused&&!o.on).length;$('#ob').textContent=np;$('#ob').hidden=!np}
   {const hb=+BX('bnHealthBad')||0,mb=$('#mb');if(mb){mb.textContent=hb;mb.hidden=!hb}}
@@ -1853,8 +1885,70 @@ const Team=(()=>{
 window.Team=Team;
 Team.init();
 
+$('#sellfab').onclick=()=>{tab='sell';fresh=true;render();window.scrollTo(0,0)};
 $('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.t;fresh=true;render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
 $('#auto').onchange=e=>{set.auto=e.target.checked;save();toast(set.auto?'Auto-dial is ON':'Auto-dial is OFF');pump();render()};
+/* ---------- first-run setup guide (v1.63) ---------- */
+const WZ=(()=>{
+  let i=0,tm=null;
+  const st=()=>{let a={},h={},pin='';try{a=JSON.parse(NativeBridge.a11yState())}catch(e){}try{h=JSON.parse(NativeBridge.health())}catch(e){}try{pin=NativeBridge.hasUnlockPin()}catch(e){}return{a:a,h:h,pin:pin}};
+  const rowsA=s=>[
+    {ok:!!s.h.call,l:'Phone (to dial your codes)',fix:'app',b:'Open app settings'},
+    {ok:!!(s.h.readSms&&s.h.recvSms),l:'Read M-Pesa texts',fix:'app',b:'Open app settings'},
+    {ok:!!s.h.sendSms,l:'Send texts to customers',fix:'app',b:'Open app settings'}];
+  const rowsB=s=>[{ok:!!s.a.on,l:'Bn USSD helper (accessibility)',fix:'a11y',b:'Open settings'}];
+  const rowsC=s=>[
+    {ok:!!s.h.battery,l:'No battery limits for Bn',fix:'battery',b:'Allow'},
+    {ok:!!s.h.notif,l:'Notifications on',fix:'notif',b:'Open settings'}];
+  const rowsD=s=>[{ok:!!s.h.overlay,l:'Display over other apps',fix:'overlay',b:'Allow'}];
+  const S=[
+    {t:'Welcome to Bn',d:'Bn dials your bundle codes when customers pay. This guide takes you through each setting Bn needs, in about 3 minutes. You can open it again any time from Settings > Health.'},
+    {t:'Allow phone and SMS',d:'Bn needs these to dial codes, read M-Pesa payment texts and message customers. Tap the button, open Permissions, then allow Phone and SMS.',rows:rowsA,tip:'If Android says "Restricted setting" or the options are greyed out: Settings > Apps > Bn > top-right menu (three dots) > Allow restricted settings. Then come back here.'},
+    {t:'Turn on the USSD helper',d:'This lets Bn read the phone\u2019s USSD replies and press the next options for you. Open the list, tap Bn, then switch it On.',rows:rowsB,tip:'Same restricted-setting tip as before if the switch is greyed out. Bn can look dim under "Installed apps" or "Downloaded apps".'},
+    {t:'Keep Bn running',d:'Without these the phone may switch Bn off in the background and miss payments.',rows:rowsC},
+    {t:'Stay in Bn while codes run',d:'Some phones push Bn out of sight while a code runs. Allowing "Display over other apps" lets Bn come straight back to the screen afterwards.',rows:rowsD,tip:'Find Bn in the list and switch "Allow display over other apps" On.'},
+    {t:'Your SIM and numbers',c:()=>'<label class="wzf" for="wzsim">SIM that dials the codes</label><select id="wzsim" onchange="WZ.sim(this.value)"><option value="auto"'+(set.dialSim==='auto'?' selected':'')+'>Automatic</option><option value="0"'+(String(set.dialSim)==='0'?' selected':'')+'>SIM 1</option><option value="1"'+(String(set.dialSim)==='1'?' selected':'')+'>SIM 2</option></select><small class="wzh">Pick the SIM that has your airtime and bundle codes.</small>'
+      +'<label class="wzf" for="wzo">Your phone number for alerts</label><input id="wzo" type="tel" inputmode="numeric" placeholder="0712345678" value="'+esc(set.ownerNum||'')+'" onchange="WZ.num(\'ownerNum\',this)"><small class="wzh">Low-airtime alerts and the daily report are texted here.</small>'
+      +'<label class="wzf" for="wzc">The number of this SIM</label><input id="wzc" type="tel" inputmode="numeric" placeholder="0712345678" value="'+esc(set.calNum||'')+'" onchange="WZ.num(\'calNum\',this)"><small class="wzh">Used to test your offers (calibration).</small>'},
+    {t:'Screen-off selling (optional)',c:()=>{const on=st().pin==='true';return '<p class="wzd">If you want Bn to sell while the screen is off, it must unlock the phone. Save your phone PIN or password here. It stays on this phone only. You can skip this.</p><input id="wzpin" type="password" autocomplete="off" placeholder="Phone PIN or password"><div style="margin-top:10px"><button class="btn p" onclick="WZ.savePin()">Save PIN</button></div><p class="wzk" id="wzps">'+(on?'\u2705 PIN saved.':'Not set yet.')+'</p>'}},
+    {t:'Dialing and offers',c:()=>'<label class="wzk" style="display:flex;gap:10px;align-items:center;border-style:solid"><input type="checkbox" style="width:auto" '+(set.auto?'checked':'')+' onchange="set.auto=this.checked;save();pump()"><span>Dial automatically when a customer pays</span></label><p class="wzd">You have <b>'+offers.filter(o=>o.on).length+'</b> offer'+(offers.filter(o=>o.on).length===1?'':'s')+' switched on. Check the prices and codes match what you sell.</p><button class="btn" onclick="WZ.offers()">Open Offers</button>'},
+    {t:'You are ready',fin:true}
+  ];
+  const all=s=>[].concat(rowsA(s),rowsB(s),rowsC(s),rowsD(s));
+  function draw(){
+    const el=document.getElementById('wiz');if(!el)return;
+    const s=st(),p=S[i],rows=p.rows?p.rows(s):[],bad=rows.filter(r=>!r.ok).length;
+    let h='<div class="wzi"><div class="wzt"><span>Step '+(i+1)+' of '+S.length+'</span>'+(p.fin?'<span></span>':'<button onclick="WZ.skip()">Skip setup</button>')+'</div><div class="wzb"><i style="width:'+Math.round((i+1)/S.length*100)+'%"></i></div><h2>'+esc(p.t)+'</h2>';
+    if(p.d)h+='<p class="wzd">'+esc(p.d)+'</p>';
+    if(rows.length)h+='<ul class="wzl">'+rows.map(r=>'<li class="wzr"><span aria-hidden="true">'+(r.ok?'\u2705':'\u2B1C')+'</span><b>'+esc(r.l)+'</b>'+(r.ok?'':'<button class="btn p" onclick="WZ.fix(\''+r.fix+'\')">'+esc(r.b)+'</button>')+'</li>').join('')+'</ul>';
+    if(p.tip)h+='<p class="wzk">'+esc(p.tip)+'</p>';
+    if(p.c)h+=p.c();
+    if(p.fin){
+      const left=all(s).filter(r=>!r.ok);
+      h+=left.length?'<p class="wzd">Almost there. Still to do:</p><ul class="wzl">'+left.map(r=>'<li class="wzr"><span aria-hidden="true">\u26A0\uFE0F</span><b>'+esc(r.l)+'</b><button class="btn" onclick="WZ.fix(\''+r.fix+'\')">'+esc(r.b)+'</button></li>').join('')+'</ul><p class="wzk">You can finish these later from Settings > Health.</p>':'<p class="wzd">\u2705 Everything Bn needs is set up. Customers can pay and Bn will do the rest.</p>';
+    }
+    const last=i===S.length-1;
+    h+='<div class="wzn">'+(i>0?'<button class="btn" onclick="WZ.go(-1)">Back</button>':'<span></span>')+'<button class="btn p" onclick="WZ.go(1)">'+(last?'Start using Bn':i===0?'Let\u2019s start':bad?'Skip for now':'Next')+'</button></div></div>';
+    const sy=el.scrollTop;el.innerHTML=h;el.scrollTop=sy;
+  }
+  function stopPoll(){if(tm){clearInterval(tm);tm=null}}
+  function poll(){stopPoll();if(S[i].rows||S[i].fin)tm=setInterval(draw,1500)}
+  function open(n){i=n||0;const el=document.getElementById('wiz');if(!el)return;el.hidden=false;draw();poll();el.scrollTop=0}
+  function close(){stopPoll();const el=document.getElementById('wiz');if(el)el.hidden=true}
+  function done(){W('bs_setup','done');close()}
+  return{
+    open:open,
+    go(d){if(i+d>=S.length){done();toast('Setup finished');return}i=Math.max(0,i+d);draw();poll();const el=document.getElementById('wiz');if(el)el.scrollTop=0},
+    skip(){if(confirm('Skip the setup guide? You can open it again from Settings > Health.'))done()},
+    fix(k){try{NativeBridge.openSetting(k)}catch(e){toast('Open your phone settings to fix this')}},
+    sim(v){set.dialSim=v==='auto'?'auto':v;save()},
+    num(k,el){const v=normPhone(el.value);if(v||!el.value.trim()){set[k]=v||'';save();el.value=set[k]}else toast('Enter a valid Safaricom number, like 0712345678')},
+    savePin(){const e=document.getElementById('wzpin'),v=e?e.value.trim():'';if(!v)return toast('Type your phone PIN or password first');try{NativeBridge.setUnlockPin(v);e.value='';const t=document.getElementById('wzps');if(t)t.textContent='\u2705 PIN saved.';toast('PIN saved')}catch(x){toast('Only available in the Android app')}},
+    offers(){done();tab='offers';fresh=true;render();window.scrollTo(0,0)},
+    auto(){if(L('bs_setup',null)==='pending'&&hasBridge())open(0)}
+  };
+})();
+setTimeout(()=>{try{WZ.auto()}catch(e){}},700);
 render();pump();
 
 /* v1.58: left slide-out menu replaces the bottom tab bar */
@@ -2051,7 +2145,7 @@ function reportText(k){
 }
 const csvq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
 function salesCsv(l){
-  const rows=[['Date','Time','Phone','Name','Offer','Amount','Status','Refunded','Reason','Code','Repeat today (no commission)']];
+  const rows=[['Date','Time','Phone','Name','Offer','Amount','Status','Refunded','Reason','Code','Repeat today']];
   l.slice().sort((a,b)=>a.t-b.t).forEach(s=>{const d=new Date(s.t);rows.push([d.toLocaleDateString(),hm(s.t),s.phone||'',s.client||'',s.name||'',s.amount,s.status,s.refunded?'yes':'',s.reason||'',s.code||'',s.rep&&!s.adv?'yes':''])});
   return rows.map(r=>r.map(csvq).join(',')).join('\n');
 }
@@ -2113,6 +2207,7 @@ function healthRows(force){
       add(h.sendSms?2:(set.smsAll===false?1:0),'Texting customers',h.sendSms?'Allowed.':'SMS sending is not allowed. Customer and report texts will fail.','app','Open app settings');
       add(h.battery?2:1,'Battery optimisation',h.battery?'Bn is not restricted.':'The phone may stop Bn in the background. Allow Bn to run without limits.','battery','Fix');
       add(h.notif?2:1,'Notifications',h.notif?'On.':'Off. The running notice may be hidden.','notif','Open settings');
+      if(h.overlay!==undefined)add(h.overlay?2:1,'Stay in Bn while codes run',h.overlay?'Allowed. Bn returns to the screen after each USSD code.':'Some phones push Bn out of sight while a code runs. Allow "Display over other apps" so Bn can come straight back.','overlay','Allow');
     }
     add(pin==='true'?2:1,'Phone PIN for screen-off selling',pin==='true'?'Saved.':'Not set. Sales can fail while the screen is off.');
   }else add(1,'Phone checks','Only available in the Android app.');
@@ -2138,7 +2233,7 @@ function healthView(){
   const R=healthRows(true);
   const sum=R.filter(r=>r.ok===0).length;
   const head=sum?'<p class="note" role="alert"><b>\u274C '+sum+' problem'+(sum>1?'s':'')+' to fix</b></p>':'<p class="note" style="background:var(--gs);color:var(--g)">\u2705 Everything Bn needs is working.</p>';
-  return head+'<ul>'+R.slice().sort((a,b)=>a.ok-b.ok).map(r=>'<li class="oc"><div class="oc-h"><div class="mid"><b>'+(r.ok===2?'\u2705':r.ok===1?'\u26A0\uFE0F':'\u274C')+' '+esc(r.t)+'</b><div class="hint" style="margin:4px 0 0">'+esc(r.d)+'</div></div>'+(r.fix&&r.ok<2?'<button class="btn p" style="min-height:38px;padding:6px 12px;font-size:13px" onclick="bnFix(\''+r.fix+'\')">'+esc(r.fl||'Fix')+'</button>':'')+'</div></li>').join('')+'</ul>';
+  return head+'<p><button class="btn" onclick="WZ.open(0)">Open the setup guide</button></p><ul>'+R.slice().sort((a,b)=>a.ok-b.ok).map(r=>'<li class="oc"><div class="oc-h"><div class="mid"><b>'+(r.ok===2?'\u2705':r.ok===1?'\u26A0\uFE0F':'\u274C')+' '+esc(r.t)+'</b><div class="hint" style="margin:4px 0 0">'+esc(r.d)+'</div></div>'+(r.fix&&r.ok<2?'<button class="btn p" style="min-height:38px;padding:6px 12px;font-size:13px" onclick="bnFix(\''+r.fix+'\')">'+esc(r.fl||'Fix')+'</button>':'')+'</div></li>').join('')+'</ul>';
 }
 
 /* ---------- heartbeat: tell the owner if Bn was not running ---------- */

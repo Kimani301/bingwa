@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private View topBar, bottomBar;
     private LinearLayout rootView;
     static MainActivity inst;
+    static volatile boolean fg;   // true while Bn is on screen
 
     // setup flow state
     private boolean explained = false;
@@ -309,7 +310,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        fg = true;
         nextStep();
+    }
+
+    @Override
+    protected void onPause() {
+        fg = false;
+        super.onPause();
     }
 
     @Override

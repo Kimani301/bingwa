@@ -166,3 +166,15 @@ The **Best customer** tab (in the left menu, not on Home) shows the customer who
 
 ## Best customer moved to the menu (v1.60)
 The best-customer card is no longer on Home. Open the left menu and tap **Best customer** (top 10 this week). In team mode it is visible to the owner only.
+
+## Sell tab and repeat label (v1.61)
+A small **Sell** tab now floats at the bottom right of the screen (hidden on the Sell page and while the menu is open). Repeat sales are labelled just "Repeat".
+
+## Stay in Bn while codes run (v1.62)
+On phones whose USSD window takes over the screen, Bn now comes back to the front when the code finishes (only when Bn was on screen as the code was dialed). For the most reliable result, open Settings > Health and tap **Allow** on "Stay in Bn while codes run" (Display over other apps).
+
+## First-run setup guide (v1.63)
+On a fresh install Bn opens a step-by-step guide: phone and SMS permission, USSD helper, battery and notifications, display over other apps, SIM and numbers, optional screen-off PIN, offers and auto-dial. Each step shows a tick once the setting is on. Existing installs are not interrupted; open the guide any time from Settings > Health > Open the setup guide.
+
+## Faster airtime balance (v1.64)
+The balance on Home drops straight away when a sale is dialed (shown with a ~ until the real balance arrives). The real check now runs about 3 seconds after a sale instead of 6, retries after 6 seconds instead of 15, gives up on a silent USSD after 30 seconds instead of 60, and is no longer starved when customers keep paying.

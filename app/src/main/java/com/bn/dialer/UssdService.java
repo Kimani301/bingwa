@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
  */
 public class UssdService extends AccessibilityService {
     static volatile UssdService inst;
+    /** True when Bn was on screen as the code was dialed: Bn is brought back once the USSD window closes. */
+    static volatile boolean returnTo = false;
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private String lastText = "";
@@ -138,9 +140,13 @@ public class UssdService extends AccessibilityService {
     void dismiss() {
         Wake.scheduleLock();
         AccessibilityNodeInfo r = getRootInActiveWindow();
-        if (r == null || !phonePkg(r.getPackageName())) return;
+        if (r == null || !phonePkg(r.getPackageName())) {
+            backToBn();   // the phone window is already gone
+            return;
+        }
         lastAt = SystemClock.uptimeMillis();
         press(r, CLOSE_BTN, false);
+        backToBn();
     }
 
     /**
@@ -163,6 +169,33 @@ public class UssdService extends AccessibilityService {
                 } catch (Exception ignored) {
                 }
             }, i * 500L);
+        }
+        h.postDelayed(this::backToBn, 1100);
+    }
+
+    /**
+     * Some phones show the USSD window in a full-screen phone screen that pushes Bn out of sight. When the
+     * session is over, bring Bn back to the front (only if Bn was on screen when the code was dialed and the
+     * phone is awake). Tries twice in case the phone screen is still closing.
+     */
+    void backToBn() {
+        if (!returnTo) return;
+        for (long d : new long[]{350, 1100}) {
+            h.postDelayed(() -> {
+                try {
+                    if (MainActivity.fg) {
+                        returnTo = false;
+                        return;
+                    }
+                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                    if (pm == null || !pm.isInteractive()) return;
+                    Intent i = new Intent(this, MainActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(i);
+                } catch (Exception ignored) {
+                }
+            }, d);
         }
     }
 

@@ -183,6 +183,7 @@ public class Bridge {
         MAIN.post(() -> {
             try {
                 Wake.cancelLock();
+                UssdService.returnTo = MainActivity.fg;   // if Bn is on screen now, bring it back when the code finishes
                 UssdService s = UssdService.inst;
                 if (s == null) {
                     toast("Turn on Bn in Accessibility settings, or replies cannot be sent");
@@ -346,6 +347,7 @@ public class Bridge {
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             o.put("notif", nm != null && nm.areNotificationsEnabled());
+            o.put("overlay", android.provider.Settings.canDrawOverlays(ctx));
             return o.toString();
         } catch (Exception e) {
             return "{}";
@@ -362,6 +364,9 @@ public class Bridge {
                     i = new android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
                 } else if ("battery".equals(what)) {
                     i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + ctx.getPackageName()));
+                } else if ("overlay".equals(what)) {
+                    i = new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             Uri.parse("package:" + ctx.getPackageName()));
                 } else if ("notif".equals(what)) {
                     i = new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
