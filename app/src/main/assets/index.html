@@ -533,6 +533,7 @@ main,main[style]{padding-bottom:40px!important}
   <button data-t="sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Sell</span></button>
   <button data-t="sales"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Sales</span><i id="nb" hidden></i></button>
   <button data-t="offers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></svg><span>Offers</span><i id="ob" class="ob" hidden></i></button>
+  <button data-t="best"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span>Best customer</span></button>
   <button data-t="team" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Team</span></button>
   <button data-t="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>More</span><i id="mb" class="ob" hidden></i></button>
   <button data-t="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span><i id="sdot" class="ob" hidden>1</i></button>
@@ -1199,7 +1200,7 @@ function profitOf(x){
   return x.amount*set.rate/100;
 }
 const fmt=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
-function bestCard(){
+function bestCard(full){
   syncDaily();
   const l=bestList(wc.m),nm=r=>esc(r.nm||r.ph||'Customer'),sub=r=>r.nm&&r.ph?'<small>'+esc(r.ph)+'</small>':'';
   const lb=lastBest&&lastBest.c?'<div class="bcl">Last week\u2019s best: <b>'+nm(lastBest.c)+'</b> \u00b7 KSh '+fmt(lastBest.c.tot)+'</div>':'';
@@ -1208,7 +1209,7 @@ function bestCard(){
   else{
     const t=l[0];
     body='<div class="bct"><span class="bcc" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><div class="bcn"><b>'+nm(t)+'</b>'+sub(t)+'</div><div class="bca"><b>KSh '+fmt(t.tot)+'</b><small>'+t.n+(t.n===1?' purchase':' purchases')+'</small></div></div>'
-      +(l.length>1?'<ol class="bcr" start="2">'+l.slice(1,5).map(r=>'<li><span class="bcrn">'+nm(r)+'</span><span>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x</span></li>').join('')+'</ol>':'');
+      +(l.length>1?'<ol class="bcr" start="2">'+l.slice(1,full?10:5).map(r=>'<li><span class="bcrn">'+nm(r)+'</span><span>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x</span></li>').join('')+'</ol>':'');
   }
   return '<div class="hd"><h2>Best customer this week</h2><small class="wk">by amount spent \u00b7 resets Monday</small></div><div class="bc">'+body+lb+'</div>';
 }
@@ -1227,7 +1228,6 @@ function home(){
   <div class="stats lg"><div class="stat s1"><small>Total sales</small><b>KSh ${fmt(tot)}</b></div><div class="stat s2 own"><small>Profit</small><b>KSh ${fmt(ok.reduce((a,x)=>a+profitOf(x),0))}</b></div></div>
   <div class="hd"><h2>Sales this week</h2><small class="wk">KSh ${fmt(wk)} · resets Monday</small></div>
   <div class="chartbox"><svg viewBox="0 0 320 126" role="img" aria-label="Sales per day this week, Monday to Sunday"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a6b"/><stop offset="1" stop-color="#166534"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c35a"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><g stroke="var(--line)" stroke-dasharray="3 5"><line x1="0" y1="30.5" x2="320" y2="30.5"/><line x1="0" y1="55.5" x2="320" y2="55.5"/><line x1="0" y1="80.5" x2="320" y2="80.5"/></g><line x1="0" y1="104.5" x2="320" y2="104.5" stroke="var(--line)" stroke-width="2"/>${bars}</svg></div>
-  ${bestCard()}
   <div class="hd"><h2>Recent sales</h2><button class="btn" onclick="tab='sales';fresh=true;render()">View all</button></div>
   ${rec.length?'<ul>'+rec.map(saleRow).join('')+'</ul>':'<p class="empty"><big></big>No activity yet. Payments sent to your till will appear here.</p>'}`;
 }
@@ -1451,6 +1451,7 @@ function render(){
   const seg=(cur,opts,v2)=>`<div class="per sub" role="tablist">${opts.map(([k,l])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" onclick="${v2}='${k}';fresh=true;render()">${bdg(l)}</button>`).join('')}</div>`;
   if(tab!=='sell')sellBuilt=false;
   if(tab==='home')v.innerHTML=home();
+  else if(tab==='best')v.innerHTML=bestCard(true);
   else if(tab==='sell'){
     const typing=sellBuilt&&v.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
     if(!typing){v.innerHTML=sellView();sellBuilt=true}
@@ -1685,6 +1686,7 @@ const Team=(()=>{
     const tb=document.querySelector('nav button[data-t=team]');if(tb)tb.hidden=true;
     const mb=document.querySelector('nav button[data-t=more]');if(mb)mb.hidden=!!(T.on&&!isOwner());
     if(tab==='more'&&mb&&mb.hidden)tab='home';
+    {const bb=document.querySelector('nav button[data-t=best]');if(bb){bb.hidden=!!(T.on&&!isOwner());if(tab==='best'&&bb.hidden)tab='home'}}
     if(tab==='team'&&!isOwner())tab='home';
     const g=$('#gate');if(g)g.hidden=!T.on||!!(T.ses&&T.me);
   }

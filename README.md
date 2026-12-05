@@ -162,4 +162,7 @@ Deleting an offer, deleting a sale and clearing the sales history no longer ask 
 The bottom tab bar is hidden. Tap the menu button at the top left to slide out Home, Sell, Sales, Offers, More and Settings. A red dot on the button shows when a tab has a notice (for example an update in Settings).
 
 ## Best customer of the week (v1.59)
-Home shows the customer who spent the most on your till this week (paid sales only, totalled by phone number), with the next four underneath and last week's winner at the bottom. It resets every Monday and is not wiped by Clear sales history.
+The **Best customer** tab (in the left menu, not on Home) shows the customer who spent the most on your till this week (paid sales only, totalled by phone number), with the next four underneath and last week's winner at the bottom. It resets every Monday and is not wiped by Clear sales history.
+
+## Best customer moved to the menu (v1.60)
+The best-customer card is no longer on Home. Open the left menu and tap **Best customer** (top 10 this week). In team mode it is visible to the owner only.
