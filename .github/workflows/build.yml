@@ -2,7 +2,6 @@ name: Build Bn APK and publish install page
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
