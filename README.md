@@ -12,7 +12,8 @@ dial USSD codes, send step-by-step replies, and read payment SMS.
 - **Offers**: Normal and Advanced, with a count on each. Add an advanced offer with just its name and its USSD code (for example `*444*5*3*n*2#`); Bn then calibrates it. The price is read from the name ("250MB @ Ksh 20") or asked once, and the Safaricom price is read from the confirm screen when you confirm calibration. Offers are grouped into Active and Off; each is a card with its steps shown as
   chips and Calibrate / Steps / Edit / pause / delete buttons (advanced), or Edit / pause / delete (normal). Calibrate all sits at the top.
   A badge on the tab shows offers that were paused because calibration failed.
-- **More** (owner only): **Reports** (paid in vs delivered vs not delivered, profit by offer, share/CSV, daily report by SMS), **Customers** (regulars, bulk offer texts), **Health** (permissions, helper, battery, balance, stuck sales) and **Tools** (alerts, owner PIN, blocked numbers, backup/restore, activity history).
+- **Marketing** (owner only, in the left menu): remind saved customers about your offers by SMS. See v1.68 below.
+- **More** (owner only): **Reports** (paid in vs delivered vs not delivered, profit by offer, share/CSV, daily report by SMS), **Customers** (all, regulars, not back, and **Ambassadors**), **Health** (permissions, helper, battery, balance, stuck sales) and **Tools** (alerts, owner PIN, blocked numbers, backup/restore, activity history).
 - **Money protection**: dialing is held when airtime cannot cover the next sale; failed sales go to the **Refund** filter in Sales; offers can have active hours (clock button on an offer); a payment for an amount with no live offer gets a text listing the closest offers.
 - **Team** (owner only, now inside **More**): attendants and their sales.
 - **Settings**, split into four tabs: **General** (account, theme, profit, data), **Dialing** (speed, wait,
@@ -67,7 +68,7 @@ Bn asks for everything it needs, one step at a time:
 3. Battery: choose "Don't optimise".
 4. Open Bn: the green top bar should show your airtime balance and the Auto-dial icon.
 
-## Accessibility helper (restart every 20 minutes)
+## Accessibility helper (restart every 10 minutes)
 Android only lets an app switch its own accessibility service off and on if it has the
 special permission WRITE_SECURE_SETTINGS. It can only be given once, from a computer:
 
@@ -76,10 +77,10 @@ special permission WRITE_SECURE_SETTINGS. It can only be given once, from a comp
 
        adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS
 
-3. Open Bn > Settings > **USSD helper**. It should say Bn restarts the helper every 20 minutes.
+3. Open Bn > Settings > **USSD helper**. It should say Bn restarts the helper every 10 minutes.
 
 After that Bn will:
-- switch the helper off and on every 20 minutes (it waits for a sale in progress to finish first),
+- switch the helper off and on every 10 minutes (it waits for a sale in progress to finish first),
 - switch it back on within 2 minutes if it gets turned off,
 - restart it if it is on but not responding.
 
@@ -178,3 +179,34 @@ On a fresh install Bn opens a step-by-step guide: phone and SMS permission, USSD
 
 ## Faster airtime balance (v1.64)
 The balance on Home drops straight away when a sale is dialed (shown with a ~ until the real balance arrives). The real check now runs about 3 seconds after a sale instead of 6, retries after 6 seconds instead of 15, gives up on a silent USSD after 30 seconds instead of 60, and is no longer starved when customers keep paying.
+
+## Brand ambassadors (v1.65)
+**More > Ambassadors** (owner only).
+- Pick one **package for all ambassadors** (any normal or advanced offer) and, if you like, the **amount an ambassador pays**. Empty = the package's own price.
+- **Add** an ambassador with a name and the phone number they pay with. **Pause** or **Remove** them any time (no PIN).
+- When an ambassador's number pays that amount, Bn dials the ambassador package to that same number. Any other amount is handled like a normal customer's payment, and removed or paused ambassadors are normal customers again.
+- Their sales show the ambassador's name. If the package is paused, the payment is kept as Failed and Retry works once it is back on.
+- The list is saved with your settings, so it is included in Backup and restore.
+
+## v1.67
+- A sale that shows **Dialing** can now be deleted (Sales tab > open the sale > Delete). Bn asks first, closes the USSD window and moves on to the next customer. Check with the customer first: they may already have the bundle.
+- **Sell** screen: a **Paste** button next to the phone number fills the number from the clipboard in any format (0712 345 678, +254 712 345 678, or a message that contains a number). Pasting by hand into the box is cleaned up the same way.
+
+## Marketing tab (v1.68)
+Open the left menu > **Marketing** (owner only). It texts your saved customers a tidy reminder of the offers you already have in Bn.
+- **Who gets it**: Everyone, Regulars (3+ purchases), Not back in 14 days, or customers who **usually buy Data, Minutes or SMS** (worked out from what they bought before). Blocked numbers are never texted, and anyone texted in the last 1, 3 (default) or 7 days is skipped so nobody gets the same text twice in a row.
+- **Offers to include**: your live offers (switched on and inside their active hours), grouped as **Data**, **Minutes** and **SMS** (the same types as the Offers tab). Tap an offer to leave it out; **All** / **None** per group.
+- **What to include**: all the offers you ticked, or **only what each customer usually buys** (a shorter, cheaper text).
+- **The text** is arranged for you: an opening line (`{name}` becomes the customer's first name, left out when unknown), then DATA, MINUTES and SMS blocks with one `Ksh20: Bingwa 250MB - 24hrs` line per offer, cheapest first, then a closing line (add your till number to get "Pay to Till 123456 to get yours."). Curly quotes and long dashes are swapped for plain ones so the SMS stays cheap, and a prices-in-the-name tag like `@ Ksh 20` is not repeated.
+- The preview updates as you type and shows the characters, the SMS per customer and the total SMS. **Send me a test** texts it to your owner number first.
+- Sending is **one tap**: no PIN and no confirmation box. It goes one by one a few seconds apart (first 200 customers per run; send again for the rest). Stop any time. The last send is remembered. Your choices are saved with your settings, so they are in Backup and restore.
+- Each SMS uses airtime from your SIM, the same airtime used to sell.
+
+## No owner PIN (v1.68)
+Bn never asks for the owner PIN any more (switching or editing offers, texting customers, export, backup, restore). The PIN settings were removed from More > Tools and any saved PIN is cleared. Deleting an offer still shows the plain "Delete ...?" question.
+
+## Sub tabs (v1.68)
+Marketing is split into four sub tabs: **Offers** (tick what to promote), **Customers** (who gets it), **Message** (wording with a live preview) and **Send**. In **More** the sub tabs now wrap into a grid so Reports, Customers, Ambassadors, Health and Tools (and Team) are all visible without sideways scrolling.
+
+## Fewer tabs in More (v1.68)
+More now has four tabs (five with Team): Reports, Customers, Health, Tools. Ambassadors moved inside Customers (last button in its row). The old bulk text box in Customers was removed because Marketing does the same job better; Customers now has a button that opens Marketing.

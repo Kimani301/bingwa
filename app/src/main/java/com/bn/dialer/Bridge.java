@@ -167,6 +167,21 @@ public class Bridge {
         }
     }
 
+    /** Returns the text on the phone clipboard (used by the Paste button on the Sell screen). */
+    @JavascriptInterface
+    public String pasteText() {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null || !cm.hasPrimaryClip()) return "";
+            android.content.ClipData d = cm.getPrimaryClip();
+            if (d == null || d.getItemCount() == 0) return "";
+            CharSequence c = d.getItemAt(0).coerceToText(ctx);
+            return c == null ? "" : c.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     static void toast(String msg) {
         js("if(window.toast)toast(" + q(msg) + ");if(window.addLog)addLog(" + q(msg) + ")");
     }

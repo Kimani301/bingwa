@@ -18,14 +18,14 @@ import android.webkit.WebView;
 
 /**
  * Keeps Bn alive in the background and looks after the accessibility service:
- *  - every 20 minutes it switches the service off and on again (waiting until no sale is being dialed);
+ *  - every 10 minutes it switches the service off and on again (waiting until no sale is being dialed);
  *  - every 2 minutes it switches it back on if it was turned off, or restarts it if it is on but dead.
  */
 public class BnService extends Service {
     /** True while the service is alive (lets a payment text know whether it must start it). */
     static volatile boolean up = false;
 
-    private static final long CYCLE_MS = 20L * 60L * 1000L;
+    private static final long CYCLE_MS = 10L * 60L * 1000L;
     private static final long HEAL_MS = 2L * 60L * 1000L;
 
     private final Handler h = new Handler(Looper.getMainLooper());

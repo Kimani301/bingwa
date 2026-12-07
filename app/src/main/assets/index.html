@@ -217,6 +217,7 @@ h2:before{width:4px;height:18px;border-radius:2px;background:var(--gold)}
 
 /* organised tabs & sub-tabs */
 #view>.per.sub{position:sticky;top:0;z-index:4;margin:0 -14px 12px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(16,24,40,.25);gap:4px}
+#view>.per.sub.mseg{overflow-x:auto;scrollbar-width:none}#view>.per.sub.mseg::-webkit-scrollbar{display:none}#view>.per.sub.mseg button{flex:1 0 auto;padding:6px 10px}
 #view>.per.sub button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--mute)}
 #view>.per.sub button.on{background:var(--pr);border-color:var(--pr);color:#fff}
 .per.sub .cnt{font-style:normal;font-size:11px;font-weight:800;min-width:18px;line-height:18px;padding:0 5px;border-radius:9px;background:var(--line);color:var(--ink);text-align:center}
@@ -546,6 +547,25 @@ main,main[style]{padding-bottom:72px!important}
 #wiz small.wzh{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
 #wiz .wzn{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
 #wiz .wzn .btn{padding:12px 20px;font-size:16px}
+
+/* v1.68 Marketing */
+#view>.per.sub.mseg{display:grid;grid-auto-flow:row;grid-template-columns:repeat(var(--n,3),1fr);overflow:visible;position:static;gap:6px;scroll-snap-type:none}
+#view>.per.sub.mseg button{flex:none;min-width:0;width:100%;padding:0 6px}
+nav button[data-t=marketing][hidden]{display:none!important}
+.mkh{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.mkh>b{font:800 13px var(--font);text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.mkh .mkc{display:inline-block;min-width:20px;text-align:center;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--prs);color:var(--pr);font-size:12px;letter-spacing:0}
+.mkh button{border:0;background:none;color:var(--pr);font:700 13px var(--font);padding:8px 6px;min-height:36px}
+.mkg{display:flex;flex-wrap:wrap;gap:8px}
+.mkp{position:relative;display:block}
+.mkp input{position:absolute;opacity:0;width:0;height:0}
+.mkp>span{display:block;padding:9px 13px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;max-width:100%}
+.mkp>span b{display:block;font-size:15px;font-weight:800}
+.mkp input:checked+span{border-color:var(--pr);background:var(--prs);color:var(--pr)}
+.mkp input:focus-visible+span{outline:3px solid var(--pr);outline-offset:2px}
+.mkbub{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--prs);color:var(--ink);border-radius:18px 18px 18px 4px;padding:14px 16px;font:500 14.5px/1.55 var(--font);margin:8px 0 0}
+.mkst{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.mkst .chip{font-size:12px}
 </style>
 </head>
 <body>
@@ -562,6 +582,7 @@ main,main[style]{padding-bottom:72px!important}
   <button data-t="sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Sell</span></button>
   <button data-t="sales"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Sales</span><i id="nb" hidden></i></button>
   <button data-t="offers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></svg><span>Offers</span><i id="ob" class="ob" hidden></i></button>
+  <button data-t="marketing"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg><span>Marketing</span></button>
   <button data-t="best"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span>Best customer</span></button>
   <button data-t="team" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Team</span></button>
   <button data-t="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>More</span><i id="mb" class="ob" hidden></i></button>
@@ -617,7 +638,7 @@ main,main[style]{padding-bottom:72px!important}
 <dialog id="sdlg">
   <h2 id="sdT" style="margin-top:0">Sell</h2>
   <p class="hint" id="sdS" style="margin-top:2px"></p>
-  <label class="f" for="sdPh">Client phone number</label><input type="text" id="sdPh" inputmode="tel" autocomplete="off" placeholder="0712345678" oninput="sellPhone=this.value" onkeydown="if(event.key==='Enter')sellNow()">
+  <label class="f" for="sdPh">Client phone number</label><div style="display:flex;gap:8px;align-items:center"><input type="text" id="sdPh" inputmode="tel" autocomplete="off" placeholder="0712345678" style="flex:1;min-width:0;width:auto" oninput="sdPhIn(this)" onkeydown="if(event.key==='Enter')sellNow()"><button type="button" class="btn p" aria-label="Paste number" onclick="pasteNum()" style="flex:none;min-height:50px;padding:0 16px">&#128203; Paste</button></div>
   <label class="f" for="sdNm">Client name (optional)</label><input type="text" id="sdNm" autocomplete="off" placeholder="Mary" oninput="sellName=this.value" onkeydown="if(event.key==='Enter')sellNow()">
   <div class="btns"><button type="button" class="btn" onclick="sdlg.close()">Cancel</button><button type="button" class="btn p" id="sdB" onclick="sellNow()">Sell</button></div>
 </dialog>
@@ -816,17 +837,21 @@ async function gotPayment0(body,at){
   const phone=normPhone(pay[5]);
   if(window.Web&&await Web.claims(code,amount,phone))return addLog('Website payment '+code+' is handled by its web order');
   const bal=pay[7]?parseFloat(pay[7].replace(/,/g,'')):NaN,why=fakeCheck(pay,at||Date.now());
-  const o=offers.find(x=>offerLive(x)&&x.amount===amount);
+  /* v1.65: a brand ambassador's number paying the ambassador amount always gets the one ambassador package */
+  const am=phone?BX('ambFor',phone,amount):null;
+  const o=am?(offerLive(am.o)?am.o:null):offers.find(x=>offerLive(x)&&x.amount===amount);
   /* every genuine M-Pesa payment is taken. A payment with no matching offer is saved as Failed (and the customer is told) so it is never lost. */
-  const s={id:uid(),code,amount,phone,client:smsName(body),name:o?o.name:'',ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now()};
+  const s={id:uid(),code,amount,phone,client:am?am.a.name:smsName(body),name:o?o.name:'',ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now()};
+  if(am)s.amb=am.a.id;
   if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
   noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
   if(!phone)fail(s,'No valid phone number in the payment SMS');
+  else if(!o&&am)fail(s,'Ambassador package "'+am.o.name+'" is paused or outside its active hours. Payment kept, tap Retry once it is on');
   else if(!o)fail(s,offers.some(x=>+x.amount===amount)?'The KSh '+amount+' offer is paused or outside its active hours. Payment kept, tap Retry once it is on':'No active offer priced KSh '+amount);
   else build(s,o);
-  sales.unshift(s);addLog('Payment '+code+' KSh '+amount+' from '+(phone||'?'));
-  if(phone&&!o)textClient(s,'nooffer');   /* paid an amount with no active offer: the customer is told instead of left waiting */
+  sales.unshift(s);addLog((am?'Ambassador '+am.a.name+' paid ':'Payment ')+code+' KSh '+amount+' from '+(phone||'?'));
+  if(phone&&!o&&!am)textClient(s,'nooffer');   /* paid an amount with no active offer: the customer is told instead of left waiting */
   save();pump();render();
 }
 function fail(s,r){s.status='failed';s.reason=r;s.ts=Date.now();if(s.steps)endSession()}
@@ -990,7 +1015,7 @@ function dialNow(id){
   if(s.held){if(s.bal!=null)noteBal(s.bal);delete s.held;s.reason=''}
   else if((s.status==='failed'||s.status==='success')&&!confirm((s.soft?'This sale timed out waiting for Safaricom, but the customer may already have the bundle. Check with them first.\n\n':'')+'Dial again for '+s.phone+'?'))return;
   s.msg='';delete s.smsOk;delete s.smsDup;delete s.smsNo;
-  if(!s.ussd){const o=offers.find(x=>x.amount===s.amount&&offerLive(x));if(!o||!s.phone)return toast('Still no active offer or number for this sale');build(s,o)}
+  if(!s.ussd){const o=(s.amb&&BX('ambOffer'))||offers.find(x=>x.amount===s.amount&&offerLive(x));if(!o||!s.phone)return toast('Still no active offer or number for this sale');build(s,o)}
   if(busy()){s.status='queued';s.reason='';save();render();return toast('Queued - another dial is running')}
   dial(s);
 }
@@ -1301,6 +1326,20 @@ function sellView(){
   return (nor.length||adv.length?grp('Offers',nor)+ACATS.map(([k,l])=>grp('Advanced \u00B7 '+l,adv.filter(o=>advCat(o)===k))).join(''):'<p class="empty"><big></big>No active offers. Add or enable one in the Offers tab.</p>')
     +(rec.length?'<div class="hd"><h2>Latest</h2><button class="btn" onclick="tab=\'sales\';fresh=true;render()">View all</button></div><ul>'+rec.map(saleRow).join('')+'</ul>':'');
 }
+/* v1.67: easy pasting. One tap on Paste fills the number from the clipboard (any format: 0712 345 678, +254 712 345 678, a whole message with a number in it). Pasting by hand into the box is cleaned up the same way. */
+function cleanPhone(t){t=String(t||'');return normPhone(findPhone(t))||normPhone(t)||''}
+function sdPhIn(e){const v=e.value;if(/[\s+\-]/.test(v)||v.replace(/\D/g,'').length>10){const n=cleanPhone(v);if(n&&n!==v)e.value=n}sellPhone=e.value}
+async function pasteNum(){
+  let t='';
+  try{if(hasBridge()&&NativeBridge.pasteText)t=NativeBridge.pasteText()||''}catch(e){}
+  if(!t&&navigator.clipboard&&navigator.clipboard.readText){try{t=await navigator.clipboard.readText()}catch(e){}}
+  if(!String(t).trim())return toast('Nothing to paste. Copy the number first');
+  const n=cleanPhone(t),f=$('#sdPh');
+  if(!n){if(f){f.value=String(t).trim().slice(0,20);sellPhone=f.value}return toast('That does not look like a phone number')}
+  if(f){f.value=n;sellPhone=n}
+  toast('Pasted '+n);
+  const b=$('#sdB');if(b)b.focus();   /* keyboard closes, Sell is one tap away */
+}
 function sellPick(id){
   const o=offers.find(x=>x.id===id);if(!o)return;
   if(!offerLive(o))return toast(o.on?'This offer is outside its active hours now.':'This offer is paused. Calibrate or enable it in the Offers tab.');
@@ -1342,10 +1381,11 @@ function copyNum(p){
 function togSale(id){if(openSales[id])delete openSales[id];else openSales[id]=1;fresh=false;render()}
 function delSale(id){
   const s=sales.find(x=>x.id===id);if(!s)return;
-  if(s.status==='dialing')return toast('This sale is dialing now. Wait for it to finish.');
-  if(!confirm('Delete this sale'+(s.client||s.phone?' for '+(s.client||s.phone):'')+' (KSh '+s.amount+')? This cannot be undone.'))return;
+  const live=s.status==='dialing';   /* v1.67: a sale that shows Dialing can now be deleted too */
+  if(!confirm((live?'This sale is dialing now. Deleting it stops the dialing, but the customer may already have the bundle, so check first.\n\n':'')+'Delete this sale'+(s.client||s.phone?' for '+(s.client||s.phone):'')+' (KSh '+s.amount+')? This cannot be undone.'))return;
+  if(live){s.status='failed';if(balSale===s)balSale=null;try{forceEnd()}catch(e){}nextAt=Date.now()+gapMs();addLog('Deleted a dialing sale for '+(s.phone||'?')+'. Dialing stopped')}
   sales=sales.filter(x=>x.id!==id);delete openSales[id];
-  save();toast('Sale deleted');render();
+  save();toast(live?'Sale deleted. Dialing stopped':'Sale deleted');pump();render();
 }
 function saleRow(s){
   let [lab,c]=ST[s.status];if(s.refunded){lab='Refunded';c='b'}
@@ -1484,6 +1524,7 @@ function render(){
   if(tab!=='sell')sellBuilt=false;
   if(tab==='home')v.innerHTML=home();
   else if(tab==='best')v.innerHTML=bestCard(true);
+  else if(tab==='marketing'){const ae=document.activeElement,typing=v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing)v.innerHTML=BX('mkView')}
   else if(tab==='sell'){
     const typing=sellBuilt&&v.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
     if(!typing){v.innerHTML=sellView();sellBuilt=true}
@@ -1564,7 +1605,7 @@ function a11yInfo(){
   if(!hasBridge()||!NativeBridge.a11yState){e.textContent='Only available in the Android app.';return}
   let st={};try{st=JSON.parse(NativeBridge.a11yState())}catch(x){}
   const run=st.on?'\u2705 Helper is running.':'\u26A0\uFE0F Helper is off or not responding.';
-  e.textContent=st.perm?run+' Bn restarts it automatically every 20 minutes and switches it back on if it turns off.':run+' Automatic restart needs a one-time setup: connect the phone to a computer with USB debugging on and run: adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS';
+  e.textContent=st.perm?run+' Bn restarts it automatically every 10 minutes and switches it back on if it turns off.':run+' Automatic restart needs a one-time setup: connect the phone to a computer with USB debugging on and run: adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS';
 }
 function pinInfo(){
   const e=$('#pinst');if(!e)return;
@@ -1719,6 +1760,7 @@ const Team=(()=>{
     const mb=document.querySelector('nav button[data-t=more]');if(mb)mb.hidden=!!(T.on&&!isOwner());
     if(tab==='more'&&mb&&mb.hidden)tab='home';
     {const bb=document.querySelector('nav button[data-t=best]');if(bb){bb.hidden=!!(T.on&&!isOwner());if(tab==='best'&&bb.hidden)tab='home'}}
+    {const kb=document.querySelector('nav button[data-t=marketing]');if(kb){kb.hidden=!!(T.on&&!isOwner());if(tab==='marketing'&&kb.hidden)tab='home'}}
     if(tab==='team'&&!isOwner())tab='home';
     const g=$('#gate');if(g)g.hidden=!T.on||!!(T.ses&&T.me);
   }
@@ -1990,7 +2032,7 @@ const pd=document.createElement('dialog');
 pd.innerHTML='<h2 id="pdT" style="margin-top:0">Owner PIN</h2><p class="hint" id="pdS" style="margin-top:0"></p><input type="password" id="pdI" inputmode="numeric" autocomplete="off" placeholder="PIN" onkeydown="if(event.key===\'Enter\')bnPinOk()"><p class="hint" id="pdE" style="color:var(--r);min-height:1em"></p><div class="btns"><button type="button" class="btn p" onclick="bnPinOk()">OK</button><button type="button" class="btn" onclick="bnPinNo()">Cancel</button></div>';
 document.body.appendChild(pd);
 function pinShow(mode,title,sub){pmode=mode;$('#pdT').textContent=title;$('#pdS').textContent=sub;$('#pdI').value='';$('#pdE').textContent='';pd.showModal();setTimeout(()=>$('#pdI').focus(),80)}
-function guard(why,fn){if(!set.ownerPin||Date.now()<unl)return fn();pcb=fn;pinShow('ask','Owner PIN','Enter the PIN to '+why+'.')}
+function guard(why,fn){return fn()}   /* v1.68: no owner PIN prompts any more */
 function bnPinOk(){
   const v=$('#pdI').value.trim();
   if(pmode==='ask'){
@@ -2094,31 +2136,177 @@ const isReg=c=>c.c>=3,isLapsed=c=>c.c>=2&&Date.now()-c.l>14*864e5;
 const topOf=c=>{let b='',n=0;Object.keys(c.o||{}).forEach(k=>{if(c.o[k]>n){n=c.o[k];b=k}});return b};
 function bnText(p){const c=cust[p]||{};const m=prompt('Text to '+(c.n||p),'');if(m===null||!m.trim())return;sendText(p,m.trim());aud('Texted customer',p);toast('Sent')}
 
-/* ---------- bulk offer SMS ---------- */
-let bulk={txt:'',aud:'regs',run:false,q:[],i:0,sent:0},cf='all';
-function bulkDefault(){
-  const l=offers.filter(offerLive).sort((a,b)=>a.amount-b.amount).slice(0,10);
-  return l.length?"Hi! Today's data offers:\n"+l.map(o=>'- Ksh'+o.amount+' '+String(o.name).slice(0,26)).join('\n')+'\nPay to our till to get yours.':"Hi! We have new data offers today. Pay to our till to get yours.";
+let cf='all';
+
+/* ---------- marketing (v1.68) ---------- */
+const MK_CATS=[['tunukiwa','Data'],['minutes','Minutes'],['sms','SMS']];
+const MK_OPEN='Hi {name}, a reminder of our offers today:';
+try{if(set.ownerPin){delete set.ownerPin;save()}}catch(e){}
+let mkRun={run:false,q:[],i:0,sent:0,fail:0},mkTm=0;
+function mkCfg(){
+  const m=set.mkt&&typeof set.mkt==='object'?set.mkt:(set.mkt={});
+  if(!m.aud)m.aud='all';
+  if(!m.mode)m.mode='all';
+  if(m.skip==null)m.skip=3;
+  if(!Array.isArray(m.off))m.off=[];
+  if(m.open==null)m.open=MK_OPEN;
+  if(m.close==null)m.close='';
+  if(m.till==null)m.till='';
+  return m;
 }
-const bulkAud=()=>{const l=custList().filter(c=>!isBlocked(c.p));return bulk.aud==='all'?l:bulk.aud==='lapsed'?l.filter(isLapsed):l.filter(isReg)};
-function bnBulkSend(){
-  const l=bulkAud().slice(0,200),txt=(bulk.txt||bulkDefault()).trim();
-  if(!l.length)return toast('No customers in this group yet');
-  if(!txt)return toast('Write the message first');
+/* SMS stays cheap only in plain characters: curly quotes, long dashes and dots are swapped for plain ones */
+const mkGsm=t=>String(t==null?'':t).replace(/[\u2018\u2019\u201B\u2032]/g,"'").replace(/[\u201C\u201D\u2033]/g,'"').replace(/[\u2013\u2014\u2212]/g,'-').replace(/[\u00B7\u2022]/g,'-').replace(/\u2026/g,'...').replace(/[\u00A0\u2009\u202F]/g,' ');
+const mkIsGsm=t=>/^[A-Za-z0-9 \r\n!"#%&'()*+,\-.\/:;<=>?@$_]*$/.test(t);
+const mkSegs=t=>{const n=String(t||'').length;if(!n)return 0;return mkIsGsm(t)?(n<=160?1:Math.ceil(n/153)):(n<=70?1:Math.ceil(n/67))};
+const mkOfferName=o=>mkGsm(o.name).replace(/\s*@\s*(?:ksh|kes)\.?\s*[\d.,]+/ig,'').replace(/\s+/g,' ').trim();
+function mkFirst(n){const f=String(n||'').trim().split(/\s+/)[0]||'';if(!/^[A-Za-z][A-Za-z'-]{1,19}$/.test(f))return '';return f.charAt(0).toUpperCase()+f.slice(1).toLowerCase()}
+/* what a customer usually buys: Data, Minutes or SMS, worked out from the offers they bought before */
+function mkUsual(c){
+  const t={};
+  Object.keys(c.o||{}).forEach(k=>{const of=offers.find(x=>x.name===k),cat=of?advCat(of):guessCat(k);t[cat]=(t[cat]||0)+c.o[k]});
+  let b='',n=0;MK_CATS.forEach(([k])=>{if((t[k]||0)>n){n=t[k];b=k}});return b;
+}
+/* the live offers, grouped by type; .on = the ones ticked for the text */
+function mkOffers(){
+  const m=mkCfg(),r={};
+  MK_CATS.forEach(([k])=>r[k]={all:[],on:[]});
+  offers.filter(offerLive).sort((a,b)=>a.amount-b.amount||String(a.name).localeCompare(String(b.name))).forEach(o=>{
+    const k=r[advCat(o)]?advCat(o):'tunukiwa';
+    r[k].all.push(o);if(!m.off.includes(o.id))r[k].on.push(o);
+  });
+  return r;
+}
+const mkBlock=(k,l)=>l.length?MK_CATS.find(x=>x[0]===k)[1].toUpperCase()+'\n'+l.map(o=>'Ksh'+o.amount+': '+mkOfferName(o)).join('\n'):'';
+/* c = a saved customer (or null for an example); returns the finished text, '' if no offer is ticked */
+function mkText(c,ofs){
+  const m=mkCfg();ofs=ofs||mkOffers();
+  let ks=MK_CATS.map(x=>x[0]).filter(k=>ofs[k].on.length);
+  if(m.mode==='usual'&&c){const u=mkUsual(c);if(u&&ofs[u].on.length)ks=[u]}
+  const body=ks.map(k=>mkBlock(k,ofs[k].on)).join('\n\n');
+  if(!body)return '';
+  const first=c?mkFirst(c.n):'',till=String(m.till||'').replace(/[^\w ]/g,'').trim();
+  const open=String(m.open||MK_OPEN).replace(/\s*\{name\}/gi,first?' '+first:'').trim();
+  const close=(String(m.close||'').trim()||(till?'Pay to Till {till} to get yours. Thank you!':'Pay to our till to get yours. Thank you!')).replace(/\{till\}/gi,till).trim();
+  return mkGsm([open,body,close].filter(Boolean).join('\n\n')).trim();
+}
+function mkIn(c,a){
+  if(a==='regs')return isReg(c);
+  if(a==='lapsed')return isLapsed(c);
+  if(String(a).indexOf('u_')===0)return mkUsual(c)===a.slice(2);
+  return true;
+}
+function mkRecips(){
+  const m=mkCfg(),now=Date.now();let skipped=0;
+  const l=custList().filter(c=>{
+    if(isBlocked(c.p)||!mkIn(c,m.aud))return false;
+    if(m.skip>0&&c.mk&&now-c.mk<m.skip*864e5){skipped++;return false}
+    return true;
+  });
+  return {l:l,skipped:skipped};
+}
+const mkSel=(a,cur)=>a.map(([v,l])=>'<option value="'+esc(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+esc(l)+'</option>').join('');
+const mkBlur=()=>{try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}};
+let mkTabK='offers';
+function mkGo(k){mkTabK=k;mkBlur();fresh=true;render();window.scrollTo(0,0)}
+function mkBar(ofs,nr){
+  const m=mkCfg(),nOn=MK_CATS.reduce((a,[k])=>a+ofs[k].on.length,0),c=v=>'<i class="cnt">'+v+'</i>';
+  return segH(mkTabK,[['offers','Offers '+c(nOn)],['customers','Customers '+c(nr)],['message','Message'],['send','Send'+(mkRun.run?' '+c('\u25B6'):'')]],'mkGo');
+}
+function mkView(){
+  const m=mkCfg(),ofs=mkOffers(),all=custList().filter(c=>!isBlocked(c.p)),n=f=>all.filter(f).length,R=mkRecips();
+  let h=mkBar(ofs,Math.min(R.l.length,200))+'<div class="own">';
+  if(mkTabK==='offers'){
+    const grp=MK_CATS.map(([k,l])=>{
+      const a=ofs[k].all;if(!a.length)return '';
+      return '<div class="mkh"><b>'+l+'<span class="mkc">'+a.length+'</span></b><span><button type="button" onclick="mkCat(\''+k+'\',1)">All</button><button type="button" onclick="mkCat(\''+k+'\',0)">None</button></span></div>'
+       +'<div class="mkg">'+a.map(o=>'<label class="mkp"><input type="checkbox"'+(m.off.includes(o.id)?'':' checked')+' onchange="mkTog(\''+esc(o.id)+'\',this.checked)"><span><b>Ksh '+esc(o.amount)+'</b>'+esc(mkOfferName(o))+'</span></label>').join('')+'</div>';
+    }).join('');
+    const hasOff=MK_CATS.some(([k])=>ofs[k].all.length);
+    h+='<h2>Offers to include</h2><p class="hint" style="margin-top:0">Your live offers, grouped as Data, Minutes and SMS. Tap an offer to leave it out of the text.</p>'
+     +(hasOff?grp+'<p class="hint">Only offers that are switched on and inside their active hours are listed.</p>':'<p class="empty"><big></big>No active offers. Add or switch some on in the Offers tab first.</p>')
+     +'<div class="btns"><button class="btn p" onclick="mkGo(\'customers\')">Next: Customers</button></div>';
+  }else if(mkTabK==='customers'){
+    const aud=[['all','Everyone ('+all.length+')'],['regs','Regulars, 3+ purchases ('+n(isReg)+')'],['lapsed','Not back in 14 days ('+n(isLapsed)+')']].concat(MK_CATS.map(([k,l])=>['u_'+k,'Usually buy '+l+' ('+n(c=>mkUsual(c)===k)+')']));
+    const split=MK_CATS.map(([k,l])=>'<span class="chip b">'+l+' '+n(c=>mkUsual(c)===k)+'</span>').join('');
+    h+='<h2>Who gets it</h2>'
+     +'<label class="f" for="mka">Send to</label><select id="mka" onchange="mkSet(\'aud\',this.value)">'+mkSel(aud,m.aud)+'</select>'
+     +'<label class="f" for="mkm">What to include</label><select id="mkm" onchange="mkSet(\'mode\',this.value)">'+mkSel([['all','All the offers I ticked'],['usual','Only what each customer usually buys (shorter text)']],m.mode)+'</select>'
+     +'<label class="f" for="mks">Skip customers already texted in the last</label><select id="mks" onchange="mkSet(\'skip\',+this.value)">'+mkSel([[0,'Do not skip anyone'],[1,'1 day'],[3,'3 days'],[7,'7 days']],m.skip)+'</select>'
+     +(all.length?'<h2>Your customers by what they usually buy</h2><div class="mkst">'+split+'</div>':'')
+     +'<p class="hint"><b>'+Math.min(R.l.length,200)+' customer'+(R.l.length===1?'':'s')+'</b> will get the text'+(R.skipped?' \u00B7 '+R.skipped+' skipped (texted recently)':'')+'. Blocked numbers are never texted.</p>'
+     +'<div class="btns"><button class="btn p" onclick="mkGo(\'message\')">Next: Message</button></div>';
+  }else if(mkTabK==='message'){
+    h+='<h2>Wording</h2>'
+     +'<label class="f" for="mko">Opening line</label><input type="text" id="mko" value="'+esc(m.open)+'" oninput="mkTxt(\'open\',this.value)">'
+     +'<label class="f" for="mkt">Till number (optional)</label><input type="text" id="mkt" inputmode="numeric" placeholder="e.g. 123456" value="'+esc(m.till)+'" oninput="mkTxt(\'till\',this.value)">'
+     +'<label class="f" for="mkc">Closing line</label><input type="text" id="mkc" placeholder="Pay to Till 123456 to get yours. Thank you!" value="'+esc(m.close)+'" oninput="mkTxt(\'close\',this.value)">'
+     +'<p class="hint">{name} becomes the customer\'s first name (left out when Bn does not know it). Leave the closing line empty to use the standard one.</p>'
+     +'<div id="mkprev">'+mkPrev()+'</div>'
+     +'<div class="btns"><button class="btn p" onclick="mkGo(\'send\')">Next: Send</button><button class="btn" onclick="mkReset()">Reset wording</button></div>';
+  }else{
+    h+='<div id="mkdyn">'+mkDyn()+'</div>';
+  }
+  return h+'</div>';
+}
+/* the preview bubble, its counts and warnings (used on Message and Send) */
+function mkPrev(){
+  const ofs=mkOffers(),cap=mkRecips().l.slice(0,200),sample=cap[0]||null,txt=mkText(sample,ofs);
+  const per=mkSegs(txt),tot=cap.reduce((a,c)=>a+mkSegs(mkText(c,ofs)),0);
+  let h='<h2>Preview'+(sample?' for '+esc(mkFirst(sample.n)||sample.p):'')+'</h2>';
+  if(!txt)return h+'<p class="note">\u26A0\uFE0F Tick at least one offer to build the text.</p>';
+  h+='<div class="mkbub">'+esc(txt)+'</div><p class="hint">'+txt.length+' characters \u00B7 '+per+' SMS per customer'+(cap.length>1?' \u00B7 about '+tot+' SMS in all':'')+'</p>';
+  if(!mkIsGsm(txt))h+='<p class="note">\u26A0\uFE0F This text has special characters, so each SMS holds only 70 characters. Plain letters and numbers keep it cheaper.</p>';
+  else if(per>3)h+='<p class="note">\u26A0\uFE0F Long text: '+per+' SMS for every customer. Untick some offers, or choose "Only what each customer usually buys".</p>';
+  return h;
+}
+function mkDyn(){
+  const m=mkCfg(),R=mkRecips(),cap=R.l.slice(0,200),run=mkRun.run;
+  let h='<h2>Send</h2><p class="hint" style="margin-top:0"><b>'+cap.length+' customer'+(cap.length===1?'':'s')+'</b> will get it'+(R.skipped?' \u00B7 '+R.skipped+' skipped (texted recently)':'')+(R.l.length>200?' \u00B7 the first 200 now, send again later for the rest':'')+'.</p>';
+  if(cap.length)h+='<p class="hint" style="margin-top:2px">'+cap.slice(0,5).map(c=>esc(mkFirst(c.n)||c.p)).join(', ')+(cap.length>5?' and '+(cap.length-5)+' more':'')+'</p>';
+  h+=mkPrev();
+  h+='<div class="btns">'+(run?'<button class="btn d" onclick="mkStop()">Stop ('+mkRun.i+' of '+mkRun.q.length+')</button>':'<button class="btn p" onclick="mkSend()">Send to '+cap.length+' customer'+(cap.length===1?'':'s')+'</button><button class="btn" onclick="mkTest()">Send me a test</button>')+'</div>';
+  if(run)h+='<p class="hint">Sending: '+mkRun.sent+' sent'+(mkRun.fail?', '+mkRun.fail+' failed':'')+'. Keep Bn open. Texts go one by one, a few seconds apart.</p>';
+  else h+='<p class="hint">Texts go one by one, a few seconds apart. Each SMS uses airtime from your SIM, the same airtime you use to sell'+(bal?' (now about '+money(Math.max(0,bal.v-balEst))+')':'')+'.</p>';
+  if(m.last)h+='<p class="hint">Last sent: '+dlab(m.last.t)+' '+hm(m.last.t)+' \u00B7 '+m.last.n+' customer'+(m.last.n===1?'':'s')+(m.last.f?' ('+m.last.f+' failed)':'')+'.</p>';
+  return h;
+}
+function mkRefresh(){const d=document.getElementById('mkdyn'),p=document.getElementById('mkprev');if(d)d.innerHTML=mkDyn();else if(p)p.innerHTML=mkPrev()}
+function mkSave(){clearTimeout(mkTm);mkTm=setTimeout(save,600)}
+function mkSet(k,v){mkCfg()[k]=v;save();mkBlur();fresh=false;render()}
+function mkTxt(k,v){mkCfg()[k]=v;mkSave();mkRefresh()}
+function mkTog(id,on){const m=mkCfg(),i=m.off.indexOf(id);if(on&&i>=0)m.off.splice(i,1);if(!on&&i<0)m.off.push(id);mkSave();mkRefresh()}
+function mkCat(k,on){const m=mkCfg(),ids=mkOffers()[k].all.map(o=>o.id);m.off=m.off.filter(x=>!ids.includes(x));if(!on)m.off=m.off.concat(ids);save();mkBlur();render()}
+function mkReset(){const m=mkCfg();m.open=MK_OPEN;m.close='';save();mkBlur();render();toast('Wording reset')}
+function mkTest(){
+  const t=mkText(mkRecips().l[0]||null);
+  if(!t)return toast('Tick at least one offer first');
+  const n=normPhone(set.ownerNum)||normPhone(set.calNum)||normPhone(prompt('Send a test to this number (use your own):',''));
+  if(!n)return toast('Enter a valid Safaricom number, like 0712345678');
+  const r=sendText(n,t);if(r==='ok'||r==='test')toast('Test sent to '+n);
+}
+function mkSend(){
+  const ofs=mkOffers(),q=mkRecips().l.slice(0,200).map(c=>({p:c.p,t:mkText(c,ofs)})).filter(x=>x.t);
+  if(!q.length)return toast(MK_CATS.some(([k])=>ofs[k].on.length)?'No customers match these choices':'Tick at least one offer first');
   guard('send texts to customers',()=>{
-    if(!confirm('Send this text to '+l.length+' customer'+(l.length>1?'s':'')+'? Each text uses airtime from your SIM.'))return;
-    bulk.txt=txt;bulk.q=l.map(c=>c.p);bulk.i=0;bulk.sent=0;bulk.run=true;aud('Bulk SMS started',l.length+' customers');bulkStep();
+    mkRun={run:true,q:q,i:0,sent:0,fail:0};
+    aud('Marketing SMS started',q.length+' customers');toast('Sending to '+q.length+' customer'+(q.length>1?'s':''));mkStep();
   });
 }
-function bulkStep(){
-  if(!bulk.run)return;
-  if(bulk.i>=bulk.q.length){bulk.run=false;toast('Sent to '+bulk.sent+' customer'+(bulk.sent===1?'':'s'));aud('Bulk SMS finished',bulk.sent+' sent');render();return}
-  const p=bulk.q[bulk.i++],r=sendText(p,bulk.txt);
-  if(r==='no_permission'){bulk.run=false;render();return}
-  if(r==='ok'||r==='test')bulk.sent++;
-  render();setTimeout(bulkStep,3500);
+function mkStep(){
+  if(!mkRun.run)return;
+  if(mkRun.i>=mkRun.q.length)return mkDone();
+  const x=mkRun.q[mkRun.i++],r=sendText(x.p,x.t);
+  if(r==='ok'||r==='test'){mkRun.sent++;if(r==='ok'&&cust[x.p]){cust[x.p].mk=Date.now();W('bs_cust',cust)}}
+  else{mkRun.fail++;if(r==='no_permission')return mkDone()}
+  mkRefresh();setTimeout(mkStep,3500);
 }
-function bnBulkStop(){bulk.run=false;toast('Stopped. Sent '+bulk.sent);render()}
+function mkDone(){
+  const r=mkRun;r.run=false;mkCfg().last={t:Date.now(),n:r.sent,f:r.fail};save();
+  aud('Marketing SMS finished',r.sent+' sent'+(r.fail?', '+r.fail+' failed':''));
+  toast('Sent to '+r.sent+' customer'+(r.sent===1?'':'s'));mkRefresh();
+}
+function mkStop(){if(mkRun.run){mkDone()}}
+
 
 /* ---------- reports ---------- */
 let mt='reports',rpk='today';
@@ -2275,11 +2463,12 @@ const teamOwner=()=>!!(window.Team&&Team.isOwner&&Team.isOwner());
 function moreSeg(){
   const hb=healthBad();
   if(mt==='team'&&!teamOwner())mt='reports';
-  return segH(mt,[['reports','Reports'],['customers','Customers']].concat(teamOwner()?[['team','Team']]:[],[['health','Health'+(hb?' ('+hb+')':'')],['tools','Tools']]),'bnTab');
+  const it=[['reports','Reports'],['customers','Customers']].concat(teamOwner()?[['team','Team']]:[],[['health','Health'+(hb?' ('+hb+')':'')],['tools','Tools']]);
+  return segH(mt==='amb'?'customers':mt,it,'bnTab').replace('class="per sub"','class="per sub mseg" style="--n:'+(it.length<=4?it.length:3)+'"');
 }
 function bnIsTeam(){return mt==='team'&&teamOwner()}
 function bnMore(){
-  return moreSeg()+(mt==='reports'?repView():mt==='customers'?custView():mt==='health'?healthView():toolsView());
+  return moreSeg()+(mt==='reports'?repView():mt==='customers'||mt==='amb'?custView():mt==='health'?healthView():toolsView());
 }
 function repView(){
   const l=range(rpk),S=summ(l),top=byOffer(l);
@@ -2294,14 +2483,14 @@ function repView(){
    +'<h2>Share this report</h2><div class="btns"><button class="btn p" onclick="bnExport(\'report\')">Share summary</button><button class="btn" onclick="bnCopyReport()">Copy</button><button class="btn" onclick="bnExport(\'sales\')">Sales as CSV</button></div><p class="hint">Sharing opens your phone\'s share menu (WhatsApp, email, Drive). The CSV opens in Excel.</p></div>';
 }
 function custView(){
+  if(mt==='amb'){mt='customers';cf='amb'}
   const all=custList(),l=all.filter(c=>cf==='all'?true:cf==='reg'?isReg(c):isLapsed(c));
-  const bt=bulk.txt||bulkDefault(),n=bulkAud().length;
   const rows=l.slice(0,100).map(c=>'<li class="row"><div class="amt">'+c.c+'<small>buys</small></div><div class="mid"><b>'+esc(c.n||c.p)+(isReg(c)?' \u2B50':'')+'</b><span>'+esc(c.p)+' \u00B7 '+money(c.t)+' \u00B7 last '+dlab(c.l)+'</span>'+(topOf(c)?'<span>Usually '+esc(topOf(c))+'</span>':'')+'</div><div class="end" style="display:flex;gap:6px"><button class="btn ico" style="min-height:40px;padding:4px 10px" aria-label="Text" onclick="bnText(\''+c.p+'\')">\u2709\uFE0F</button><button class="btn ico" style="min-height:40px;padding:4px 10px" aria-label="Copy number" onclick="copyNum(\''+c.p+'\')">\uD83D\uDCCB</button></div></li>').join('');
-  return segS(cf,[['all','All ('+all.length+')'],['reg','Regulars ('+all.filter(isReg).length+')'],['lapsed','Not back ('+all.filter(isLapsed).length+')']],'bnCf')
-   +'<div class="own"><h2>Text your customers</h2>'
-   +'<label class="f" for="bat">Send to</label><select id="bat" onchange="bnBulkAud(this.value)"><option value="regs"'+(bulk.aud==='regs'?' selected':'')+'>Regulars (3+ purchases)</option><option value="lapsed"'+(bulk.aud==='lapsed'?' selected':'')+'>Customers not back in 14 days</option><option value="all"'+(bulk.aud==='all'?' selected':'')+'>Everyone</option></select>'
-   +'<label class="f" for="bmt">Message ('+bt.length+' characters, '+(bt.length<=160?1:Math.ceil(bt.length/153))+' SMS)</label><textarea id="bmt" rows="9" oninput="bulk_set(this.value)">'+esc(bt)+'</textarea>'
-   +'<div class="btns">'+(bulk.run?'<button class="btn d" onclick="bnBulkStop()">Stop ('+bulk.i+' of '+bulk.q.length+')</button>':'<button class="btn p" onclick="bnBulkSend()">Send to '+n+' customer'+(n===1?'':'s')+'</button><button class="btn" onclick="bnBulkReset()">Use today\'s offers</button>')+'</div><p class="hint">Texts go one by one, a few seconds apart. Each uses airtime. Blocked numbers are skipped.</p></div>'
+  const na=((typeof ambCfg==='function'&&ambCfg().list)||[]).length;
+  const bar=segS(cf,[['all','All ('+all.length+')'],['reg','Regulars ('+all.filter(isReg).length+')'],['lapsed','Not back ('+all.filter(isLapsed).length+')'],['amb','Ambassadors ('+na+')']],'bnCf');
+  if(cf==='amb')return bar+ambView();
+  return bar
+   +'<div class="own"><div class="btns" style="margin-top:0"><button class="btn p" onclick="tab=\'marketing\';fresh=true;render();window.scrollTo(0,0)">\uD83D\uDCE2 Text these customers about your offers</button></div><p class="hint">Marketing builds the offers text and sends it to a group of customers.</p></div>'
    +(rows?'<ul>'+rows+'</ul>':'<p class="empty"><big></big>No customers yet. They are added after each successful sale.</p>')
    +(all.length?'<div class="btns own"><button class="btn" onclick="bnExport(\'cust\')">Customers as CSV</button></div>':'');
 }
@@ -2317,8 +2506,6 @@ function toolsView(){
    +'<div class="btns"><button class="btn" onclick="bnEodNow()">Send report now</button></div>'
    +'<label class="f" for="tg">Daily sales target (KSh, 0 = off)</label><input type="number" id="tg" inputmode="numeric" value="'+(+set.target||0)+'" onchange="set.target=Math.max(0,+this.value||0);save();render()">'
    +'<label class="tg"><span>Text customers the closest offers when they pay a wrong amount</span><input type="checkbox" '+(set.near!==false?'checked':'')+' onchange="set.near=this.checked;save()"><span class="sl"></span></label>'
-   +'<h2>Safety</h2><p class="hint" style="margin-top:0">The owner PIN is asked before deleting sales or offers, switching offers on or off, changing offers, exporting or texting customers. It keeps casual taps out. It is not a bank-grade lock.</p>'
-   +'<div class="btns"><button class="btn p" onclick="bnSetPin()">'+(set.ownerPin?'Change owner PIN':'Set owner PIN')+'</button>'+(set.ownerPin?'<button class="btn d" onclick="bnRemovePin()">Remove PIN</button>':'')+'</div>'
    +'<h2>Blocked numbers</h2>'+(blk?'<ul>'+blk+'</ul>':'<p class="hint" style="margin-top:0">None. Block a number from its sale in the Sales tab.</p>')+'<div class="btns"><button class="btn" onclick="bnBlockAdd()">+ Block a number</button></div>'
    +'<h2>Backup and restore</h2><p class="hint" style="margin-top:0">Backup shares all offers, settings, sales and customers as text (your shop key and PIN are left out). Keep it in WhatsApp, email or Drive. To restore on a new phone, paste it below.</p>'
    +'<div class="btns"><button class="btn p" onclick="bnBackup()">Back up now</button></div>'
@@ -2327,11 +2514,59 @@ function toolsView(){
 }
 function bnSetOwner(v){const n=normPhone(v);if(v.trim()&&!n){toast('Enter a valid number like 0712345678');return}set.ownerNum=n||'';save();hcache=null;render()}
 function bnEodTime(v){const m=String(v).trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return toast('Use a time like 21:00');set.eodTime=('0'+m[1]).slice(-2)+':'+m[2];save()}
-function bnBulkAud(v){bulk.aud=v;render()}
-function bulk_set(v){bulk.txt=v}
-function bnBulkReset(){bulk.txt='';render()}
 
-Object.assign(window,{bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnBulkSend,bnBulkStop,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,bnBulkAud,bulk_set,bnBulkReset,moreSeg,bnIsTeam});
+/* ---------- v1.65: brand ambassadors ---------- */
+/* One package for every ambassador. When an ambassador's number pays the ambassador amount, that number gets the package. Stored in set.amb, so it is backed up with the rest of the settings. */
+function ambCfg(){if(!set.amb||typeof set.amb!=='object')set.amb={pkg:'',amt:0,list:[]};if(!Array.isArray(set.amb.list))set.amb.list=[];return set.amb}
+function ambFor(ph,amt){
+  const c=ambCfg();if(!ph||!c.pkg)return null;
+  const a=c.list.find(x=>x.on!==false&&x.phone===ph);if(!a)return null;
+  const o=offers.find(x=>x.id===c.pkg);if(!o)return null;
+  const need=+c.amt>0?+c.amt:+o.amount;
+  return +amt===need?{a:a,o:o}:null;
+}
+function ambOffer(){const o=offers.find(x=>x.id===ambCfg().pkg);return o&&offerLive(o)?o:null}
+function ambSetPkg(v){const c=ambCfg();c.pkg=v||'';save();const o=offers.find(x=>x.id===v);aud('Ambassador package',o?o.name:'none');render()}
+function ambSetAmt(v){const c=ambCfg(),n=parseFloat(v);c.amt=n>0?n:0;save();aud('Ambassador amount',c.amt?'KSh '+c.amt:'package price');render()}
+function ambAdd(){
+  const c=ambCfg(),nm=($('#ambN')?$('#ambN').value:'').trim().replace(/\s+/g,' ').slice(0,40),ph=normPhone($('#ambP')?$('#ambP').value:'');
+  if(!nm)return toast('Type the ambassador\'s name');
+  if(!ph)return toast('Enter a valid number like 0712345678');
+  const d=c.list.find(x=>x.phone===ph);if(d)return toast(ph+' is already added as '+d.name);
+  c.list.push({id:uid(),name:nm,phone:ph,on:true,added:Date.now()});
+  save();aud('Added ambassador',nm+' '+ph);toast(nm+' added');render();
+}
+function ambToggle(id){const a=ambCfg().list.find(x=>x.id===id);if(!a)return;a.on=a.on===false;save();aud(a.on?'Resumed ambassador':'Paused ambassador',a.name);render()}
+function ambRemove(id){
+  const c=ambCfg(),a=c.list.find(x=>x.id===id);if(!a)return;
+  if(!confirm('Remove '+a.name+' ('+a.phone+')? Their number will be treated like any other customer.'))return;
+  c.list=c.list.filter(x=>x.id!==id);save();aud('Removed ambassador',a.name+' '+a.phone);toast(a.name+' removed');render();
+}
+function ambView(){
+  const c=ambCfg(),o=offers.find(x=>x.id===c.pkg);
+  const opts='<option value="">Choose a package...</option>'+offers.slice().sort((a,b)=>a.amount-b.amount||String(a.name).localeCompare(String(b.name))).map(x=>'<option value="'+esc(x.id)+'"'+(x.id===c.pkg?' selected':'')+'>'+esc(x.name)+' (KSh '+x.amount+')'+(x.adv?' - advanced':'')+'</option>').join('');
+  const need=o?(+c.amt>0?+c.amt:+o.amount):0;
+  const rows=c.list.map(a=>{
+    const l=sales.filter(s=>s.amb===a.id&&s.status==='success'),last=l.reduce((m,s)=>Math.max(m,s.t),0);
+    return '<li class="row"><div class="mid"><b>'+esc(a.name)+(a.on===false?' <span class="chip">Paused</span>':'')+'</b><span>'+esc(a.phone)+' \u00B7 '+l.length+' package'+(l.length===1?'':'s')+(last?' \u00B7 last '+dlab(last)+' '+hm(last):'')+'</span></div>'
+     +'<div class="end" style="display:flex;gap:6px"><button class="btn" onclick="ambToggle(\''+a.id+'\')">'+(a.on===false?'Resume':'Pause')+'</button><button class="btn d" onclick="ambRemove(\''+a.id+'\')">Remove</button></div></li>';
+  }).join('');
+  return '<div class="own"><h2>Ambassador package</h2>'
+   +'<p class="hint" style="margin-top:0">Every ambassador gets this same package when their number pays the amount below. Payments of any other amount are handled like any other customer\'s.</p>'
+   +'<label class="f" for="ambPkg">Package for all ambassadors</label><select id="ambPkg" onchange="ambSetPkg(this.value)">'+opts+'</select>'
+   +(c.pkg&&!o?'<p class="note">\u26A0\uFE0F The package you chose was deleted. Choose it again.</p>':'')
+   +'<label class="f" for="ambAmt">Amount an ambassador pays (KSh)</label><input type="number" id="ambAmt" inputmode="decimal" step="any" min="0" placeholder="'+(o?o.amount:'20')+'" value="'+(+c.amt>0?c.amt:'')+'" onchange="ambSetAmt(this.value)">'
+   +'<p class="hint">'+(o?(+c.amt>0?'':'Empty = the package\'s own price. ')+'When an ambassador\'s number sends <b>'+money(need)+'</b>, it receives <b>'+esc(o.name)+'</b>.':'Pick a package first.')+'</p>'
+   +'<h2>Add a brand ambassador</h2>'
+   +'<label class="f" for="ambN">Name</label><input type="text" id="ambN" autocomplete="off" placeholder="Mary" onkeydown="if(event.key===\'Enter\')ambAdd()">'
+   +'<label class="f" for="ambP">Phone number they pay with</label><input type="text" id="ambP" inputmode="tel" autocomplete="off" placeholder="0712345678" onkeydown="if(event.key===\'Enter\')ambAdd()">'
+   +'<div class="btns"><button class="btn p" onclick="ambAdd()">+ Add ambassador</button></div>'
+   +'<h2>Your ambassadors ('+c.list.length+')</h2>'
+   +(rows?'<ul>'+rows+'</ul>':'<p class="hint" style="margin-top:0">None yet. Add a name and number above.</p>')
+   +'</div>';
+}
+
+Object.assign(window,{mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
 window.bnHealthBad=healthBad;
 try{custSync()}catch(e){}
 })();
