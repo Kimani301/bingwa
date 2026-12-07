@@ -210,3 +210,6 @@ Marketing is split into four sub tabs: **Offers** (tick what to promote), **Cust
 
 ## Fewer tabs in More (v1.68)
 More now has four tabs (five with Team): Reports, Customers, Health, Tools. Ambassadors moved inside Customers (last button in its row). The old bulk text box in Customers was removed because Marketing does the same job better; Customers now has a button that opens Marketing.
+
+## If Actions does nothing
+See START-HERE-ACTIONS.txt. The build now runs on a push to any branch, and a visible copy of the workflow is included in case the hidden .github folder was skipped when uploading.
