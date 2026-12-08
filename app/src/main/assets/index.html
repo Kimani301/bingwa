@@ -681,11 +681,16 @@ function syncDaily(){
   {let c2=false;
    if(!wc||typeof wc!=='object'||!wc.m){wc={ws:ws,m:{}};c2=true}
    if(wc.ws!==ws){const l=bestList(wc.m);if(l.length){lastBest={ws:wc.ws,c:l[0]};W('bs_lb',lastBest)}wc={ws:ws,m:{}};c2=true}
+   {const byId={};sales.forEach(x=>{byId[x.id]=x});
+    Object.keys(wc.m).forEach(k=>{const x=byId[k];if(x&&(x.status!=='success'||x.t<ws)){delete wc.m[k];c2=true}else if(x&&(+x.amount||0)!==wc.m[k][2]){wc.m[k][2]=+x.amount||0;c2=true}})}
    sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!wc.m[x.id]){wc.m[x.id]=[x.phone||'',x.client||'',+x.amount||0];c2=true}});
    if(c2)W('bs_wc',wc)}
   if(!daily||typeof daily!=='object'||Array.isArray(daily)){daily={};ch=true}
   Object.keys(daily).forEach(k=>{if(!daily[k]||daily[k][0]<ws){delete daily[k];ch=true}});
-  sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!daily[x.id]){daily[x.id]=[x.t,x.amount];ch=true}});
+  {const byId={};sales.forEach(x=>{byId[x.id]=x});
+   /* a sale that is still in the list decides: refunded/failed/changed sales are corrected so the chart always matches Total sales */
+   Object.keys(daily).forEach(k=>{const x=byId[k];if(!x)return;if(x.status!=='success'||x.t<ws){delete daily[k];ch=true}else if(daily[k][0]!==x.t||daily[k][1]!==+x.amount){daily[k]=[x.t,+x.amount||0];ch=true}})}
+  sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!daily[x.id]){daily[x.id]=[x.t,+x.amount||0];ch=true}});
   if(ch)W('bs_daily',daily)
 }
 const hasBridge=()=>!!(window.NativeBridge&&window.NativeBridge.dialUssd);
@@ -1278,7 +1283,7 @@ function home(){
   for(let i=0;i<7;i++){const a=new Date(ws);a.setDate(a.getDate()+i);const a0=+a,b=new Date(a);b.setDate(b.getDate()+1);days.push({l:a.toLocaleDateString([],{weekday:'short'}),v:Object.values(daily).filter(e=>e[0]>=a0&&e[0]<+b).reduce((x,e)=>x+e[1],0)})}
   const mx=Math.max(...days.map(d=>d.v),1),wk=days.reduce((a,d)=>a+d.v,0);
   const bars=days.map((d,i)=>{const h=Math.round(d.v/mx*74),x=i*45.7+8.9,y=104-h;
-    return `<rect x="${x}" y="${y}" width="28" height="${d.v?Math.max(h,2):0}" rx="9" fill="url(#${i===ti?'gb':'gg'})"/>${d.v?`<text x="${x+14}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${d.v}</text>`:''}<text x="${x+14}" y="120" text-anchor="middle" font-size="11" fill="var(--mute)">${d.l}</text>`}).join('');
+    return `<rect x="${x}" y="${y}" width="28" height="${d.v?Math.max(h,2):0}" rx="9" fill="url(#${i===ti?'gb':'gg'})"/>${d.v?`<text x="${x+14}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${fmt(d.v)}</text>`:''}<text x="${x+14}" y="120" text-anchor="middle" font-size="11" fill="var(--mute)">${d.l}</text>`}).join('');
   const rec=sales.slice(0,6);
   return chgBanner()+BX('bnBanners')+`<div class="per lgtabs">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" onclick="per='${k}';fresh=true;render()">${PER[k][0]}</button>`).join('')}</div>
   <div class="stats lg"><div class="stat s1"><small>Total sales</small><b>KSh ${fmt(tot)}</b></div><div class="stat s2 own"><small>Profit</small><b>KSh ${fmt(ok.reduce((a,x)=>a+profitOf(x),0))}</b></div></div>
@@ -1385,6 +1390,7 @@ function delSale(id){
   if(!confirm((live?'This sale is dialing now. Deleting it stops the dialing, but the customer may already have the bundle, so check first.\n\n':'')+'Delete this sale'+(s.client||s.phone?' for '+(s.client||s.phone):'')+' (KSh '+s.amount+')? This cannot be undone.'))return;
   if(live){s.status='failed';if(balSale===s)balSale=null;try{forceEnd()}catch(e){}nextAt=Date.now()+gapMs();addLog('Deleted a dialing sale for '+(s.phone||'?')+'. Dialing stopped')}
   sales=sales.filter(x=>x.id!==id);delete openSales[id];
+  try{if(daily&&daily[id]){delete daily[id];W('bs_daily',daily)}if(wc&&wc.m&&wc.m[id]){delete wc.m[id];W('bs_wc',wc)}}catch(e){}
   save();toast(live?'Sale deleted. Dialing stopped':'Sale deleted');pump();render();
 }
 function saleRow(s){

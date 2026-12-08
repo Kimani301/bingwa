@@ -221,4 +221,6 @@ See START-HERE-ACTIONS.txt. The build now runs on a push to any branch, and a vi
 - New Turn on / Turn off buttons in Settings > USSD helper. Self-heal check runs every 30 s.
 - Faster: shorter waits between steps and between customers.
 - Faster screen-off: unlock polls every 150 ms, PIN keys tap every 25 ms, lock after 2 s, test waits 3 s.
+- Balance fix: a pop-up already on screen when a new code is dialed is ignored until it goes away, so an old message can no longer be read as the new airtime balance.
+- Chart fix: the weekly bar graph and best-customer list now follow the live sales list, so deleted, refunded or changed sales no longer leave the graph out of step with Total sales.
 - Auto on/off still needs the one-time grant: adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS

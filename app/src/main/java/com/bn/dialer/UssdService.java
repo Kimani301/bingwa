@@ -82,9 +82,21 @@ public class UssdService extends AccessibilityService {
     }
 
     void resetText() {
-        lastText = "";
+        // Remember whatever pop-up is still on screen (e.g. the last sale's confirmation, which also shows an
+        // airtime balance) so it is NEVER mistaken for the reply to the code we are about to dial.
+        String stale = "";
+        try {
+            AccessibilityNodeInfo r = phoneRoot();
+            if (r != null) {
+                Scan sc = new Scan();
+                scan(r, sc);
+                if (!sc.buttons.isEmpty()) stale = sc.text.toString().trim();
+            }
+        } catch (Exception ignored) {
+        }
+        lastText = stale;
         lastAt = 0;
-        sawGap = true;
+        sawGap = stale.isEmpty();   // with a stale pop-up showing, wait for it to go away first
         sessionStart();
         startPoll();
     }
@@ -93,8 +105,7 @@ public class UssdService extends AccessibilityService {
         if (p == null) return false;
         String s = p.toString().toLowerCase();
         return s.contains("android.phone") || s.contains("telephony") || s.contains("telecom")
-                || s.contains("dialer") || s.contains("incallui") || s.contains("ussd")
-                || s.contains("mediatek") || s.contains("qualcomm.qti");
+                || s.contains("dialer") || s.contains("incallui");
     }
 
     /** The USSD pop-up window root. Looks at every window, because on many phones the pop-up is not the "active" one. */
