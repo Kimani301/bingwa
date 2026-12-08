@@ -213,3 +213,12 @@ More now has four tabs (five with Team): Reports, Customers, Health, Tools. Amba
 
 ## If Actions does nothing
 See START-HERE-ACTIONS.txt. The build now runs on a push to any branch, and a visible copy of the workflow is included in case the hidden .github folder was skipped when uploading.
+
+## v1.69 - advanced offers fix
+- Advanced USSD no longer stops after the first step: each reply is typed, checked, then sent, and Bn polls the pop-up so a missed screen event can no longer stall a sale.
+- The pop-up is found in any window (not only the active one) and more phone/dialer packages are recognised.
+- Helper restart is safe: it never runs during a USSD session, waits until the helper has really stopped and really reconnected, and retries up to 3 times. Dialing waits for a restart and switches the helper on if it was off.
+- New Turn on / Turn off buttons in Settings > USSD helper. Self-heal check runs every 30 s.
+- Faster: shorter waits between steps and between customers.
+- Faster screen-off: unlock polls every 150 ms, PIN keys tap every 25 ms, lock after 2 s, test waits 3 s.
+- Auto on/off still needs the one-time grant: adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS

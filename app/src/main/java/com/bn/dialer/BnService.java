@@ -19,14 +19,14 @@ import android.webkit.WebView;
 /**
  * Keeps Bn alive in the background and looks after the accessibility service:
  *  - every 10 minutes it switches the service off and on again (waiting until no sale is being dialed);
- *  - every 2 minutes it switches it back on if it was turned off, or restarts it if it is on but dead.
+ *  - every 30 seconds it switches it back on if it was turned off, or restarts it if it is on but dead.
  */
 public class BnService extends Service {
     /** True while the service is alive (lets a payment text know whether it must start it). */
     static volatile boolean up = false;
 
     private static final long CYCLE_MS = 10L * 60L * 1000L;
-    private static final long HEAL_MS = 2L * 60L * 1000L;
+    private static final long HEAL_MS = 30L * 1000L;
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wl;
@@ -60,9 +60,9 @@ public class BnService extends Service {
         @Override
         public void run() {
             try {
-                if (A11y.canWrite(BnService.this)) {
+                if (A11y.canWrite(BnService.this) && !A11y.restarting && !UssdService.sessionOpen()) {
                     if (!A11y.listed(BnService.this)) {
-                        A11y.enable(BnService.this);
+                        A11y.turnOn(BnService.this, null);
                         strikes = 0;
                     } else if (UssdService.inst == null) {
                         if (++strikes >= 2) {
@@ -141,6 +141,10 @@ public class BnService extends Service {
 
     private void restartNow() {
         if (A11y.canWrite(this)) {
+            if (A11y.restarting || UssdService.sessionOpen()) {
+                h.postDelayed(() -> attempt(0), 15000);   // a customer is being served: try again soon
+                return;
+            }
             A11y.restart(this, () -> h.postDelayed(cycle, CYCLE_MS));
         } else {
             if (!A11y.listed(this) || UssdService.inst == null) alert();
