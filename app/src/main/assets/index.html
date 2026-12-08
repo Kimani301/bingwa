@@ -1052,6 +1052,13 @@ const slowTick=()=>{
   save();pump();render();
 };
 setInterval(slowTick,5000);
+/* v1.70 one-time repair after updating: rebuilds the weekly chart from the real sales and re-reads the airtime balance, so figures left over from older versions are corrected */
+try{if(!L('bs_fix170',0)){
+  W('bs_fix170',1);
+  try{syncDaily()}catch(e){}
+  try{if(bal&&hasBridge()&&set.balCode){needBal=true;balAt=Date.now()+4000;balTry=0}}catch(e){}
+  addLog('Updated to v1.70: weekly chart rebuilt from your sales and airtime balance will be re-checked');
+}}catch(e){}
 setInterval(pump,60);
 /* called by the Android service every second, so sales keep going with the screen off */
 let tkN=0;

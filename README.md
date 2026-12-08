@@ -214,7 +214,7 @@ More now has four tabs (five with Team): Reports, Customers, Health, Tools. Amba
 ## If Actions does nothing
 See START-HERE-ACTIONS.txt. The build now runs on a push to any branch, and a visible copy of the workflow is included in case the hidden .github folder was skipped when uploading.
 
-## v1.69 - advanced offers fix
+## v1.70 - advanced offers fix, faster unlock, balance and chart fixes
 - Advanced USSD no longer stops after the first step: each reply is typed, checked, then sent, and Bn polls the pop-up so a missed screen event can no longer stall a sale.
 - The pop-up is found in any window (not only the active one) and more phone/dialer packages are recognised.
 - Helper restart is safe: it never runs during a USSD session, waits until the helper has really stopped and really reconnected, and retries up to 3 times. Dialing waits for a restart and switches the helper on if it was off.
@@ -223,4 +223,5 @@ See START-HERE-ACTIONS.txt. The build now runs on a push to any branch, and a vi
 - Faster screen-off: unlock polls every 150 ms, PIN keys tap every 25 ms, lock after 2 s, test waits 3 s.
 - Balance fix: a pop-up already on screen when a new code is dialed is ignored until it goes away, so an old message can no longer be read as the new airtime balance.
 - Chart fix: the weekly bar graph and best-customer list now follow the live sales list, so deleted, refunded or changed sales no longer leave the graph out of step with Total sales.
+- One-time repair on first launch of 1.70: rebuilds the chart from real sales and re-reads the airtime balance.
 - Auto on/off still needs the one-time grant: adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS
