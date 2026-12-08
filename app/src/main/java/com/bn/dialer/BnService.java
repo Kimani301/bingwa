@@ -60,9 +60,9 @@ public class BnService extends Service {
         @Override
         public void run() {
             try {
-                if (A11y.canWrite(BnService.this) && !A11y.restarting && !UssdService.sessionOpen()) {
+                if (A11y.canWrite(BnService.this)) {
                     if (!A11y.listed(BnService.this)) {
-                        A11y.turnOn(BnService.this, null);
+                        A11y.enable(BnService.this);
                         strikes = 0;
                     } else if (UssdService.inst == null) {
                         if (++strikes >= 2) {
@@ -141,10 +141,6 @@ public class BnService extends Service {
 
     private void restartNow() {
         if (A11y.canWrite(this)) {
-            if (A11y.restarting || UssdService.sessionOpen()) {
-                h.postDelayed(() -> attempt(0), 15000);   // a customer is being served: try again soon
-                return;
-            }
             A11y.restart(this, () -> h.postDelayed(cycle, CYCLE_MS));
         } else {
             if (!A11y.listed(this) || UssdService.inst == null) alert();

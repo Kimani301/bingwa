@@ -70,76 +70,15 @@ final class A11y {
         }
     }
 
-    /** True while a restart is in progress (the page and the dialer wait for it). */
-    static volatile boolean restarting = false;
-
-    /** Switches the service on and checks it really connected; retries up to 3 times (re-writing the setting each time). */
-    static void ensureOn(final Context c, final int attempt, final java.util.function.Consumer<Boolean> done) {
-        final Context app = c.getApplicationContext();
-        enable(app);
-        waitFor(true, 6000, ok -> {
-            if (ok) {
-                if (done != null) done.accept(true);
-            } else if (attempt < 2) {
-                // kick it: clear the list, switch accessibility off and on, then write Bn again
-                disable(app);
-                MAIN.postDelayed(() -> ensureOn(app, attempt + 1, done), 1200);
-            } else if (done != null) {
-                done.accept(false);
-            }
-        });
-    }
-
-    /** Polls until the service is connected (want = true) or gone (want = false), or the time runs out. */
-    private static void waitFor(final boolean want, final long ms, final java.util.function.Consumer<Boolean> r) {
-        final long end = android.os.SystemClock.uptimeMillis() + ms;
-        MAIN.post(new Runnable() {
-            @Override
-            public void run() {
-                if ((UssdService.inst != null) == want) {
-                    r.accept(true);
-                } else if (android.os.SystemClock.uptimeMillis() > end) {
-                    r.accept(false);
-                } else {
-                    MAIN.postDelayed(this, 150);
-                }
-            }
-        });
-    }
-
-    /**
-     * Off, wait until it has really stopped, on, wait until it has really connected.
-     * Never runs while a USSD session is open or another restart is running. {@code done} gets true on success.
-     */
+    /** Off, short pause, on. Works whether the service was on or off to begin with. */
     static boolean restart(final Context c, final Runnable done) {
         if (!canWrite(c)) return false;
-        if (restarting) return true;
-        if (UssdService.sessionOpen()) {
-            // a customer is being served: try again in 5 s
-            MAIN.postDelayed(() -> restart(c, done), 5000);
-            return true;
-        }
-        restarting = true;
         final Context app = c.getApplicationContext();
         disable(app);
-        waitFor(false, 3000, gone -> MAIN.postDelayed(() -> ensureOn(app, 0, ok -> {
-            restarting = false;
+        MAIN.postDelayed(() -> {
+            enable(app);
             if (done != null) done.run();
-        }), 400));
+        }, 2500);
         return true;
-    }
-
-    /** Turn the helper on (no restart). Returns false if the one-time permission is missing. */
-    static boolean turnOn(final Context c, final Runnable done) {
-        if (!canWrite(c)) return false;
-        ensureOn(c, 0, ok -> {
-            if (done != null) done.run();
-        });
-        return true;
-    }
-
-    /** Turn the helper off. Returns false if the one-time permission is missing. */
-    static boolean turnOff(Context c) {
-        return canWrite(c) && disable(c.getApplicationContext());
     }
 }

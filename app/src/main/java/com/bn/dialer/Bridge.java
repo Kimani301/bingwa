@@ -195,44 +195,28 @@ public class Bridge {
 
     @JavascriptInterface
     public void dialUssd(final String code, final int simSlot) {
-        MAIN.post(() -> dialWhenReady(code, simSlot, 0));
-    }
-
-    /** Waits (briefly) for a helper restart to finish, or switches the helper on if it is off, then dials. */
-    private void dialWhenReady(final String code, final int simSlot, final int n) {
-        if (A11y.restarting && n < 40) {
-            MAIN.postDelayed(() -> dialWhenReady(code, simSlot, n + 1), 250);
-            return;
-        }
-        if (UssdService.inst == null && n == 0 && A11y.canWrite(ctx)) {
-            toast("USSD helper was off: switching it on");
-            A11y.turnOn(ctx, () -> dialWhenReady(code, simSlot, 1));
-            return;
-        }
-        doDial(code, simSlot);
-    }
-
-    private void doDial(final String code, final int simSlot) {
-        try {
-            Wake.cancelLock();
-            UssdService.returnTo = MainActivity.fg;   // if Bn is on screen now, bring it back when the code finishes
-            UssdService s = UssdService.inst;
-            if (s == null) {
-                toast("Turn on Bn in Accessibility settings, or replies cannot be sent");
-            } else {
-                s.resetText();
+        MAIN.post(() -> {
+            try {
+                Wake.cancelLock();
+                UssdService.returnTo = MainActivity.fg;   // if Bn is on screen now, bring it back when the code finishes
+                UssdService s = UssdService.inst;
+                if (s == null) {
+                    toast("Turn on Bn in Accessibility settings, or replies cannot be sent");
+                } else {
+                    s.resetText();
+                }
+                Uri uri = Uri.parse("tel:" + Uri.encode(code));
+                TelecomManager tm = (TelecomManager) ctx.getSystemService(Context.TELECOM_SERVICE);
+                Bundle extras = new Bundle();
+                if (simSlot >= 0) {
+                    PhoneAccountHandle h = handleFor(simSlot, tm);
+                    if (h != null) extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, h);
+                }
+                tm.placeCall(uri, extras);
+            } catch (Exception e) {
+                toast("Could not dial: " + e.getMessage());
             }
-            Uri uri = Uri.parse("tel:" + Uri.encode(code));
-            TelecomManager tm = (TelecomManager) ctx.getSystemService(Context.TELECOM_SERVICE);
-            Bundle extras = new Bundle();
-            if (simSlot >= 0) {
-                PhoneAccountHandle h = handleFor(simSlot, tm);
-                if (h != null) extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, h);
-            }
-            tm.placeCall(uri, extras);
-        } catch (Exception e) {
-            toast("Could not dial: " + e.getMessage());
-        }
+        });
     }
 
     @JavascriptInterface
@@ -264,7 +248,7 @@ public class Bridge {
     @JavascriptInterface
     public String a11yState() {
         return "{\"perm\":" + A11y.canWrite(ctx) + ",\"on\":" + (UssdService.inst != null)
-                + ",\"listed\":" + A11y.listed(ctx) + ",\"restarting\":" + A11y.restarting + "}";
+                + ",\"listed\":" + A11y.listed(ctx) + "}";
     }
 
     @JavascriptInterface
@@ -274,59 +258,13 @@ public class Bridge {
                 toast("Auto-restart needs the one-time setup (see Settings > USSD helper)");
             } else {
                 toast("Restarting USSD helper...");
-                A11y.restart(ctx, () -> toast(UssdService.inst != null ? "USSD helper restarted" : "USSD helper did not come back. Open Accessibility settings and turn Bn on"));
-            }
-        });
-    }
-
-    @JavascriptInterface
-    public void a11yOnNow() {
-        MAIN.post(() -> {
-            if (!A11y.canWrite(ctx)) {
-                toast("Needs the one-time setup (see Settings > USSD helper). Opening Accessibility settings");
-                openSetting("a11y");
-            } else {
-                A11y.turnOn(ctx, () -> toast(UssdService.inst != null ? "USSD helper is on" : "USSD helper did not start. Open Accessibility settings"));
-            }
-        });
-    }
-
-    @JavascriptInterface
-    public void a11yOffNow() {
-        MAIN.post(() -> {
-            if (!A11y.canWrite(ctx)) {
-                toast("Needs the one-time setup (see Settings > USSD helper). Opening Accessibility settings");
-                openSetting("a11y");
-            } else if (UssdService.sessionOpen()) {
-                toast("A USSD session is running. Try again in a moment");
-            } else {
-                A11y.turnOff(ctx);
-                toast("USSD helper switched off");
+                A11y.restart(ctx, () -> toast("USSD helper restarted"));
             }
         });
     }
 
     /** Like dialUssd, but first wakes and unlocks the phone if the screen is off (used for advanced offers). */
     /** The update icon in the page: check now and offer the new version. */
-    /** Saves the install page address typed in Settings (used when the build did not include one). */
-    @JavascriptInterface
-    public void setUpdateUrl(final String url) {
-        String u = MainActivity.normUrl(url);
-        if (u.isEmpty()) {
-            toast("That is not a web address. Paste your install page link, starting with https://");
-            return;
-        }
-        ctx.getSharedPreferences("bn", Context.MODE_PRIVATE).edit().putString("updUrl", u).apply();
-        toast("Update address saved");
-        checkUpdate();
-    }
-
-    @JavascriptInterface
-    public String getUpdateUrl() {
-        MainActivity a = MainActivity.inst;
-        return a == null ? "" : a.updateBase();
-    }
-
     @JavascriptInterface
     public void checkUpdate() {
         MAIN.post(() -> {
@@ -357,7 +295,7 @@ public class Bridge {
         Vault.clear(ctx);
     }
 
-    /** Locks the phone, then 3 seconds later wakes it, unlocks it and locks it again. */
+    /** Locks the phone, then 8 seconds later wakes it, unlocks it and locks it again. */
     @JavascriptInterface
     public void testWake() {
         MAIN.post(() -> {

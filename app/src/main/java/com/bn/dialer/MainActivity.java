@@ -106,18 +106,18 @@ public class MainActivity extends Activity {
         }
         new Thread(() -> {
             try {
-                String base = updateBase();
-                if (base.isEmpty()) {
-                    if (manual) Bridge.toast("Update address is not set. Tap 'Set update address' and paste your install page link");
+                String base = readAsset("update-url.txt").trim();
+                if (base.isEmpty() || !base.startsWith("http")) {
+                    if (manual) Bridge.toast("Update address is not set up");
                     return;
                 }
+                if (!base.endsWith("/")) base += "/";
                 HttpURLConnection c = (HttpURLConnection) new URL(base + "version.json?t=" + System.currentTimeMillis()).openConnection();
                 c.setConnectTimeout(8000);
                 c.setReadTimeout(8000);
                 c.setUseCaches(false);
-                int rc = c.getResponseCode();
-                if (rc != 200) {
-                    if (manual) Bridge.toast("Update page not reachable (error " + rc + "). Check the update address in Settings");
+                if (c.getResponseCode() != 200) {
+                    if (manual) Bridge.toast("Could not check for updates right now");
                     return;
                 }
                 StringBuilder sb = new StringBuilder();
@@ -152,40 +152,10 @@ public class MainActivity extends Activity {
                             .setNegativeButton("Later", null)
                             .show();
                 });
-            } catch (org.json.JSONException je) {
-                if (manual) Bridge.toast("Update file could not be read. Check the update address in Settings");
             } catch (Exception ignored) {
                 if (manual) Bridge.toast("No internet, could not check for updates");
             }
         }).start();
-    }
-
-    /** The address of the install page: one the user saved wins, otherwise the one the build wrote into the app. */
-    String updateBase() {
-        String b = getSharedPreferences("bn", MODE_PRIVATE).getString("updUrl", "");
-        b = normUrl(b);
-        if (b.isEmpty()) {
-            try {
-                b = normUrl(readAsset("update-url.txt"));
-            } catch (Exception ignored) {
-            }
-        }
-        return b;
-    }
-
-    /** Turns anything pasted (page link, Bn.apk link, version.json link) into the folder address that ends with "/". */
-    static String normUrl(String b) {
-        if (b == null) return "";
-        b = b.trim();
-        int q = b.indexOf('?');
-        if (q >= 0) b = b.substring(0, q);
-        int h = b.indexOf('#');
-        if (h >= 0) b = b.substring(0, h);
-        if (!b.startsWith("http")) return "";
-        int ls = b.lastIndexOf('/');
-        if (ls > 8 && b.substring(ls + 1).contains(".")) b = b.substring(0, ls + 1);
-        if (!b.endsWith("/")) b += "/";
-        return b;
     }
 
     private String readAsset(String name) throws Exception {

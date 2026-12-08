@@ -566,16 +566,6 @@ nav button[data-t=marketing][hidden]{display:none!important}
 .mkbub{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--prs);color:var(--ink);border-radius:18px 18px 18px 4px;padding:14px 16px;font:500 14.5px/1.55 var(--font);margin:8px 0 0}
 .mkst{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .mkst .chip{font-size:12px}
-/* v1.73 signature tab pop: the chosen tab springs up with a gold ring, then the page cards bounce in one after another */
-@keyframes bnPop{0%{opacity:0;transform:translateY(30px) scale(.9) rotate(-1.4deg)}55%{opacity:1;transform:translateY(-7px) scale(1.03) rotate(.5deg)}80%{transform:translateY(2px) scale(.995)}100%{opacity:1;transform:none}}
-@keyframes bnTab{0%{transform:scale(.8);box-shadow:0 0 0 0 rgba(255,199,0,.75)}45%{transform:scale(1.18)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(255,199,0,0)}}
-#view.anim>*{animation:bnPop .62s cubic-bezier(.34,1.4,.5,1) both}
-#view.anim>*:nth-child(2){animation-delay:.05s}#view.anim>*:nth-child(3){animation-delay:.1s}#view.anim>*:nth-child(4){animation-delay:.15s}#view.anim>*:nth-child(5){animation-delay:.2s}#view.anim>*:nth-child(6){animation-delay:.25s}#view.anim>*:nth-child(n+7){animation-delay:.3s}
-#view.anim>ul,#view.anim>.stats,#view.anim>.per{animation:none}
-#view.anim .per button.on,nav#nav button.on{animation:bnTab .5s cubic-bezier(.34,1.56,.64,1)}
-.per button,nav#nav button{transition:transform .12s ease}
-.per button:active,nav#nav button:active{transform:scale(.92)}
-@media(prefers-reduced-motion:reduce){#view.anim>*,#view.anim .per button.on,nav#nav button.on{animation:none!important}}
 </style>
 </head>
 <body>
@@ -691,16 +681,11 @@ function syncDaily(){
   {let c2=false;
    if(!wc||typeof wc!=='object'||!wc.m){wc={ws:ws,m:{}};c2=true}
    if(wc.ws!==ws){const l=bestList(wc.m);if(l.length){lastBest={ws:wc.ws,c:l[0]};W('bs_lb',lastBest)}wc={ws:ws,m:{}};c2=true}
-   {const byId={};sales.forEach(x=>{byId[x.id]=x});
-    Object.keys(wc.m).forEach(k=>{const x=byId[k];if(x&&(x.status!=='success'||x.t<ws)){delete wc.m[k];c2=true}else if(x&&(+x.amount||0)!==wc.m[k][2]){wc.m[k][2]=+x.amount||0;c2=true}})}
    sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!wc.m[x.id]){wc.m[x.id]=[x.phone||'',x.client||'',+x.amount||0];c2=true}});
    if(c2)W('bs_wc',wc)}
   if(!daily||typeof daily!=='object'||Array.isArray(daily)){daily={};ch=true}
   Object.keys(daily).forEach(k=>{if(!daily[k]||daily[k][0]<ws){delete daily[k];ch=true}});
-  {const byId={};sales.forEach(x=>{byId[x.id]=x});
-   /* a sale that is still in the list decides: refunded/failed/changed sales are corrected so the chart always matches Total sales */
-   Object.keys(daily).forEach(k=>{const x=byId[k];if(!x)return;if(x.status!=='success'||x.t<ws){delete daily[k];ch=true}else if(daily[k][0]!==x.t||daily[k][1]!==+x.amount){daily[k]=[x.t,+x.amount||0];ch=true}})}
-  sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!daily[x.id]){daily[x.id]=[x.t,+x.amount||0];ch=true}});
+  sales.forEach(x=>{if(x.status==='success'&&x.t>=ws&&!daily[x.id]){daily[x.id]=[x.t,x.amount];ch=true}});
   if(ch)W('bs_daily',daily)
 }
 const hasBridge=()=>!!(window.NativeBridge&&window.NativeBridge.dialUssd);
@@ -1062,13 +1047,6 @@ const slowTick=()=>{
   save();pump();render();
 };
 setInterval(slowTick,5000);
-/* v1.70 one-time repair after updating: rebuilds the weekly chart from the real sales and re-reads the airtime balance, so figures left over from older versions are corrected */
-try{if(!L('bs_fix170',0)){
-  W('bs_fix170',1);
-  try{syncDaily()}catch(e){}
-  try{if(bal&&hasBridge()&&set.balCode){needBal=true;balAt=Date.now()+4000;balTry=0}}catch(e){}
-  addLog('Updated to v1.70: weekly chart rebuilt from your sales and airtime balance will be re-checked');
-}}catch(e){}
 setInterval(pump,60);
 /* called by the Android service every second, so sales keep going with the screen off */
 let tkN=0;
@@ -1300,7 +1278,7 @@ function home(){
   for(let i=0;i<7;i++){const a=new Date(ws);a.setDate(a.getDate()+i);const a0=+a,b=new Date(a);b.setDate(b.getDate()+1);days.push({l:a.toLocaleDateString([],{weekday:'short'}),v:Object.values(daily).filter(e=>e[0]>=a0&&e[0]<+b).reduce((x,e)=>x+e[1],0)})}
   const mx=Math.max(...days.map(d=>d.v),1),wk=days.reduce((a,d)=>a+d.v,0);
   const bars=days.map((d,i)=>{const h=Math.round(d.v/mx*74),x=i*45.7+8.9,y=104-h;
-    return `<rect x="${x}" y="${y}" width="28" height="${d.v?Math.max(h,2):0}" rx="9" fill="url(#${i===ti?'gb':'gg'})"/>${d.v?`<text x="${x+14}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${fmt(d.v)}</text>`:''}<text x="${x+14}" y="120" text-anchor="middle" font-size="11" fill="var(--mute)">${d.l}</text>`}).join('');
+    return `<rect x="${x}" y="${y}" width="28" height="${d.v?Math.max(h,2):0}" rx="9" fill="url(#${i===ti?'gb':'gg'})"/>${d.v?`<text x="${x+14}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${d.v}</text>`:''}<text x="${x+14}" y="120" text-anchor="middle" font-size="11" fill="var(--mute)">${d.l}</text>`}).join('');
   const rec=sales.slice(0,6);
   return chgBanner()+BX('bnBanners')+`<div class="per lgtabs">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" onclick="per='${k}';fresh=true;render()">${PER[k][0]}</button>`).join('')}</div>
   <div class="stats lg"><div class="stat s1"><small>Total sales</small><b>KSh ${fmt(tot)}</b></div><div class="stat s2 own"><small>Profit</small><b>KSh ${fmt(ok.reduce((a,x)=>a+profitOf(x),0))}</b></div></div>
@@ -1407,7 +1385,6 @@ function delSale(id){
   if(!confirm((live?'This sale is dialing now. Deleting it stops the dialing, but the customer may already have the bundle, so check first.\n\n':'')+'Delete this sale'+(s.client||s.phone?' for '+(s.client||s.phone):'')+' (KSh '+s.amount+')? This cannot be undone.'))return;
   if(live){s.status='failed';if(balSale===s)balSale=null;try{forceEnd()}catch(e){}nextAt=Date.now()+gapMs();addLog('Deleted a dialing sale for '+(s.phone||'?')+'. Dialing stopped')}
   sales=sales.filter(x=>x.id!==id);delete openSales[id];
-  try{if(daily&&daily[id]){delete daily[id];W('bs_daily',daily)}if(wc&&wc.m&&wc.m[id]){delete wc.m[id];W('bs_wc',wc)}}catch(e){}
   save();toast(live?'Sale deleted. Dialing stopped':'Sale deleted');pump();render();
 }
 function saleRow(s){
@@ -1572,14 +1549,14 @@ function render(){
       +(list.length?'':'<p class="empty"><big></big>No '+(adv?'advanced '+(ACATS.find(x=>x[0]===ac)||['',''])[1]+' ':'')+'offers yet.</p>')+info;
   }else if(tab==='more'){const ae=document.activeElement,typing=v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing){if(BX('bnIsTeam')&&window.Team){Team.view();v.insertAdjacentHTML('afterbegin',BX('moreSeg'))}else v.innerHTML=BX('bnMore')}}
   else if(tab==='team'&&window.Team)Team.view();
-  if(fresh){fresh=false;v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>v.classList.remove('anim'),1400)}
+  if(fresh){fresh=false;v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>v.classList.remove('anim'),900)}
 }
 const sel=(id,k,o)=>`<select id="${id}" onchange="set.${k}=this.value;save();applyTheme()">${o.map(([v,l])=>`<option value="${v}"${String(set[k])===v?' selected':''}>${l}</option>`).join('')}</select>`;
 let ss='general';
 const SS=[['general','General'],['dialing','Dialing'],['texts','Texts'],['phone','Phone']];
 function settingsView(){
   const P={
-    general:`${window.Team?Team.account():''}<div class="own"><h2>App update</h2><button type="button" class="updrow${updHas?' has':''}" id="upd" onclick="try{NativeBridge.checkUpdate()}catch(e){toast('Updates are checked in the Android app')}"><span class="updic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><i></i></span><span class="updtx"><b>Check for update</b><small id="updTxt">${updHas?'A new version is ready. Tap to update.':'Tap to check if a newer version is available.'}</small></span></button><button type="button" class="btn" style="margin-top:8px" onclick="setUpdUrl()">Set update address</button></div>
+    general:`${window.Team?Team.account():''}<div class="own"><h2>App update</h2><button type="button" class="updrow${updHas?' has':''}" id="upd" onclick="try{NativeBridge.checkUpdate()}catch(e){toast('Updates are checked in the Android app')}"><span class="updic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><i></i></span><span class="updtx"><b>Check for update</b><small id="updTxt">${updHas?'A new version is ready. Tap to update.':'Tap to check if a newer version is available.'}</small></span></button></div>
   <h2>Appearance</h2><label class="f" for="th">Theme</label>${sel('th','theme',[['light','Light'],['dark','Dark'],['auto','Match phone']])}
   <div class="own"><h2>Profit</h2><label class="f" for="rate">Commission on normal offers (%)</label><input type="number" id="rate" min="0" step="0.5" value="${set.rate}" onchange="set.rate=Math.max(0,+this.value||0);save();render()"></div>
   <div class="own"><h2>Website</h2><p class="hint" style="margin-top:0">Show your active offers on your website and let clients pay with an M-Pesa prompt. Paid web orders are dialed here automatically.</p>
@@ -1610,7 +1587,7 @@ function settingsView(){
   <label class="f" for="ms">SIM used to send these texts</label>${sel('ms','smsSim',[['auto','Phone default'],['0','SIM 1'],['1','SIM 2']])}
   <div class="btns"><button class="btn" onclick="smsTest()">\uD83D\uDCE8 Send me a test</button></div></div></div>
 `,
-    phone:`  <h2>USSD helper</h2><p class="hint" id="a11y"></p><div class="btns"><button class="btn" onclick="a11yRestart()">\uD83D\uDD04 Restart helper now</button><button class="btn" onclick="a11yOn()">\u2705 Turn on</button><button class="btn" onclick="a11yOff()">\u26D4 Turn off</button></div>
+    phone:`  <h2>USSD helper</h2><p class="hint" id="a11y"></p><div class="btns"><button class="btn" onclick="a11yRestart()">\uD83D\uDD04 Restart helper now</button></div>
   <h2>Screen off</h2><p class="hint">Normal offers run even when the screen is off, with no unlock needed. For advanced offers, when a customer pays while the phone is locked, Bn wakes the screen, types your phone PIN or password, runs the codes, then switches the screen off again. Works with a PIN or password (not pattern or fingerprint). The PIN is stored encrypted on this phone only.</p>
   <label class="f" for="pin">Phone PIN or password</label><input type="password" id="pin" autocomplete="off"><p class="hint" id="pinst"></p>
   <div class="btns"><button class="btn p" onclick="savePin()">Save</button><button class="btn" onclick="clearPin()">Remove</button><button class="btn" onclick="testWake()">\uD83E\uDDEA Test</button></div>
@@ -1646,9 +1623,6 @@ function testWake(){
   if(!(hasBridge()&&NativeBridge.testWake))return toast('Only available in the Android app');
   if(confirm('This locks your phone now. 8 seconds later Bn wakes it, unlocks it with the saved PIN and locks it again. Continue?'))NativeBridge.testWake();
 }
-function setUpdUrl(){if(!(hasBridge()&&NativeBridge.setUpdateUrl))return toast('Only available in the Android app');let cur='';try{cur=NativeBridge.getUpdateUrl()||''}catch(e){}const x=prompt('Paste your install page link (the one you open to install Bn)',cur);if(x===null)return;NativeBridge.setUpdateUrl(String(x))}
-function a11yOn(){if(hasBridge()&&NativeBridge.a11yOnNow){NativeBridge.a11yOnNow();setTimeout(a11yInfo,4500)}else toast('Only available in the Android app')}
-function a11yOff(){if(hasBridge()&&NativeBridge.a11yOffNow){NativeBridge.a11yOffNow();setTimeout(a11yInfo,1500)}else toast('Only available in the Android app')}
 function a11yRestart(){if(hasBridge()&&NativeBridge.a11yRestartNow){NativeBridge.a11yRestartNow();setTimeout(a11yInfo,4500)}else toast('Only available in the Android app')}
 /* ===== WEBSITE (KEY-MONEY storefront): publishes offers, pulls paid web orders ===== */
 const Web=(()=>{
