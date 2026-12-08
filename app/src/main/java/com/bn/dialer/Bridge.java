@@ -308,6 +308,25 @@ public class Bridge {
 
     /** Like dialUssd, but first wakes and unlocks the phone if the screen is off (used for advanced offers). */
     /** The update icon in the page: check now and offer the new version. */
+    /** Saves the install page address typed in Settings (used when the build did not include one). */
+    @JavascriptInterface
+    public void setUpdateUrl(final String url) {
+        String u = MainActivity.normUrl(url);
+        if (u.isEmpty()) {
+            toast("That is not a web address. Paste your install page link, starting with https://");
+            return;
+        }
+        ctx.getSharedPreferences("bn", Context.MODE_PRIVATE).edit().putString("updUrl", u).apply();
+        toast("Update address saved");
+        checkUpdate();
+    }
+
+    @JavascriptInterface
+    public String getUpdateUrl() {
+        MainActivity a = MainActivity.inst;
+        return a == null ? "" : a.updateBase();
+    }
+
     @JavascriptInterface
     public void checkUpdate() {
         MAIN.post(() -> {
@@ -351,7 +370,7 @@ public class Bridge {
             MAIN.postDelayed(() -> Wake.begin(ctx, () -> {
                 toast("Test: unlocked OK, locking again");
                 Wake.scheduleLock();
-            }), 3000);
+            }), 8000);
         });
     }
 

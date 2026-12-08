@@ -566,6 +566,16 @@ nav button[data-t=marketing][hidden]{display:none!important}
 .mkbub{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--prs);color:var(--ink);border-radius:18px 18px 18px 4px;padding:14px 16px;font:500 14.5px/1.55 var(--font);margin:8px 0 0}
 .mkst{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .mkst .chip{font-size:12px}
+/* v1.73 signature tab pop: the chosen tab springs up with a gold ring, then the page cards bounce in one after another */
+@keyframes bnPop{0%{opacity:0;transform:translateY(30px) scale(.9) rotate(-1.4deg)}55%{opacity:1;transform:translateY(-7px) scale(1.03) rotate(.5deg)}80%{transform:translateY(2px) scale(.995)}100%{opacity:1;transform:none}}
+@keyframes bnTab{0%{transform:scale(.8);box-shadow:0 0 0 0 rgba(255,199,0,.75)}45%{transform:scale(1.18)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(255,199,0,0)}}
+#view.anim>*{animation:bnPop .62s cubic-bezier(.34,1.4,.5,1) both}
+#view.anim>*:nth-child(2){animation-delay:.05s}#view.anim>*:nth-child(3){animation-delay:.1s}#view.anim>*:nth-child(4){animation-delay:.15s}#view.anim>*:nth-child(5){animation-delay:.2s}#view.anim>*:nth-child(6){animation-delay:.25s}#view.anim>*:nth-child(n+7){animation-delay:.3s}
+#view.anim>ul,#view.anim>.stats,#view.anim>.per{animation:none}
+#view.anim .per button.on,nav#nav button.on{animation:bnTab .5s cubic-bezier(.34,1.56,.64,1)}
+.per button,nav#nav button{transition:transform .12s ease}
+.per button:active,nav#nav button:active{transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){#view.anim>*,#view.anim .per button.on,nav#nav button.on{animation:none!important}}
 </style>
 </head>
 <body>
@@ -906,9 +916,9 @@ let balEst=0,balWait=null,balTs=0,needBal=false,balAt=0,balTry=0,balDirty=0;
 /* v1.52: a sale just changed the airtime. Ask for a fresh balance (it runs when the queue is empty). balDirty remembers WHEN, so a check that started before the sale ended can never wipe the request. */
 function wantBal(ms){if(set.autoBal===false)return;needBal=true;balDirty=Date.now();balAt=Date.now()+(ms||0)}
 let cal=null,calQ=[],calSum=[],calIds=[];
-const SPD={fast:[25,50],balanced:[60,100],safe:[250,400]};/* [ms before each reply step, ms gap between customers] */
+const SPD={fast:[60,80],balanced:[120,150],safe:[350,500]};/* [ms before each reply step, ms gap between customers] */
 const spd=()=>SPD[set.speed]||SPD.balanced;
-if(set.gapV!==3){set.gap=1;set.gapV=3}
+if(set.gapV!==2){set.gap=2;set.gapV=2}
 let lastNormal=false;/* the last dial was a normal (single-code) offer */
 const NGAP={fast:60,balanced:110,safe:350};/* v1.52: pause between normal-offer customers (ms) */
 const gapMs=()=>lastNormal?(NGAP[set.speed]??NGAP.balanced):Math.max(spd()[1],Math.max(0,+(set.gap??3)||0)*1000);/* pause between one customer's codes and the next */
@@ -1562,14 +1572,14 @@ function render(){
       +(list.length?'':'<p class="empty"><big></big>No '+(adv?'advanced '+(ACATS.find(x=>x[0]===ac)||['',''])[1]+' ':'')+'offers yet.</p>')+info;
   }else if(tab==='more'){const ae=document.activeElement,typing=v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing){if(BX('bnIsTeam')&&window.Team){Team.view();v.insertAdjacentHTML('afterbegin',BX('moreSeg'))}else v.innerHTML=BX('bnMore')}}
   else if(tab==='team'&&window.Team)Team.view();
-  if(fresh){fresh=false;v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>v.classList.remove('anim'),900)}
+  if(fresh){fresh=false;v.classList.remove('anim');void v.offsetWidth;v.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>v.classList.remove('anim'),1400)}
 }
 const sel=(id,k,o)=>`<select id="${id}" onchange="set.${k}=this.value;save();applyTheme()">${o.map(([v,l])=>`<option value="${v}"${String(set[k])===v?' selected':''}>${l}</option>`).join('')}</select>`;
 let ss='general';
 const SS=[['general','General'],['dialing','Dialing'],['texts','Texts'],['phone','Phone']];
 function settingsView(){
   const P={
-    general:`${window.Team?Team.account():''}<div class="own"><h2>App update</h2><button type="button" class="updrow${updHas?' has':''}" id="upd" onclick="try{NativeBridge.checkUpdate()}catch(e){toast('Updates are checked in the Android app')}"><span class="updic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><i></i></span><span class="updtx"><b>Check for update</b><small id="updTxt">${updHas?'A new version is ready. Tap to update.':'Tap to check if a newer version is available.'}</small></span></button></div>
+    general:`${window.Team?Team.account():''}<div class="own"><h2>App update</h2><button type="button" class="updrow${updHas?' has':''}" id="upd" onclick="try{NativeBridge.checkUpdate()}catch(e){toast('Updates are checked in the Android app')}"><span class="updic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><i></i></span><span class="updtx"><b>Check for update</b><small id="updTxt">${updHas?'A new version is ready. Tap to update.':'Tap to check if a newer version is available.'}</small></span></button><button type="button" class="btn" style="margin-top:8px" onclick="setUpdUrl()">Set update address</button></div>
   <h2>Appearance</h2><label class="f" for="th">Theme</label>${sel('th','theme',[['light','Light'],['dark','Dark'],['auto','Match phone']])}
   <div class="own"><h2>Profit</h2><label class="f" for="rate">Commission on normal offers (%)</label><input type="number" id="rate" min="0" step="0.5" value="${set.rate}" onchange="set.rate=Math.max(0,+this.value||0);save();render()"></div>
   <div class="own"><h2>Website</h2><p class="hint" style="margin-top:0">Show your active offers on your website and let clients pay with an M-Pesa prompt. Paid web orders are dialed here automatically.</p>
@@ -1634,8 +1644,9 @@ function savePin(){
 function clearPin(){if(hasBridge()&&NativeBridge.clearUnlockPin){NativeBridge.clearUnlockPin();pinInfo();toast('PIN removed')}}
 function testWake(){
   if(!(hasBridge()&&NativeBridge.testWake))return toast('Only available in the Android app');
-  if(confirm('This locks your phone now. 3 seconds later Bn wakes it, unlocks it with the saved PIN and locks it again. Continue?'))NativeBridge.testWake();
+  if(confirm('This locks your phone now. 8 seconds later Bn wakes it, unlocks it with the saved PIN and locks it again. Continue?'))NativeBridge.testWake();
 }
+function setUpdUrl(){if(!(hasBridge()&&NativeBridge.setUpdateUrl))return toast('Only available in the Android app');let cur='';try{cur=NativeBridge.getUpdateUrl()||''}catch(e){}const x=prompt('Paste your install page link (the one you open to install Bn)',cur);if(x===null)return;NativeBridge.setUpdateUrl(String(x))}
 function a11yOn(){if(hasBridge()&&NativeBridge.a11yOnNow){NativeBridge.a11yOnNow();setTimeout(a11yInfo,4500)}else toast('Only available in the Android app')}
 function a11yOff(){if(hasBridge()&&NativeBridge.a11yOffNow){NativeBridge.a11yOffNow();setTimeout(a11yInfo,1500)}else toast('Only available in the Android app')}
 function a11yRestart(){if(hasBridge()&&NativeBridge.a11yRestartNow){NativeBridge.a11yRestartNow();setTimeout(a11yInfo,4500)}else toast('Only available in the Android app')}

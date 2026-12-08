@@ -249,7 +249,11 @@ public class UssdService extends AccessibilityService {
         sawGap = false;
         lastAt = SystemClock.uptimeMillis();
         startPoll();
-        press(root, SEND_BTN, true);
+        // same short pause as before between typing and Send, so the phone has time to accept the text
+        h.postDelayed(() -> {
+            AccessibilityNodeInfo r2 = phoneRoot();
+            press(r2 != null ? r2 : root, SEND_BTN, true);
+        }, 40);
     }
 
     /** Close the USSD pop-up (Cancel / OK). */
@@ -369,17 +373,17 @@ public class UssdService extends AccessibilityService {
         pinTyped = false;
         typedAt = 0;
         typeAttempts = 0;
-        h.postDelayed(() -> unlockStep(pin, r, 0), 200);
+        h.postDelayed(() -> unlockStep(pin, r, 0), 700);
     }
 
     private void unlockStep(final String pin, final UnlockResult r, final int n) {
         KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (!km.isKeyguardLocked() && pm.isInteractive()) {
-            h.postDelayed(() -> r.done(true), 80);
+            h.postDelayed(() -> r.done(true), 500);
             return;
         }
-        if (n >= 120) {
+        if (n >= 36) {
             r.done(false);
             return;
         }
@@ -399,11 +403,11 @@ public class UssdService extends AccessibilityService {
                 pinTyped = true;
                 typedAt = now;
                 typeAttempts++;
-            } else if (n % 8 == 1) {
+            } else if (n % 3 == 1) {
                 swipeUp();
             }
         }
-        h.postDelayed(() -> unlockStep(pin, r, n + 1), 150);
+        h.postDelayed(() -> unlockStep(pin, r, n + 1), 500);
     }
 
     private void swipeUp() {
@@ -413,7 +417,7 @@ public class UssdService extends AccessibilityService {
             p.moveTo(dm.widthPixels / 2f, dm.heightPixels * 0.85f);
             p.lineTo(dm.widthPixels / 2f, dm.heightPixels * 0.2f);
             GestureDescription.Builder b = new GestureDescription.Builder();
-            b.addStroke(new GestureDescription.StrokeDescription(p, 0, 180));
+            b.addStroke(new GestureDescription.StrokeDescription(p, 0, 300));
             dispatchGesture(b.build(), null, null);
         } catch (Exception ignored) {
         }
@@ -455,11 +459,11 @@ public class UssdService extends AccessibilityService {
 
     private void clickSeq(final List<AccessibilityNodeInfo> l, final int i, final AccessibilityNodeInfo enter) {
         if (i >= l.size()) {
-            if (enter != null) h.postDelayed(() -> click(enter), 30);
+            if (enter != null) h.postDelayed(() -> click(enter), 80);
             return;
         }
         click(l.get(i));
-        h.postDelayed(() -> clickSeq(l, i + 1, enter), 25);
+        h.postDelayed(() -> clickSeq(l, i + 1, enter), 60);
     }
 
     /** Finds the number keys of the lock-screen PIN pad (by id first, then by the digit shown on the key). */

@@ -13,7 +13,7 @@ import android.webkit.WebView;
  */
 final class Wake {
     private static final Handler H = new Handler(Looper.getMainLooper());
-    private static final long LOCK_DELAY_MS = 2000;
+    private static final long LOCK_DELAY_MS = 6000;
 
     static volatile boolean woke = false;   // true when Bn woke/unlocked the phone and still owes a lock
     private static PowerManager.WakeLock wl;
@@ -73,7 +73,7 @@ final class Wake {
         Bridge.toast("Waking the phone to run the codes");
         s.unlock(pin, ok -> {
             if (!ok) Bridge.toast("Could not unlock the phone (check the saved PIN)");
-            H.postDelayed(proceed, 100);
+            H.postDelayed(proceed, 400);
         });
     }
 
@@ -89,7 +89,7 @@ final class Wake {
                 if (w != null && Bridge.ready && tries++ < 10) {
                     try {
                         w.evaluateJavascript("(typeof busy==='function'&&busy())?'1':'0'", v -> {
-                            if (v != null && v.contains("1")) H.postDelayed(this, 1500);
+                            if (v != null && v.contains("1")) H.postDelayed(this, 4000);
                             else lockNow();
                         });
                         return;
@@ -108,7 +108,7 @@ final class Wake {
         if (s != null) {
             if (woke) {
                 s.goHome();                       // close Bn and the dialer first, then lock
-                H.postDelayed(s::lockNow, 250);
+                H.postDelayed(s::lockNow, 700);
             } else {
                 s.lockNow();
             }
@@ -116,6 +116,6 @@ final class Wake {
         woke = false;
         H.postDelayed(() -> {
             if (wl != null && wl.isHeld()) wl.release();
-        }, 800);
+        }, 1500);
     }
 }
