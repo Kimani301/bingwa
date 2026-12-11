@@ -1,4 +1,5 @@
-# Render blueprint for the KEY-MONEY storefront. Put this file at the TOP of your GitHub repo.
+# Render blueprint for the KEY-MONEY storefront (FREE plan, for testing).
+# Put this file at the TOP of your GitHub repo, replacing the old render.yaml.
 services:
   - type: web
     name: key-money-site
@@ -6,14 +7,8 @@ services:
     rootDir: website
     buildCommand: "echo no build needed"
     startCommand: node server.js
-    plan: starter            # a persistent disk needs a paid plan
-    disk:
-      name: orders
-      mountPath: /data
-      sizeGB: 1
+    plan: free
     envVars:
-      - key: DATA_DIR
-        value: /data
       - key: TXN_TYPE
         value: CustomerBuyGoodsOnline
       - key: TILL
