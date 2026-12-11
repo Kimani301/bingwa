@@ -1,0 +1,34 @@
+# Render blueprint for the KEY-MONEY storefront. Put this file at the TOP of your GitHub repo.
+services:
+  - type: web
+    name: key-money-site
+    runtime: node
+    rootDir: website
+    buildCommand: "echo no build needed"
+    startCommand: node server.js
+    plan: starter            # a persistent disk needs a paid plan
+    disk:
+      name: orders
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: TXN_TYPE
+        value: CustomerBuyGoodsOnline
+      - key: TILL
+        value: "3563482"
+      - key: DARAJA_ENV
+        value: sandbox        # change to production after Safaricom approves you
+      - key: SHOP_KEY
+        sync: false           # you type this in the Render dashboard
+      - key: PUBLIC_URL
+        sync: false           # your site address, e.g. https://key-money-site.onrender.com
+      - key: DARAJA_KEY
+        sync: false
+      - key: DARAJA_SECRET
+        sync: false
+      - key: SHORTCODE
+        sync: false
+      - key: PASSKEY
+        sync: false

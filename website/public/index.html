@@ -1,164 +1,251 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KEY-MONEY DATA SOLUTIONS | Buy data bundles with M-Pesa</title>
 <meta name="description" content="Buy data bundles for yourself or a friend and pay with an M-Pesa prompt. KEY-MONEY DATA SOLUTIONS. Helpline 0740430731.">
-<meta name="theme-color" content="#ea580c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23ea580c'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='900' text-anchor='middle' fill='%23ffffff' font-family='Georgia'%3EK%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#9B111E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%239B111E'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%23F0B8A8' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%23FFD5A5' font-family='Georgia'%3EK%3C/text%3E%3C/svg%3E">
 <style>
-:root{--g:#166534;--g2:#ea580c;--g3:#e5f1e8;--gold:#d4a72c;--gold2:#f4e4a8;--bg:#f7f5ef;--card:#fffefb;--ink:#1c2a22;--mute:#667068;--line:#e3dfd2;--r:#a3202f}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.2}a{color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
-.top{background:var(--g2);color:var(--gold2);font-size:13px;text-align:center;padding:7px 12px}.top a{color:#fff;font-weight:700;text-decoration:none}
-nav{position:sticky;top:0;z-index:20;background:rgba(255,254,251,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:18px;height:62px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}.logo i{width:38px;height:38px;border-radius:11px;background:var(--g);color:var(--gold2);display:grid;place-items:center;font:900 20px Georgia,serif;font-style:normal}
-.logo b{display:block;font:800 15px/1.1 system-ui;letter-spacing:.6px;color:var(--g2)}.logo small{font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:var(--mute)}
-nav .links{display:flex;gap:20px;font-weight:600;font-size:15px}nav .links a{text-decoration:none;color:var(--mute)}nav .links a:hover{color:var(--g)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 20px;font:700 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.btn.p{background:var(--g);color:#fff;box-shadow:0 3px 0 var(--g2)}.btn.gold{background:var(--gold);color:#2a2105;box-shadow:0 4px 0 #a98310}.btn.o{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
-@media(max-width:720px){nav .links{display:none}}
-.hero{background:radial-gradient(circle at 85% 10%,rgba(212,167,44,.25),transparent 45%),linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:64px 0 74px;border-bottom:4px solid var(--gold)}
-.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero .acts,.hero .trust{justify-content:center}.hero .card{display:none}}
-.tag{display:inline-block;background:rgba(255,255,255,.14);color:var(--gold2);font-weight:700;font-size:13px;padding:5px 14px;border-radius:99px;margin-bottom:16px}
-.hero h1{font-size:clamp(32px,5.4vw,54px)}.hero h1 em{color:var(--gold);font-style:normal}.hero p{font-size:18px;opacity:.92;max-width:520px;margin:16px 0 26px}@media(max-width:820px){.hero p{margin-inline:auto}}
-.acts,.trust{display:flex;gap:12px;flex-wrap:wrap}.trust{margin-top:26px;font-size:14px;font-weight:600;color:var(--gold2)}
-.hero .card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:24px;backdrop-filter:blur(4px)}
-.hero .card h3{font-size:19px;margin-bottom:14px}.hero .card ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}.hero .card li{display:flex;gap:12px;align-items:center;font-weight:600}.hero .card li b{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a2105;display:grid;place-items:center;flex:none}
-section{padding:60px 0 8px}.head{text-align:center;margin-bottom:26px}.head h2{font-size:clamp(26px,4vw,34px)}.head p{color:var(--mute);margin:8px auto 0;max-width:520px}
-.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 18px;font:700 14px inherit;font-family:inherit;color:var(--mute);cursor:pointer}.chips button.on{background:var(--g);border-color:var(--g);color:#fff}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-.offer{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(16,24,40,.06);transition:.18s}
-.offer:hover,.offer:focus-visible{transform:translateY(-4px);border-color:var(--g);box-shadow:0 12px 24px rgba(22,101,52,.16)}
-.offer .k{align-self:flex-start;background:var(--g3);color:var(--g);font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 10px;border-radius:99px}
-.offer b{font-size:17px;line-height:1.3}.price{font:800 32px Georgia,serif;color:var(--g)}.price small{font:700 13px system-ui;color:var(--mute);margin-right:4px}
-.offer .buy{margin-top:auto;background:var(--g);color:#fff;text-align:center;font-weight:800;padding:11px;border-radius:12px;font-size:15px}
-.sk{height:170px;border-radius:20px;background:linear-gradient(90deg,#ece8da,#f6f3e8,#ece8da);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
-.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:34px;background:var(--card);border:1px dashed var(--line);border-radius:20px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}.box .ic{width:46px;height:46px;border-radius:14px;background:var(--g3);display:grid;place-items:center;font-size:22px;margin-bottom:12px}.box h3{font-size:19px;margin-bottom:6px}.box p{margin:0;color:var(--mute);font-size:15px}
-.box .n{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#2a2105;display:grid;place-items:center;font:900 18px Georgia,serif;margin-bottom:12px}
-.faq{max-width:720px;margin:0 auto;display:grid;gap:10px}.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:"+";color:var(--g);font-size:22px;line-height:1}.faq details[open] summary::after{content:"−"}.faq p{margin:10px 0 0;color:var(--mute)}
-.contact{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;border-radius:28px;padding:44px 26px;text-align:center;border-bottom:4px solid var(--gold)}
-.contact h2{font-size:clamp(26px,4vw,34px)}.contact p{opacity:.9;max-width:480px;margin:10px auto 8px}.contact .num{font:800 clamp(30px,6vw,44px) Georgia,serif;color:var(--gold);margin:6px 0 22px;display:block;text-decoration:none}
-.contact .acts{justify-content:center}.btn.wa{background:#25d366;color:#06361a;box-shadow:0 4px 0 #14a44d}
-footer{margin-top:60px;background:#0b3a1f;color:#bcd4c3;font-size:14px}footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;padding-top:40px;padding-bottom:28px}@media(max-width:720px){footer .wrap{grid-template-columns:1fr}}
-footer h4{color:var(--gold2);margin:0 0 10px;font-size:14px;letter-spacing:.8px;text-transform:uppercase}footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#fff}footer p{margin:8px 0 0}
-.bar{border-top:1px solid rgba(255,255,255,.12);text-align:center;padding:16px 18px;font-size:13px}.bar b{color:var(--gold2)}
-.fab{position:fixed;right:16px;bottom:16px;z-index:15;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.28);text-decoration:none;font-size:28px}
-dialog{border:0;border-radius:22px;padding:0;width:min(440px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(10,30,18,.55)}
-.sheet{padding:22px}.sheet h3{font-size:22px}.sheet .pr{color:var(--g);font:800 18px Georgia,serif;margin:2px 0 14px}
-.seg{display:flex;gap:6px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:14px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;font:700 14px inherit;font-family:inherit;color:var(--mute);cursor:pointer}.seg button.on{background:var(--g);color:#fff}
-label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 4px}
-input{width:100%;font:18px inherit;font-family:inherit;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}input:focus{outline:0;border-color:var(--g)}
-.hint{font-size:13px;color:var(--mute);margin:6px 0 0}.err{color:var(--r);font-weight:600;font-size:14px;margin:10px 0 0;min-height:20px}
-.go,.sec{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:800 16px inherit;font-family:inherit;cursor:pointer}.go{background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g2)}.go:disabled{opacity:.6}.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:8px}
-.state{text-align:center;padding:12px 0}.state big{font-size:54px;display:block}.spin{width:46px;height:46px;border:5px solid var(--line);border-top-color:var(--g);border-radius:50%;margin:6px auto 14px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
-.help{margin-top:12px;text-align:center;font-size:13px;color:var(--mute)}.help a{color:var(--g);font-weight:700}
-/* ===== Modern theme: light, friendly, curved ===== */
-:root{--g:#ea580c;--g2:#c2410c;--g3:#ffedd5;--gold:#f59e0b;--gold2:#fde68a;--bg:#fff7ed;--card:#ffffff;--ink:#0f172a;--mute:#64748b;--line:#f3e3d3;--r:#e11d48;--grad:linear-gradient(135deg,#fb923c,#ea580c 55%,#f97316);--sh:0 10px 30px -12px rgba(234,88,12,.35)}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
-h1,h2,h3{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.02em}
-.top{background:var(--ink);color:#cbd5e1;font-size:13px}.top a{color:#fde68a}
-nav{background:transparent;border:0;backdrop-filter:none;padding:10px 12px 0}
-nav .wrap{height:auto;max-width:1040px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-radius:999px;padding:8px 8px 8px 14px;box-shadow:0 8px 28px -10px rgba(15,23,42,.22);border:1px solid var(--line)}
-.logo i{border-radius:14px;background:var(--grad);color:#fff;font-family:Inter,system-ui,sans-serif;width:40px;height:40px}
-.logo b{font:800 15px/1.1 Inter,system-ui,sans-serif;letter-spacing:.2px;color:var(--ink)}.logo small{letter-spacing:1.6px;color:var(--mute)}
-nav .links{gap:4px}nav .links a{padding:9px 15px;border-radius:999px;font:600 14px Inter,system-ui,sans-serif;color:var(--mute);transition:.15s}nav .links a:hover{background:var(--g3);color:var(--g2)}
-.btn{border-radius:999px;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:15px;padding:12px 24px;letter-spacing:0;text-transform:none;transition:.15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.p{background:var(--grad);color:#fff;box-shadow:var(--sh)}.btn.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a02;box-shadow:0 10px 24px -10px rgba(245,158,11,.7)}
-.btn.o{background:#fff;color:var(--g2);border:1.5px solid var(--g3)}.btn.wa{background:#22c55e;color:#04290f;box-shadow:0 10px 24px -10px rgba(34,197,94,.7)}
-.hero{background:radial-gradient(60% 60% at 90% 0%,rgba(253,230,138,.55),transparent 60%),radial-gradient(55% 55% at 0% 100%,rgba(253,186,116,.5),transparent 60%),var(--bg);color:var(--ink);padding:44px 0 56px;border:0}
-.tag{background:#fff;color:var(--g2);border:1px solid var(--g3);box-shadow:0 4px 14px -8px rgba(234,88,12,.4);font-weight:700;border-radius:999px;font-size:13px}
-.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.08}.hero h1 em{font-style:normal;background:linear-gradient(135deg,#fb923c,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mute);opacity:1;font-size:18px}
-.trust{color:var(--g2);gap:8px}.trust span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;box-shadow:0 4px 12px -8px rgba(15,23,42,.3)}
-.hero .card{background:var(--grad);border:0;color:#fff;border-radius:32px;padding:28px;box-shadow:0 24px 50px -20px rgba(234,88,12,.7);backdrop-filter:none}
-.hero .card h3{font-size:20px;color:#fff}.hero .card li{font-weight:600}.hero .card li b{background:#fff;color:var(--g2)}
-section{padding:56px 0 8px}
-.head h2{font-size:clamp(28px,4.6vw,38px)}.head p{color:var(--mute)}
-.chips{display:flex;width:max-content;max-width:100%;gap:4px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 20px -12px rgba(15,23,42,.25);margin:0 auto 22px;overflow-x:auto}.chips[hidden]{display:none}
-.chips button{border:0;background:transparent;border-radius:999px;padding:10px 22px;font:700 14px Inter,system-ui,sans-serif;color:var(--mute);transition:.15s}
-.chips button.on{background:var(--grad);color:#fff;box-shadow:0 8px 18px -8px rgba(234,88,12,.7)}
-#grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
-.offer{border-radius:26px;padding:16px 16px 14px;gap:0;background:#fff;border:1px solid var(--line);box-shadow:0 12px 28px -18px rgba(15,23,42,.35);align-items:stretch;text-align:left;position:relative;overflow:hidden}
-.offer::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--g3);opacity:.7}
-.offer.sms::before{background:#e0e7ff}.offer.minutes::before{background:#fde68a}
-.offer:hover,.offer:focus-visible{transform:translateY(-5px);border-color:#fdba74;box-shadow:0 22px 36px -18px rgba(234,88,12,.45)}
-.offer .top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;margin-bottom:12px;background:none;color:inherit;padding:0;font-size:inherit;text-align:left}
-.offer .ic{width:38px;height:38px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 6px 14px -8px rgba(15,23,42,.4)}
-.offer .val{background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.offer .size{font:800 24px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.03em;position:relative}
-.offer .brand{font-size:12.5px;font-weight:600;color:var(--mute);margin:2px 0 14px;position:relative}
+:root{--navy:#9B111E;--navy2:#B3151F;--deep:#3A060C;--gold:#F0B8A8;--gold2:#FFD5A5;--cream:#FFF6F3;--card:#FFFFFF;--tx:#2A1A1C;--mut:#6E5A5C;--line:#F1D5D2;--sf:Georgia,"Times New Roman",serif;--ss:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--err:#B3151F}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px;overflow-x:hidden}
+body{margin:0;background:var(--cream);color:var(--tx);font:16px/1.6 var(--ss);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:60}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(122,12,22,.97);backdrop-filter:blur(8px);border-bottom:2px solid var(--gold)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font:700 19px var(--sf)}
+.mark{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 19px var(--sf);color:var(--gold2);background:rgba(255,255,255,.06);font-style:normal;flex:none}
+.links{display:flex;gap:22px;align-items:center;color:#f1d5d2;font-size:14px;font-weight:600}
+.links a:hover{color:var(--gold2)}
+.navbtn{background:#fff;color:var(--navy);border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;border-radius:14px;padding:14px 22px;font:700 16px var(--ss);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:#fff;color:var(--navy);box-shadow:0 8px 22px rgba(0,0,0,.28)}.btn-gold:hover{box-shadow:0 10px 28px rgba(0,0,0,.4);background:#FFF1EC}
+.btn-line{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.35)}.btn-line:hover{background:rgba(255,255,255,.16)}
+.btn-wa{background:#25d366;color:#06361a;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn-big{padding:17px 30px;font-size:18px;border-radius:16px}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#C4222E 0,transparent 60%),linear-gradient(160deg,var(--navy),var(--deep));color:#fff;padding:56px 0 70px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold2);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;letter-spacing:.4px;margin-bottom:18px}
+h1{font:700 clamp(34px,6vw,56px)/1.08 var(--sf);margin:0 0 16px}h1 span{color:var(--gold2)}
+.lead{font-size:clamp(16px,2.4vw,19px);color:#f1d5d2;max-width:520px;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.note{margin:14px 0 0;color:#e8c5c2;font-size:13.5px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;color:#f1d5d2;font-size:14px}.trust b{color:var(--gold2)}
+.phone{width:min(290px,78vw);margin:0 auto;background:#2A0409;border-radius:38px;padding:11px;border:2px solid #E0525C;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px rgba(255,213,165,.18);transform:rotate(3deg)}
+.screen{background:var(--cream);border-radius:28px;overflow:hidden;color:var(--tx)}
+.s-hd{background:var(--navy);color:#fff;padding:14px;display:flex;gap:10px;align-items:center;border-bottom:3px double var(--gold)}
+.s-hd i{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 16px var(--sf);color:var(--gold);font-style:normal}
+.s-hd b{font:700 13px var(--sf);line-height:1.15}
+.s-body{padding:12px;display:grid;gap:9px}.s-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.s-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.s-box small{display:block;color:var(--mut);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.s-box strong{font:700 19px var(--sf);color:var(--navy)}
+.pbar{height:7px;background:#F1D5D2;border-radius:9px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px}
+.s-tabs{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:9px 4px;font-size:10px;color:var(--mut);font-weight:700}
+.s-tabs span.on{color:var(--navy);border-bottom:2px solid var(--gold)}
+section{padding:72px 0}
+.eyebrow{color:var(--navy);font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;text-align:center}
+h2{font:700 clamp(27px,4.4vw,40px)/1.15 var(--sf);color:var(--navy);text-align:center;margin:8px 0 12px}
+.sub{max-width:640px;margin:0 auto 40px;text-align:center;color:var(--mut)}
+.grid{display:grid;gap:18px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 4px 14px rgba(122,12,22,.05);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(122,12,22,.12)}
+.ico{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--navy),#C4222E);display:grid;place-items:center;font-size:24px;margin-bottom:14px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.card h3{font:700 19px var(--sf);color:var(--navy);margin:0 0 6px}.card p{margin:0;color:var(--mut);font-size:15px}
+/* bundles */
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}.chips[hidden]{display:none}
+.chips button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:9px 20px;font:700 14px var(--ss);color:var(--mut);cursor:pointer;transition:.15s}
+.chips button:hover{border-color:var(--navy);color:var(--navy)}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.offer{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(122,12,22,.05);transition:transform .2s,box-shadow .2s,border-color .2s}
+.offer::before{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:#FFE9E4}
+.offer.sms::before{background:#FFF1D6}.offer.minutes::before{background:#FBE0E3}
+.offer:hover,.offer:focus-visible{transform:translateY(-4px);border-color:var(--navy);box-shadow:0 14px 30px rgba(122,12,22,.14)}
+.offer .top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;margin-bottom:14px}
+.offer .ic{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--navy),#C4222E);display:grid;place-items:center;font-size:21px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.offer .val{background:var(--gold2);color:var(--navy);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.offer .size{font:700 25px/1.15 var(--sf);color:var(--navy);position:relative}
+.offer .brand{font-size:12.5px;font-weight:700;color:var(--mut);margin:2px 0 16px;position:relative;letter-spacing:.3px}
 .offer .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;position:relative}
-.price{font:800 22px Inter,system-ui,sans-serif;color:var(--g2);letter-spacing:-.02em}.price small{font:700 12px Inter,system-ui,sans-serif;margin-right:3px;color:var(--mute)}
-.offer .buy{margin:0;background:var(--grad);color:#fff;font-weight:800;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 16px -8px rgba(234,88,12,.7)}
-.sk{border-radius:26px;height:180px}.empty{border-radius:26px}
-.cols{gap:14px}.box{border-radius:26px;border:1px solid var(--line);box-shadow:0 12px 28px -20px rgba(15,23,42,.35);padding:24px}
-.box .ic{border-radius:18px;background:var(--g3)}.box .n{background:var(--grad);color:#fff;font-family:Inter,system-ui,sans-serif}
-.box h3{font-family:Inter,system-ui,sans-serif}
-.faq details{border-radius:22px;border:1px solid var(--line);box-shadow:0 8px 20px -16px rgba(15,23,42,.3)}.faq summary::after{background:var(--g3);color:var(--g2);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
-.contact{border-radius:36px;background:var(--grad);border:0;box-shadow:0 30px 60px -28px rgba(234,88,12,.8);position:relative;overflow:hidden}
-.contact::before{content:"";position:absolute;left:-50px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
-.contact .num{font-family:Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.02em}
-footer{background:var(--ink);color:#cbd5e1;border-radius:36px 36px 0 0}footer h4{color:#fde68a}
-.fab{background:#22c55e;box-shadow:0 12px 24px -10px rgba(34,197,94,.8)}
-dialog{border-radius:30px;box-shadow:0 30px 80px rgba(15,23,42,.4)}dialog::backdrop{background:rgba(15,23,42,.5);backdrop-filter:blur(3px)}
-.sheet{padding:26px 22px 22px}.sheet h3{font-size:24px}.sheet .pr{font-family:Inter,system-ui,sans-serif;color:var(--g2);font-size:20px}
-.seg{border-radius:999px;background:var(--bg);padding:5px}.seg button{border-radius:999px;font-family:Inter,system-ui,sans-serif}.seg button.on{background:var(--grad);color:#fff;box-shadow:0 6px 14px -8px rgba(234,88,12,.8)}
-input{border-radius:18px;border:2px solid var(--line);font-family:Inter,system-ui,sans-serif}input:focus{border-color:var(--g);box-shadow:0 0 0 4px rgba(251,146,60,.18)}
-.go{border-radius:999px;background:var(--grad);box-shadow:var(--sh);font-family:Inter,system-ui,sans-serif}.sec{border-radius:999px;font-family:Inter,system-ui,sans-serif;background:var(--bg)}
-@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:32px 32px 0 0}nav{padding:8px 8px 0}nav .wrap{padding-left:10px}.hero{padding-top:30px}.offer .size{font-size:21px}}
-
-/* Sunset orange: green stays as the secondary "go" colour */
-.btn.gold{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 10px 24px -10px rgba(22,163,74,.7)}
-.top a{color:#fed7aa}footer h4{color:#fdba74}.offer.sms::before{background:#fef3c7}.offer.minutes::before{background:#fde68a}
-.hero h1 em{background-image:linear-gradient(135deg,#f97316,#dc2626);-webkit-background-clip:text;background-clip:text;color:transparent}
-</style></head><body>
-<div class="top">Need help? Call or WhatsApp <a href="tel:0740430731">0740430731</a></div>
+.price{font:700 25px var(--sf);color:var(--navy)}.price small{font:700 12px var(--ss);margin-right:4px;color:var(--mut)}
+.offer .buy{background:var(--navy);color:#fff;font-weight:800;font-size:13px;padding:9px 15px;border-radius:12px;box-shadow:inset 0 -3px 0 var(--gold)}
+.sk{height:180px;border-radius:20px;background:linear-gradient(90deg,#F6E4E0,#FFF6F3,#F6E4E0);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:34px;background:var(--card);border:1px dashed var(--line);border-radius:20px}
+/* about */
+.about{background:var(--card);border-block:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about h2,.about .eyebrow{text-align:left}.about p{color:var(--mut)}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.checks li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.stat{background:linear-gradient(160deg,var(--navy),#C4222E);color:#fff;border-radius:20px;padding:22px;border-bottom:4px solid var(--gold)}
+.stat b{display:block;font:700 30px var(--sf);color:var(--gold2)}.stat span{font-size:14px;color:#f1d5d2}
+/* dark steps */
+.exclusive{background:linear-gradient(160deg,var(--navy),var(--deep));color:#fff}
+.exclusive h2{color:#fff}.exclusive .sub{color:#e8c5c2}.exclusive .eyebrow{color:var(--gold2)}
+.exclusive .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+.exclusive .card h3{color:#fff}.exclusive .card p{color:#e8c5c2}
+.steps{counter-reset:s}.step{position:relative;padding-top:56px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:24px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);font:700 22px var(--sf);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+/* help box */
+.installbox{background:linear-gradient(135deg,var(--navy),#B3151F);border-radius:28px;padding:44px 28px;text-align:center;color:#fff;border:2px solid var(--gold);box-shadow:0 24px 60px rgba(122,12,22,.35)}
+.installbox h2{color:#fff;margin-top:0}.installbox p{color:#f1d5d2;max-width:560px;margin:0 auto 24px}
+.installbox .num{display:block;font:700 clamp(30px,6vw,44px) var(--sf);color:var(--gold2);margin:0 0 22px}
+.installbox .cta{justify-content:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}details p{margin:10px 0 0;color:var(--mut)}
+/* footer */
+footer{background:linear-gradient(180deg,#5C0A12,var(--deep));color:#f1d5d2;padding:52px 0 26px;border-top:4px solid var(--gold2)}
+.fgrid{display:grid;grid-template-columns:1.3fr .8fr 1.2fr;gap:36px}
+.flogo{display:flex;align-items:center;gap:12px;margin-bottom:12px}.flogo .mark{width:46px;height:46px;font-size:23px}
+.flogo span{font:700 20px/1.2 var(--sf);color:#fff}
+footer p{margin:0;font-size:15px;max-width:340px;color:#e8c5c2}
+footer h4{margin:0 0 14px;color:#fff;font:700 17px var(--sf);padding-bottom:8px;border-bottom:2px solid var(--gold2);display:inline-block}
+.flinks{list-style:none;margin:0;padding:0;display:grid;gap:9px}.flinks a{color:#f1d5d2;font-weight:600;font-size:15px}.flinks a:hover{color:#fff;text-decoration:underline}
+.crow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:11px 14px;margin-bottom:10px;color:#fff;transition:background .2s,transform .2s}
+.crow:hover{background:rgba(255,255,255,.14);transform:translateX(3px)}
+.cic{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;flex:none}.cic svg{width:20px;height:20px}
+.crow small{display:block;font-size:12px;color:#e8c5c2;text-transform:uppercase;letter-spacing:.6px;font-weight:700}.crow b{font-size:15px}
+.dev{margin-top:34px;border-top:1px solid rgba(255,255,255,.16);padding-top:20px;text-align:center;font-size:14px;color:#e8c5c2}.dev strong{color:#fff;font-size:15px}.dev b{color:var(--gold2)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:28px;border:2px solid #fff}
+/* payment dialog */
+dialog{border:0;border-radius:22px;padding:0;width:min(440px,94vw);max-height:92vh;box-shadow:0 30px 80px rgba(0,0,0,.5);color:var(--tx);background:var(--card);border-top:5px solid var(--gold)}
+dialog::backdrop{background:rgba(40,4,8,.72);backdrop-filter:blur(3px)}
+.sheet{padding:24px 22px 22px}.sheet h3{font:700 22px var(--sf);color:var(--navy);margin:0}
+.sheet .pr{color:var(--navy);font:700 20px var(--sf);margin:2px 0 14px}
+.seg{display:flex;gap:6px;background:var(--cream);border:1px solid var(--line);padding:4px;border-radius:14px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;font:700 14px var(--ss);color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 4px}
+input{width:100%;font:18px var(--ss);padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--tx)}
+input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px rgba(155,17,30,.12)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}.err{color:var(--err);font-weight:700;font-size:14px;margin:10px 0 0;min-height:20px}
+.go,.sec{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:800 16px var(--ss);cursor:pointer}
+.go{background:var(--navy);color:#fff;box-shadow:inset 0 -4px 0 var(--gold)}.go:disabled{opacity:.6}
+.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line);margin-top:8px}
+.state{text-align:center;padding:12px 0}.state big{font-size:54px;display:block}
+.spin{width:46px;height:46px;border:5px solid var(--line);border-top-color:var(--navy);border-radius:50%;margin:6px auto 14px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.help{margin-top:12px;text-align:center;font-size:13px;color:var(--mut)}.help a{color:var(--navy);font-weight:800}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){
+.hero .wrap,.about .wrap{grid-template-columns:1fr;gap:34px}
+.hero .wrap>div:first-child{text-align:center}.lead{margin-left:auto;margin-right:auto}
+.cta,.trust{justify-content:center}.phone{transform:none;width:min(270px,70vw)}
+.fgrid{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}.g4{grid-template-columns:repeat(2,1fr)}
+.links a.l{display:none}
+.about h2,.about .eyebrow{text-align:center}.checks{max-width:460px;margin-left:auto;margin-right:auto}}
+@media(max-width:640px){.g3,.g4{grid-template-columns:1fr}}
+@media(max-width:560px){
+.wrap{padding:0 18px}nav .wrap{height:56px}.brand{font-size:18px}.mark{width:32px;height:32px}
+.hero{padding:34px 0 52px}h1{font-size:33px;line-height:1.12}
+.cta{flex-direction:column}.btn{width:100%;padding:15px 18px;font-size:16px}
+.phone{width:min(236px,68vw)}section{padding:50px 0}h2{font-size:27px}.sub{font-size:15.5px;margin-bottom:28px}
+.grid{gap:14px}.card{padding:18px}
+.card:not(.step){display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:start}
+.card:not(.step) .ico{grid-row:1/3;margin:0;width:48px;height:48px;font-size:22px}.card:not(.step) h3{margin:0 0 4px;font-size:18px}
+.steps{gap:34px}.step{padding-top:44px}.step::before{left:18px}
+#grid{grid-template-columns:repeat(2,1fr);gap:12px}.offer{padding:15px}.offer .size{font-size:21px}.price{font-size:21px}.offer .buy{padding:8px 11px}
+.stats{gap:12px}.stat{padding:18px}.stat b{font-size:25px}
+.installbox{padding:34px 18px;border-radius:22px}.fgrid{grid-template-columns:1fr;gap:30px}footer{padding:44px 0 24px}
+dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:26px 26px 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style></head>
+<body>
 <nav><div class="wrap">
-  <a class="logo" href="#top"><i>K</i><span><b>KEY-MONEY</b><small>DATA SOLUTIONS</small></span></a>
-  <div class="links"><a href="#bundles">Bundles</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-  <a class="btn p" href="#bundles">Buy now</a>
+  <a class="brand" href="#top"><i class="mark">K</i>Key-Money</a>
+  <div class="links"><a class="l" href="#bundles">Bundles</a><a class="l" href="#about">About</a><a class="l" href="#how">How it works</a><a class="l" href="#faq">FAQ</a><a class="navbtn" href="#bundles">Buy now</a></div>
 </div></nav>
+
 <header class="hero" id="top"><div class="wrap">
-  <div><span class="tag">⚡ Fast delivery · 📲 Pay with M-Pesa</span>
-    <h1>Data bundles made <em>simple</em>, for you or a friend.</h1>
-    <p>Choose a bundle, enter a number and approve the M-Pesa prompt on your phone. We send the data straight away.</p>
-    <div class="acts"><a class="btn gold" href="#bundles">Browse bundles</a><a class="btn o" href="#contact">Contact the owner</a></div>
-    <div class="trust"><span>✓ Secure M-Pesa payment</span><span>✓ Buy for anyone</span><span>✓ Real human support</span></div></div>
-  <div class="card"><h3>Get data in 3 steps</h3><ol><li><b>1</b>Pick a bundle</li><li><b>2</b>Enter your number or a friend's</li><li><b>3</b>Enter your M-Pesa PIN. Done!</li></ol></div>
+  <div>
+    <span class="tag">📲 Pay with M-Pesa</span>
+    <h1>Data bundles made <span>simple</span>, for you or a friend</h1>
+    <p class="lead">Choose a bundle, enter a number and approve the M-Pesa prompt on your phone. We send the data straight away.</p>
+    <div class="cta"><a class="btn btn-gold btn-big" href="#bundles">Browse bundles</a><a class="btn btn-line btn-big" href="#contact">Contact the owner</a></div>
+    <div class="trust"><span><b>✓</b> Secure payment</span><span><b>✓</b> Buy for anyone</span><span><b>✓</b> Fast delivery</span></div>
+  </div>
+  <div class="phone" aria-hidden="true"><div class="screen">
+    <div class="s-hd"><i>K</i><b>KEY-MONEY<br>Data Solutions</b></div>
+    <div class="s-body">
+      <div class="s-row"><div class="s-box"><small>Bundle</small><strong>1GB</strong></div><div class="s-box"><small>Price</small><strong>KSh 19</strong></div></div>
+      <div class="s-box"><small>M-Pesa prompt sent</small><strong>Enter PIN</strong><div class="pbar"><i style="width:78%"></i></div></div>
+      <div class="s-box"><small>For a friend</small><div style="font-size:12px;font-weight:600;margin-top:3px">Data delivered to 07•• ••• 345 🎁</div></div>
+    </div>
+    <div class="s-tabs"><span class="on">Pick</span><span>Number</span><span>Pay</span><span>Done</span></div>
+  </div></div>
 </div></header>
-<section id="bundles"><div class="wrap"><div class="head"><h2>Choose your bundle</h2><p>Tap a bundle to buy it for yourself or send it as a gift to someone else.</p></div>
-  <div class="chips" id="chips" hidden></div><div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></section>
-<section id="how"><div class="wrap"><div class="head"><h2>How it works</h2><p>Three quick steps from tap to data.</p></div><div class="cols">
-  <div class="box"><div class="n">1</div><h3>Pick a bundle</h3><p>Browse the list and choose the offer that fits you.</p></div>
-  <div class="box"><div class="n">2</div><h3>Enter the number</h3><p>Buy for yourself, or enter a friend's number to send them the bundle.</p></div>
-  <div class="box"><div class="n">3</div><h3>Approve on M-Pesa</h3><p>An M-Pesa prompt appears on your phone. Enter your PIN and we deliver the data.</p></div></div></div></section>
-<section><div class="wrap"><div class="head"><h2>Why buy from us</h2></div><div class="cols">
-  <div class="box"><div class="ic">🔒</div><h3>Safe payments</h3><p>You pay through M-Pesa. We never see or store your PIN.</p></div>
-  <div class="box"><div class="ic">🎁</div><h3>Gift a friend</h3><p>Pay from your phone and the bundle goes to any Safaricom number you choose.</p></div>
-  <div class="box"><div class="ic">💬</div><h3>Help when you need it</h3><p>Something not right? Call or WhatsApp the owner directly on 0740430731.</p></div></div></div></section>
-<section id="faq"><div class="wrap"><div class="head"><h2>Questions</h2></div><div class="faq">
+
+<section id="bundles"><div class="wrap">
+  <div class="eyebrow">Our bundles</div>
+  <h2>Choose your bundle</h2>
+  <p class="sub">Tap a bundle to buy it for yourself or send it as a gift to someone else.</p>
+  <div class="chips" id="chips" hidden></div><div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+</div></section>
+
+<section class="about" id="about"><div class="wrap">
+  <div class="reveal">
+    <div class="eyebrow">About us</div>
+    <h2>Data bundles without the hassle</h2>
+    <p>KEY-MONEY DATA SOLUTIONS sells data, SMS and minutes bundles you can pay for in seconds. No queues and no forms. Pick a bundle, pay with M-Pesa and the bundle goes to the number you choose.</p>
+    <ul class="checks"><li>Pay with an M-Pesa prompt on your own phone</li><li>Buy for yourself or send it to a friend</li><li>We never see or store your M-Pesa PIN</li><li>Call or WhatsApp the owner if anything is wrong</li></ul>
+  </div>
+  <div class="stats reveal"><div class="stat"><b>1-2 min</b><span>Usual delivery after you pay</span></div><div class="stat"><b>M-Pesa</b><span>Safe prompt on your phone</span></div><div class="stat"><b>Gift</b><span>Send a bundle to any number</span></div><div class="stat"><b>Help</b><span>Real person on the phone</span></div></div>
+</div></section>
+
+
+<section class="exclusive" id="how"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>Buy in 3 easy steps</h2>
+  <p class="sub">It takes less than a minute.</p>
+  <div class="grid g3 steps" style="margin-top:20px">
+    <div class="card step reveal"><h3>Pick a bundle</h3><p>Browse the list and choose the offer that fits you.</p></div>
+    <div class="card step reveal"><h3>Enter the number</h3><p>Buy for yourself, or enter a friend's number to send them the bundle.</p></div>
+    <div class="card step reveal"><h3>Approve on M-Pesa</h3><p>An M-Pesa prompt appears on your phone. Enter your PIN and we deliver the data.</p></div>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <div class="installbox reveal">
+    <h2>Contact the owner</h2>
+    <p>Questions, problems or bulk orders? Talk to a real person.</p>
+    <a class="num" href="tel:0740430731">0740 430 731</a>
+    <div class="cta"><a class="btn btn-gold btn-big" href="tel:0740430731"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z"/></svg>Call now</a><a class="btn btn-wa btn-big" href="https://wa.me/254740430731?text=Hello%20KEY-MONEY%20DATA%20SOLUTIONS%2C%20I%20need%20help" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.3.4-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>WhatsApp</a></div>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-top:20px"><div class="wrap" style="max-width:760px">
+  <div class="eyebrow">FAQ</div><h2>Common questions</h2>
   <details><summary>How long does delivery take?</summary><p>Usually within a minute or two after you pay. If it takes longer, contact us on 0740430731.</p></details>
   <details><summary>Can I buy for someone else?</summary><p>Yes. Choose "For a friend", enter your M-Pesa number to pay and your friend's number to receive the bundle.</p></details>
   <details><summary>I did not get the M-Pesa prompt.</summary><p>Check that your phone is on and has network, then try again. Make sure you typed your number correctly. Still stuck? Call us.</p></details>
-  <details><summary>I paid but did not receive my data.</summary><p>Please call or WhatsApp 0740430731 with your M-Pesa message and the number that should receive the bundle.</p></details></div></div></section>
-<section id="contact"><div class="wrap"><div class="contact"><h2>Contact the owner</h2><p>Questions, problems or bulk orders? Talk to a real person.</p>
-  <a class="num" href="tel:0740430731">0740 430 731</a>
-  <div class="acts"><a class="btn gold" href="tel:0740430731">📞 Call now</a><a class="btn wa" href="https://wa.me/254740430731?text=Hello%20KEY-MONEY%20DATA%20SOLUTIONS%2C%20I%20need%20help" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn o" href="sms:0740430731">✉️ Send SMS</a></div></div></div></section>
+  <details><summary>I paid but did not receive my data.</summary><p>Please call or WhatsApp 0740430731 with your M-Pesa message and the number that should receive the bundle.</p></details>
+</div></section>
+
 <footer><div class="wrap">
-  <div><a class="logo" href="#top" style="margin:0"><i>K</i><span><b style="color:#fff">KEY-MONEY</b><small style="color:#9fbfa9">DATA SOLUTIONS</small></span></a><p>Affordable data bundles, delivered fast. Pay with M-Pesa and buy for yourself or a friend.</p></div>
-  <div><h4>Quick links</h4><a href="#bundles">Bundles</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-  <div><h4>Helpline</h4><a href="tel:0740430731">📞 0740430731</a><a href="https://wa.me/254740430731" target="_blank" rel="noopener">💬 WhatsApp us</a></div>
-</div><div class="bar">© <span id="yr">2026</span> <b>KEY-MONEY DATA SOLUTIONS</b>. All rights reserved. · Developed by <b>Kimthuo</b></div></footer>
+  <div class="fgrid">
+    <div class="fbrand"><div class="flogo"><i class="mark">K</i><span>KEY-MONEY<br>DATA SOLUTIONS</span></div><p>Affordable data bundles, delivered fast. Pay with M-Pesa and buy for yourself or a friend.</p></div>
+    <div><h4>Quick links</h4><ul class="flinks"><li><a href="#bundles">Bundles</a></li><li><a href="#about">About us</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
+    <div><h4>Contact the owner</h4>
+      <a class="crow" href="tel:0740430731"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z"/></svg></span><span><small>Call</small><b>0740430731</b></span></a>
+      <a class="crow" href="https://wa.me/254740430731" target="_blank" rel="noopener"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.3.4-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></span><span><small>WhatsApp</small><b>0740430731</b></span></a>
+      <a class="crow" href="sms:0740430731"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.2L4.5 7v.1L12 12.4 19.5 7.1V7z"/></svg></span><span><small>SMS</small><b>0740430731</b></span></a>
+    </div>
+  </div>
+  <div class="dev">© <span id="yr">2026</span> <strong>KEY-MONEY DATA SOLUTIONS</strong>. All rights reserved.<br>Developed by <b>Kimthuo</b></div>
+</div></footer>
 <a class="fab" href="https://wa.me/254740430731" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <dialog id="dlg"><div class="sheet" id="sh"></div></dialog>
 <script>
 const $=s=>document.querySelector(s),dlg=$('#dlg'),sh=$('#sh');let cur=null,mode='self',timer=null,O=[],fil='All';
 $('#yr').textContent=new Date().getFullYear();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ok=p=>/^(0|254|\+254)?[17]\d{8}$/.test(String(p).replace(/[\s-]/g,''));
 const ICON={Data:'\u{1F4F6}',SMS:'\u{1F4AC}',Minutes:'\u{1F4DE}'};
@@ -199,4 +286,5 @@ function wait(id){sh.innerHTML=`<div class="state"><div class="spin"></div><h3>C
     else if(n>40){clearInterval(timer);end('⏳','Still waiting','We have not received your payment yet. If you paid, your data will still arrive. Otherwise try again, or call 0740430731.',1)}}catch(e){}},3000)}
 function end(i,t,m,retry){sh.innerHTML=`<div class="state"><big>${i}</big><h3>${t}</h3><p class="hint">${m}</p></div>${retry?'<button class="go" onclick="showForm()">Try again</button>':''}<button class="sec" onclick="dlg.close()">Close</button><p class="help">Need help? <a href="tel:0740430731">Call 0740430731</a></p>`}
 dlg.addEventListener('close',()=>clearInterval(timer));load();setInterval(()=>{if(!dlg.open)load()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)load()});
-</script></body></html>
+</script>
+</body></html>
