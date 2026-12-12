@@ -299,6 +299,25 @@ footer{padding:48px 0 26px}
  html{scroll-padding-top:10px}
  footer{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 }
+.about .wrap{grid-template-columns:1fr;max-width:760px}
+
+/* separate rounded panels, each with its own curve */
+body{background:#d4ecd1}
+header.hero,section{width:calc(100% - 24px);max-width:1100px;margin:14px auto;box-shadow:0 10px 26px rgba(5,46,22,.14)}
+header.hero{border-radius:18px 18px 72px 18px}
+#bundles{background:var(--card);border:1px solid var(--line);border-radius:56px 18px 56px 18px}
+.about{border:1px solid var(--line);border-radius:18px 56px 18px 56px}
+.exclusive{border-radius:70px 18px 18px 70px}
+#contact{background:var(--card);border:1px solid var(--line);border-radius:18px 70px 70px 18px;padding:34px 0}
+#faq{background:var(--card);border:1px solid var(--line);border-radius:60px 60px 18px 18px;padding:56px 0!important}
+footer{margin-top:14px;border-radius:48px 48px 0 0}
+@media(max-width:560px){
+header.hero{border-radius:16px 16px 52px 16px}#bundles{border-radius:40px 16px 40px 16px}.about{border-radius:16px 40px 16px 40px}
+.exclusive{border-radius:52px 16px 16px 52px}#contact{border-radius:16px 52px 52px 16px;padding:24px 0}#faq{border-radius:44px 44px 16px 16px;padding:44px 0!important}footer{border-radius:36px 36px 0 0}}
+
+header.hero{padding:30px 0 36px}
+header.hero .wrap{grid-template-columns:1fr;justify-items:center}
+header.hero .okoa{margin:0;font-size:clamp(17px,3.4vw,24px);padding:14px 26px}
 </style></head>
 <body>
 <div class="masthead"><div class="wrap">
@@ -311,30 +330,13 @@ footer{padding:48px 0 26px}
 </div></div></nav>
 
 <header class="hero" id="top"><div class="wrap">
-  <div>
-    <span class="tag">📲 Pay with M-Pesa</span>
-    <h1>Data bundles made <span>simple</span></h1>
-    <p class="lead">Pay with M-Pesa and get your data in minutes.</p>
-    <div class="okoa"><b>&#10003;</b><span>Get our offers with or without <strong>Okoa Jahazi</strong></span></div>
-    <div class="cta"><a class="btn btn-gold btn-big" href="#bundles">Browse bundles</a><a class="btn btn-line btn-big" href="#contact">Contact the owner</a></div>
-    <div class="trust"><span><b>✓</b> Secure payment</span><span><b>✓</b> Buy for anyone</span><span><b>✓</b> Fast delivery</span></div>
-  </div>
-  <div class="phone" aria-hidden="true"><div class="screen">
-    <div class="s-hd"><i>K</i><b>KEY-MONEY<br>Data Solutions</b></div>
-    <div class="s-body">
-      <div class="s-row"><div class="s-box"><small>Bundle</small><strong>1GB</strong></div><div class="s-box"><small>Price</small><strong>KSh 19</strong></div></div>
-      <div class="s-box"><small>M-Pesa prompt sent</small><strong>Enter PIN</strong><div class="pbar"><i style="width:78%"></i></div></div>
-      <div class="s-box"><small>For a friend</small><div style="font-size:12px;font-weight:600;margin-top:3px">Data delivered to 07•• ••• 345 🎁</div></div>
-    </div>
-    <div class="s-tabs"><span class="on">Pick</span><span>Number</span><span>Pay</span><span>Done</span></div>
-  </div></div>
+  <div class="okoa"><b>&#10003;</b><span>Get our offers with or without <strong>Okoa Jahazi</strong></span></div>
 </div></header>
 
 <section id="bundles"><div class="wrap">
   <div class="eyebrow">Our bundles</div>
   <h2>Choose your bundle</h2>
   <p class="sub">Tap a bundle to buy.</p>
-  <div class="okoa lt"><b>&#10003;</b><span>Get our offers with or without <strong>Okoa Jahazi</strong></span></div>
   <div class="chips" id="chips" hidden></div><div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 </div></section>
 
@@ -345,7 +347,6 @@ footer{padding:48px 0 26px}
     <p>Data, SMS and minutes bundles. Pick one, pay with M-Pesa, done.</p>
     <ul class="checks"><li>Pay with an M-Pesa prompt</li><li>Buy for yourself or a friend</li><li>We never see your PIN</li><li>Call or WhatsApp us anytime</li></ul>
   </div>
-  <div class="stats reveal"><div class="stat"><b>1-2 min</b><span>Usual delivery after you pay</span></div><div class="stat"><b>M-Pesa</b><span>Safe prompt on your phone</span></div><div class="stat"><b>Gift</b><span>Send a bundle to any number</span></div><div class="stat"><b>Help</b><span>Real person on the phone</span></div></div>
 </div></section>
 
 
@@ -379,15 +380,6 @@ footer{padding:48px 0 26px}
 </div></section>
 
 <footer><div class="wrap">
-  <div class="fc-brand"><div class="flogo"><i class="mark">K</i><span>KEY-MONEY<br>DATA SOLUTIONS</span></div><p>Fast data bundles. Pay with M-Pesa.</p></div>
-  <div class="fnav" role="navigation" aria-label="Footer"><a href="#bundles">Bundles</a><a href="#about">About</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-  <div class="fdiv"></div>
-  <div class="fh"><h4>Contact the owner</h4></div>
-  <div class="fcon">
-    <a href="tel:0740430731"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z"/></svg></span><span><small>Call</small><b>0740430731</b></span></a>
-    <a href="https://wa.me/254740430731" target="_blank" rel="noopener"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.3.4-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></span><span><small>WhatsApp</small><b>0740430731</b></span></a>
-    <a href="sms:0740430731"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.2L4.5 7v.1L12 12.4 19.5 7.1V7z"/></svg></span><span><small>SMS</small><b>0740430731</b></span></a>
-  </div>
   <div class="dev">© <span id="yr">2026</span> <strong>KEY-MONEY DATA SOLUTIONS</strong>. All rights reserved.<br>Developed by <b>Kimthuo</b></div>
 </div></footer>
 <a class="fab" href="https://wa.me/254740430731" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
