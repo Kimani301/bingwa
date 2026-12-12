@@ -1,5 +1,7 @@
-# Render blueprint for the KEY-MONEY storefront (FREE plan, for testing).
+# Render blueprint for the KEY-MONEY storefront (FREE plan + free Upstash storage).
 # Put this file at the TOP of your GitHub repo, replacing the old render.yaml.
+# Every value is set in the Render dashboard (Environment), so changing this file
+# never resets your settings.
 services:
   - type: web
     name: key-money-site
@@ -9,16 +11,16 @@ services:
     startCommand: node server.js
     plan: free
     envVars:
-      - key: TXN_TYPE
-        value: CustomerBuyGoodsOnline
-      - key: TILL
-        value: "3563482"
       - key: DARAJA_ENV
-        value: sandbox        # change to production after Safaricom approves you
+        sync: false           # sandbox while testing, production when live
+      - key: TXN_TYPE
+        sync: false           # testing: CustomerPayBillOnline | live: CustomerBuyGoodsOnline
+      - key: TILL
+        sync: false           # testing: 174379 | live: 3563482
       - key: SHOP_KEY
-        sync: false           # you type this in the Render dashboard
+        sync: false
       - key: PUBLIC_URL
-        sync: false           # your site address, e.g. https://key-money-site.onrender.com
+        sync: false           # https://key-money-site.onrender.com
       - key: DARAJA_KEY
         sync: false
       - key: DARAJA_SECRET
@@ -26,4 +28,8 @@ services:
       - key: SHORTCODE
         sync: false
       - key: PASSKEY
+        sync: false
+      - key: UPSTASH_URL
+        sync: false
+      - key: UPSTASH_TOKEN
         sync: false
