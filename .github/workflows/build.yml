@@ -2,6 +2,9 @@ name: Build Bn APK and publish install page
 
 on:
   push:
+    paths-ignore:
+      - 'website/**'
+      - 'render.yaml'
   workflow_dispatch:
 
 permissions:
