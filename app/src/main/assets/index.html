@@ -786,6 +786,7 @@ window.onSmsReceived=function(sender,body,slot,at){
   if(mpesaSender(sender)){
     if(!isPaySms(body))return addLog('Ignored an M-Pesa text that is not a till payment: '+body.replace(/\s+/g,' ').slice(0,110));
     if(set.readSim!=='both'&&slot!=null&&String(slot)!==set.readSim)return addLog('Ignored payment text from SIM '+(+slot+1));
+    if(BX('tkPay',body))return;
     return gotPayment(body,at||Date.now());
   }
   if(isPaySms(body))return addLog('Ignored payment text from '+sender+' (sender is not M-PESA)');
@@ -993,6 +994,7 @@ function ussdOne(s,txt){
   s.status='pending';s.ts=Date.now();wantBal(3000);done();
 }
 function dial(s){
+  if(BX('tkHold',s)){if(s.status!=='queued'){s.status='queued';save();render()}return}
   try{balEst+=Math.max(0,s.amount-(repNow(s)?0:profitOf(s)))}catch(e){}if(bal){const _b=$('#balv');if(_b)_b.textContent='~KSh '+Math.max(0,bal.v-balEst).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
   lastNormal=!s.steps;s.status='dialing';s.reason='';delete s.soft;s.ts=Date.now();s.step=0;if(s.steps)s.balBefore=bal?bal.v:null;save();render();
   if(hasBridge()){try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),!!s.steps);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
@@ -2572,5 +2574,6 @@ try{custSync()}catch(e){}
 })();
 
 </script>
+<script src="tokens.js"></script>
 </body>
 </html>

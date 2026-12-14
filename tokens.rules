@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'ADMIN_EMAIL_HERE'; }
+    function mine(p) { return request.auth != null && request.auth.token.email == p + '@bn.tokens'; }
+    match /config/{d} { allow read: if request.auth != null; allow write: if admin(); }
+    match /wallets/{p} {
+      allow read: if mine(p) || admin();
+      allow create: if mine(p) && request.resource.data.keys().hasOnly(['bal']) && request.resource.data.bal == 0;
+      allow update: if admin() || (mine(p)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bal'])
+        && request.resource.data.bal < resource.data.bal && request.resource.data.bal >= 0);
+    }
+    match /topups/{id} { allow create, read: if admin(); }
+    match /charges/{id} { allow create: if mine(request.resource.data.phone); }
+  }
+}

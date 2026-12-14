@@ -1,0 +1,6 @@
+1. console.firebase.google.com: create a project. Enable Authentication > Email/Password, and Firestore (production mode).
+2. In tokens.rules put YOUR admin email (lower case) in place of ADMIN_EMAIL_HERE, paste into Firestore > Rules, Publish.
+3. In app/src/main/assets/firebase-config.js fill BN_TOKENS: apiKey, projectId, payNumber (already set to till 3563482), adminEmail.
+4. Build and install. On YOUR phone tap the yellow token button, enter the admin email and a password, tap Create account. Do this before sharing the app. Set the token packages (amounts no offer uses) and the tokens per offer.
+Your admin phone must be the one that receives the M-Pesa texts for till 3563482.
+Bundle selling carries on as normal on your phone: only exact package amounts buy tokens.
