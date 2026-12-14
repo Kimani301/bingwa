@@ -251,6 +251,73 @@ h1 span{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #8fd39b,3px 3px 0 #4a9f5c,4px 7p
  .flinks{grid-template-columns:1fr 1fr;gap:10px 14px}
 }
 .pill a i.x{font-style:normal}
+
+/* ===== v4: separate rounded tabs ===== */
+.pill{background:none;border:0;box-shadow:none;padding:0;gap:10px}
+.pill a{border:1.5px solid var(--gold);background:rgba(255,255,255,.07);border-radius:16px;padding:9px 22px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.pill a.on{background:linear-gradient(180deg,#fff,var(--cream));border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 -3px 0 var(--gold)}
+@media(max-width:700px){
+ .pill{width:100%;gap:6px;padding:0;background:none;border:0;box-shadow:none;justify-content:space-between}
+ .pill a{flex:1 1 0;border:1.5px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,var(--navy),var(--deep));box-shadow:0 8px 18px rgba(0,0,0,.45);padding:9px 0 8px}
+ .pill a.on{background:linear-gradient(180deg,#fff,var(--cream));border-color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 -3px 0 var(--gold)}
+ .pill a:not(.on):hover{background:linear-gradient(180deg,var(--navy),var(--deep))}
+}
+
+/* ===== v5: centred footer + Okoa Jahazi notice ===== */
+.pill{overflow:visible}
+footer{padding:48px 0 26px}
+.fc-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.fc-brand .flogo{justify-content:center}
+.fc-brand p{max-width:none;text-align:center;color:#cfe9cf}
+.fnav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 8px}
+.fnav a{border:1.5px solid var(--gold);border-radius:16px;padding:9px 20px;font-weight:700;font-size:14.5px;color:#fff;background:rgba(255,255,255,.07);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.fnav a:hover{background:#fff;color:var(--navy);text-decoration:none}
+.fdiv{height:1px;margin:22px auto 26px;max-width:760px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.fh{text-align:center}.fh h4{margin:0 0 18px}
+.fcon{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:840px;margin:0 auto}
+.fcon a{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px solid rgba(143,227,136,.55);border-radius:18px;background:rgba(255,255,255,.08);color:#fff;transition:background .2s,transform .15s}
+.fcon a:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.fcon small{display:block;font-weight:800;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.fcon b{color:#fff;font-size:17px;white-space:nowrap}
+.okoa{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:0 0 20px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--gold);background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14.5px;line-height:1.3}
+.okoa b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font-size:13px}
+.okoa strong{color:var(--gold2);font-weight:800}
+.okoa.lt{margin:0 auto 22px;background:#fff;border-color:var(--line);color:var(--tx);box-shadow:0 3px 10px rgba(10,90,40,.08)}
+.okoa.lt b{background:var(--navy);color:#fff}.okoa.lt strong{color:var(--navy)}
+@media(max-width:900px){.hero .okoa{margin-left:auto;margin-right:auto}}
+@media(max-width:700px){
+ footer{padding-top:34px;padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ .fcon{grid-template-columns:1fr;gap:10px}
+ .fnav{gap:8px;margin-top:20px}.fnav a{padding:9px 16px;font-size:14px}
+ .okoa{font-size:13.5px;padding:8px 14px;text-align:left}
+}
+
+/* ===== v6: phone = one clean scrolling page, no tab bar ===== */
+@media(max-width:700px){
+ nav#tabs{display:none!important}
+ body{padding-bottom:0}
+ html{scroll-padding-top:10px}
+ footer{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+}
+.about .wrap{grid-template-columns:1fr;max-width:760px}
+
+/* separate rounded panels, each with its own curve */
+body{background:#d4ecd1}
+header.hero,section{width:calc(100% - 24px);max-width:1100px;margin:14px auto;box-shadow:0 10px 26px rgba(5,46,22,.14)}
+header.hero{border-radius:18px 18px 72px 18px}
+#bundles{background:var(--card);border:1px solid var(--line);border-radius:56px 18px 56px 18px}
+.about{border:1px solid var(--line);border-radius:18px 56px 18px 56px}
+.exclusive{border-radius:70px 18px 18px 70px}
+#contact{background:var(--card);border:1px solid var(--line);border-radius:18px 70px 70px 18px;padding:34px 0}
+#faq{background:var(--card);border:1px solid var(--line);border-radius:60px 60px 18px 18px;padding:56px 0!important}
+footer{margin-top:14px;border-radius:48px 48px 0 0}
+@media(max-width:560px){
+header.hero{border-radius:16px 16px 52px 16px}#bundles{border-radius:40px 16px 40px 16px}.about{border-radius:16px 40px 16px 40px}
+.exclusive{border-radius:52px 16px 16px 52px}#contact{border-radius:16px 52px 52px 16px;padding:24px 0}#faq{border-radius:44px 44px 16px 16px;padding:44px 0!important}footer{border-radius:36px 36px 0 0}}
+
+header.hero{padding:30px 0 36px}
+header.hero .wrap{grid-template-columns:1fr;justify-items:center}
+header.hero .okoa{margin:0;font-size:clamp(17px,3.4vw,24px);padding:14px 26px}
 </style></head>
 <body>
 <div class="masthead"><div class="wrap">
@@ -263,28 +330,13 @@ h1 span{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #8fd39b,3px 3px 0 #4a9f5c,4px 7p
 </div></div></nav>
 
 <header class="hero" id="top"><div class="wrap">
-  <div>
-    <span class="tag">📲 Pay with M-Pesa</span>
-    <h1>Data bundles made <span>simple</span>, for you or a friend</h1>
-    <p class="lead">Choose a bundle, enter a number and approve the M-Pesa prompt on your phone. We send the data straight away.</p>
-    <div class="cta"><a class="btn btn-gold btn-big" href="#bundles">Browse bundles</a><a class="btn btn-line btn-big" href="#contact">Contact the owner</a></div>
-    <div class="trust"><span><b>✓</b> Secure payment</span><span><b>✓</b> Buy for anyone</span><span><b>✓</b> Fast delivery</span></div>
-  </div>
-  <div class="phone" aria-hidden="true"><div class="screen">
-    <div class="s-hd"><i>K</i><b>KEY-MONEY<br>Data Solutions</b></div>
-    <div class="s-body">
-      <div class="s-row"><div class="s-box"><small>Bundle</small><strong>1GB</strong></div><div class="s-box"><small>Price</small><strong>KSh 19</strong></div></div>
-      <div class="s-box"><small>M-Pesa prompt sent</small><strong>Enter PIN</strong><div class="pbar"><i style="width:78%"></i></div></div>
-      <div class="s-box"><small>For a friend</small><div style="font-size:12px;font-weight:600;margin-top:3px">Data delivered to 07•• ••• 345 🎁</div></div>
-    </div>
-    <div class="s-tabs"><span class="on">Pick</span><span>Number</span><span>Pay</span><span>Done</span></div>
-  </div></div>
+  <div class="okoa"><b>&#10003;</b><span>Get our offers with or without <strong>Okoa Jahazi</strong></span></div>
 </div></header>
 
 <section id="bundles"><div class="wrap">
   <div class="eyebrow">Our bundles</div>
   <h2>Choose your bundle</h2>
-  <p class="sub">Tap a bundle to buy it for yourself or send it as a gift to someone else.</p>
+  <p class="sub">Tap a bundle to buy.</p>
   <div class="chips" id="chips" hidden></div><div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 </div></section>
 
@@ -292,28 +344,27 @@ h1 span{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #8fd39b,3px 3px 0 #4a9f5c,4px 7p
   <div class="reveal">
     <div class="eyebrow">About us</div>
     <h2>Data bundles without the hassle</h2>
-    <p>KEY-MONEY DATA SOLUTIONS sells data, SMS and minutes bundles you can pay for in seconds. No queues and no forms. Pick a bundle, pay with M-Pesa and the bundle goes to the number you choose.</p>
-    <ul class="checks"><li>Pay with an M-Pesa prompt on your own phone</li><li>Buy for yourself or send it to a friend</li><li>We never see or store your M-Pesa PIN</li><li>Call or WhatsApp the owner if anything is wrong</li></ul>
+    <p>Data, SMS and minutes bundles. Pick one, pay with M-Pesa, done.</p>
+    <ul class="checks"><li>Pay with an M-Pesa prompt</li><li>Buy for yourself or a friend</li><li>We never see your PIN</li><li>Call or WhatsApp us anytime</li></ul>
   </div>
-  <div class="stats reveal"><div class="stat"><b>1-2 min</b><span>Usual delivery after you pay</span></div><div class="stat"><b>M-Pesa</b><span>Safe prompt on your phone</span></div><div class="stat"><b>Gift</b><span>Send a bundle to any number</span></div><div class="stat"><b>Help</b><span>Real person on the phone</span></div></div>
 </div></section>
 
 
 <section class="exclusive" id="how"><div class="wrap">
   <div class="eyebrow">How it works</div>
   <h2>Buy in 3 easy steps</h2>
-  <p class="sub">It takes less than a minute.</p>
+  <p class="sub">Done in under a minute.</p>
   <div class="grid g3 steps" style="margin-top:20px">
-    <div class="card step reveal"><h3>Pick a bundle</h3><p>Browse the list and choose the offer that fits you.</p></div>
-    <div class="card step reveal"><h3>Enter the number</h3><p>Buy for yourself, or enter a friend's number to send them the bundle.</p></div>
-    <div class="card step reveal"><h3>Approve on M-Pesa</h3><p>An M-Pesa prompt appears on your phone. Enter your PIN and we deliver the data.</p></div>
+    <div class="card step reveal"><h3>Pick a bundle</h3><p>Choose an offer.</p></div>
+    <div class="card step reveal"><h3>Enter the number</h3><p>Add your number, or a friend's.</p></div>
+    <div class="card step reveal"><h3>Approve on M-Pesa</h3><p>Enter your PIN on the prompt.</p></div>
   </div>
 </div></section>
 
 <section id="contact"><div class="wrap">
   <div class="installbox reveal">
     <h2>Contact the owner</h2>
-    <p>Questions, problems or bulk orders? Talk to a real person.</p>
+    <p>Questions or bulk orders? Call us.</p>
     <a class="num" href="tel:0740430731">0740 430 731</a>
     <div class="cta"><a class="btn btn-gold btn-big" href="tel:0740430731"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z"/></svg>Call now</a><a class="btn btn-wa btn-big" href="https://wa.me/254740430731?text=Hello%20KEY-MONEY%20DATA%20SOLUTIONS%2C%20I%20need%20help" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.3.4-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>WhatsApp</a></div>
   </div>
@@ -321,22 +372,14 @@ h1 span{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #8fd39b,3px 3px 0 #4a9f5c,4px 7p
 
 <section id="faq" style="padding-top:20px"><div class="wrap" style="max-width:760px">
   <div class="eyebrow">FAQ</div><h2>Common questions</h2>
-  <details><summary>How long does delivery take?</summary><p>Usually within a minute or two after you pay. If it takes longer, contact us on 0740430731.</p></details>
-  <details><summary>Can I buy for someone else?</summary><p>Yes. Choose "For a friend", enter your M-Pesa number to pay and your friend's number to receive the bundle.</p></details>
-  <details><summary>I did not get the M-Pesa prompt.</summary><p>Check that your phone is on and has network, then try again. Make sure you typed your number correctly. Still stuck? Call us.</p></details>
-  <details><summary>I paid but did not receive my data.</summary><p>Please call or WhatsApp 0740430731 with your M-Pesa message and the number that should receive the bundle.</p></details>
+  <details><summary>How long does delivery take?</summary><p>Usually in a minute or two. Still waiting? Call 0740430731.</p></details>
+  <details><summary>Does Okoa Jahazi affect my purchase?</summary><p>No. You get our offers with or without Okoa Jahazi.</p></details>
+  <details><summary>Can I buy for someone else?</summary><p>Yes. Pick "For a friend" and add their number.</p></details>
+  <details><summary>I did not get the M-Pesa prompt.</summary><p>Check your network and number, then try again. Still stuck? Call us.</p></details>
+  <details><summary>I paid but did not receive my data.</summary><p>Call or WhatsApp 0740430731 with your M-Pesa message.</p></details>
 </div></section>
 
 <footer><div class="wrap">
-  <div class="fgrid">
-    <div class="fbrand"><div class="flogo"><i class="mark">K</i><span>KEY-MONEY<br>DATA SOLUTIONS</span></div><p>Affordable data bundles, delivered fast. Pay with M-Pesa and buy for yourself or a friend.</p></div>
-    <div><h4>Quick links</h4><ul class="flinks"><li><a href="#bundles">Bundles</a></li><li><a href="#about">About us</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
-    <div><h4>Contact the owner</h4>
-      <a class="crow" href="tel:0740430731"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z"/></svg></span><span><small>Call</small><b>0740430731</b></span></a>
-      <a class="crow" href="https://wa.me/254740430731" target="_blank" rel="noopener"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.3.4-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></span><span><small>WhatsApp</small><b>0740430731</b></span></a>
-      <a class="crow" href="sms:0740430731"><span class="cic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.2L4.5 7v.1L12 12.4 19.5 7.1V7z"/></svg></span><span><small>SMS</small><b>0740430731</b></span></a>
-    </div>
-  </div>
   <div class="dev">© <span id="yr">2026</span> <strong>KEY-MONEY DATA SOLUTIONS</strong>. All rights reserved.<br>Developed by <b>Kimthuo</b></div>
 </div></footer>
 <a class="fab" href="https://wa.me/254740430731" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
@@ -357,15 +400,15 @@ const key=o=>kmode()==='kind'?kind(o.name):period(o.name);
 function draw(){const ks=[...new Set(O.map(key))];if(kmode()==='per')ks.sort((a,b)=>PER.indexOf(a)-PER.indexOf(b));const kinds=['All',...ks],c=$('#chips');
   c.hidden=kinds.length<3;c.innerHTML=kinds.map(k=>`<button class="${k===fil?'on':''}" onclick="fil='${k}';draw()">${k}</button>`).join('');
   const l=O.filter(o=>fil==='All'||key(o)===fil);
-  $('#grid').innerHTML=l.length?l.map(x=>{const p=parts(x.name),k=kind(x.name);return `<button class="offer ${k.toLowerCase()}" onclick="pick('${esc(x.id)}')"><div class="top"><span class="ic">${ICON[k]}</span>${p.v?`<span class="val">${esc(p.v)}</span>`:''}</div><div class="size">${esc(p.t)}</div><div class="brand">${p.b||'&nbsp;'}</div><div class="foot"><div class="price"><small>KSh</small>${x.amount}</div><span class="buy" aria-hidden="true">Buy &rarr;</span></div></button>`}).join(''):'<div class="empty">No bundles are available right now. Please check back soon or call 0740430731.</div>'}
+  $('#grid').innerHTML=l.length?l.map(x=>{const p=parts(x.name),k=kind(x.name);return `<button class="offer ${k.toLowerCase()}" onclick="pick('${esc(x.id)}')"><div class="top"><span class="ic">${ICON[k]}</span>${p.v?`<span class="val">${esc(p.v)}</span>`:''}</div><div class="size">${esc(p.t)}</div><div class="brand">${p.b||'&nbsp;'}</div><div class="foot"><div class="price"><small>KSh</small>${x.amount}</div><span class="buy" aria-hidden="true">Buy &rarr;</span></div></button>`}).join(''):'<div class="empty">No bundles right now. Call 0740430731.</div>'}
 async function load(){try{O=(await (await fetch('/api/offers',{cache:'no-store'})).json()).sort((a,b)=>a.amount-b.amount);if(!O.some(o=>key(o)===fil))fil='All';draw()}catch(e){$('#grid').innerHTML='<div class="empty">Could not load bundles. Check your internet and refresh.</div>'}}
 function pick(id){cur=O.find(x=>x.id===id);mode='self';showForm()}
 function showForm(err){const f=mode==='friend';
   sh.innerHTML=`<h3>${esc(cur.name)}</h3><div class="pr">KSh ${cur.amount}</div>
   <div class="seg"><button class="${f?'':'on'}" onclick="mode='self';keep();showForm()">For myself</button><button class="${f?'on':''}" onclick="mode='friend';keep();showForm()">For a friend</button></div>
-  <label for="by">Your M-Pesa number (we send the prompt here)</label><input id="by" inputmode="tel" placeholder="0712345678" value="${esc(window.v1||'')}">
-  ${f?`<label for="to">Friend's number (receives the data)</label><input id="to" inputmode="tel" placeholder="0722345678" value="${esc(window.v2||'')}">`:''}
-  <p class="hint">${f?'You pay from your number. The bundle goes to your friend.':'The bundle goes to the same number you pay with.'}</p>
+  <label for="by">Your M-Pesa number</label><input id="by" inputmode="tel" placeholder="0712345678" value="${esc(window.v1||'')}">
+  ${f?`<label for="to">Friend's number</label><input id="to" inputmode="tel" placeholder="0722345678" value="${esc(window.v2||'')}">`:''}
+  <p class="hint">${f?'You pay. Your friend gets the data.':'The data goes to this number.'}</p>
   <p class="err" id="er">${esc(err||'')}</p>
   <button class="go" id="go" onclick="pay()">Pay KSh ${cur.amount} with M-Pesa</button><button class="sec" onclick="dlg.close()">Cancel</button>
   <p class="help">Need help? <a href="tel:0740430731">Call 0740430731</a></p>`;
@@ -378,11 +421,11 @@ async function pay(){keep();const by=window.v1||'',to=mode==='friend'?(window.v2
   try{const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offerId:cur.id,buyer:by,to})});
     const j=await r.json();if(!r.ok)return showForm(j.error||'Could not start payment.');wait(j.orderId)}
   catch(e){showForm('No connection. Please try again.')}}
-function wait(id){sh.innerHTML=`<div class="state"><div class="spin"></div><h3>Check your phone</h3><p class="hint">Enter your M-Pesa PIN on the prompt to pay KSh ${cur.amount}. Keep this page open.</p></div>`;
+function wait(id){sh.innerHTML=`<div class="state"><div class="spin"></div><h3>Check your phone</h3><p class="hint">Enter your PIN to pay KSh ${cur.amount}. Keep this page open.</p></div>`;
   let n=0;clearInterval(timer);timer=setInterval(async()=>{n++;try{const o=await (await fetch('/api/order/'+id)).json();
     if(o.status==='paid'){clearInterval(timer);end('🎉','Payment received',`Your ${esc(o.name)} is on its way to <b>${esc(o.to.replace(/^254/,'0'))}</b>. It usually arrives within a minute or two.`)}
     else if(o.status==='failed'){clearInterval(timer);end('😕','Payment not completed',esc(o.reason||'The payment was cancelled or failed.')+' You have not been charged.',1)}
-    else if(n>40){clearInterval(timer);end('⏳','Still waiting','We have not received your payment yet. If you paid, your data will still arrive. Otherwise try again, or call 0740430731.',1)}}catch(e){}},3000)}
+    else if(n>40){clearInterval(timer);end('⏳','Still waiting','No payment yet. If you paid, your data will still arrive. Otherwise try again or call 0740430731.',1)}}catch(e){}},3000)}
 function end(i,t,m,retry){sh.innerHTML=`<div class="state"><big>${i}</big><h3>${t}</h3><p class="hint">${m}</p></div>${retry?'<button class="go" onclick="showForm()">Try again</button>':''}<button class="sec" onclick="dlg.close()">Close</button><p class="help">Need help? <a href="tel:0740430731">Call 0740430731</a></p>`}
 dlg.addEventListener('close',()=>clearInterval(timer));load();setInterval(()=>{if(!dlg.open)load()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)load()});
 </script>
