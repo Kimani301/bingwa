@@ -40,6 +40,7 @@ public class BnService extends Service {
         @Override
         public void run() {
             try {
+                if (!MainActivity.shown) Host.park(BnService.this);
                 WebView w = Bridge.web;
                 if (w != null && Bridge.ready) {
                     w.resumeTimers();
@@ -171,6 +172,7 @@ public class BnService extends Service {
     public void onDestroy() {
         up = false;
         h.removeCallbacksAndMessages(null);
+        Host.unpark();
         if (wl != null && wl.isHeld()) wl.release();
         super.onDestroy();
     }

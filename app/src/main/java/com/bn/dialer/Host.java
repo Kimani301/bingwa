@@ -5,6 +5,12 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.MutableContextWrapper;
+import android.graphics.PixelFormat;
+import android.provider.Settings;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.view.ViewGroup;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
@@ -25,7 +31,61 @@ import android.widget.EditText;
 final class Host {
     private static MutableContextWrapper wrapper;
 
+    /** 1x1 window over other apps that holds the page while Bn is not on screen. */
+    private static FrameLayout holder;
+
     private Host() {
+    }
+
+    /**
+     * Keeps the page "on screen" (one pixel, see-through, ignores touches) while the owner uses other apps,
+     * so Android does not slow it down or treat Bn as a hidden app. Needs "Display over other apps".
+     * Safe to call again and again.
+     */
+    static void park(Context c) {
+        WebView w = Bridge.web;
+        if (w == null) return;
+        final Context app = c.getApplicationContext();
+        if (!Settings.canDrawOverlays(app)) {
+            unpark();
+            return;
+        }
+        if (holder != null && w.getParent() == holder) return;
+        try {
+            WindowManager wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
+            if (holder == null) {
+                FrameLayout f = new FrameLayout(app);
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1,
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                        PixelFormat.TRANSLUCENT);
+                p.gravity = Gravity.TOP | Gravity.START;
+                p.alpha = 0.01f;
+                wm.addView(f, p);
+                holder = f;
+            }
+            if (w.getParent() instanceof ViewGroup) ((ViewGroup) w.getParent()).removeView(w);
+            DisplayMetrics dm = app.getResources().getDisplayMetrics();
+            // full-size page clipped by the 1x1 window, so its layout does not collapse
+            holder.addView(w, new FrameLayout.LayoutParams(dm.widthPixels, dm.heightPixels));
+            w.onResume();
+            w.resumeTimers();
+        } catch (Throwable ignored) {
+            unpark();
+        }
+    }
+
+    /** Removes the overlay window (the screen is back, and takes the page again). */
+    static void unpark() {
+        FrameLayout f = holder;
+        if (f == null) return;
+        holder = null;
+        try {
+            f.removeAllViews();
+            ((WindowManager) f.getContext().getSystemService(Context.WINDOW_SERVICE)).removeView(f);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Returns the page, creating and loading it the first time. */

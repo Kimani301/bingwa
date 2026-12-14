@@ -212,7 +212,17 @@ public class Bridge {
                     PhoneAccountHandle h = handleFor(simSlot, tm);
                     if (h != null) extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, h);
                 }
+                final long at = android.os.SystemClock.uptimeMillis();
+                final boolean onScreen = MainActivity.fg;
                 tm.placeCall(uri, extras);
+                if (s != null) {
+                    MAIN.postDelayed(() -> {
+                        if (s.seenAt < at) {
+                            toast("No Safaricom pop-up seen after dialing (Bn " + (onScreen ? "on screen" : "in background")
+                                    + "). Windows: " + s.windowNames());
+                        }
+                    }, 15000);
+                }
             } catch (Exception e) {
                 toast("Could not dial: " + e.getMessage());
             }

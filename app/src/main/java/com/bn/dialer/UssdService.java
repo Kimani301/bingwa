@@ -15,6 +15,7 @@ import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,8 @@ public class UssdService extends AccessibilityService {
     private final Handler h = new Handler(Looper.getMainLooper());
     private String lastText = "";
     private long lastAt = 0;
+    /** When a phone pop-up was last seen (used to report dials where nothing showed up). */
+    volatile long seenAt = 0;
 
     private static final Pattern SEND_BTN = Pattern.compile("(?i)^(send|reply|ok|okay|submit|yes|continue|accept)$");
     private static final Pattern CLOSE_BTN = Pattern.compile("(?i)^(cancel|dismiss|close|ok|okay|exit|no)$");
@@ -70,6 +73,38 @@ public class UssdService extends AccessibilityService {
         return s.contains("android.phone") || s.contains("telephony") || s.contains("telecom");
     }
 
+    /** The USSD pop-up's window, whether or not Android counts it as the active one. Null if there is none. */
+    private AccessibilityNodeInfo phoneRoot() {
+        AccessibilityNodeInfo r = getRootInActiveWindow();
+        if (r != null && phonePkg(r.getPackageName())) return r;
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo x = w.getRoot();
+                if (x == null || !phonePkg(x.getPackageName())) continue;
+                Scan sc = new Scan();
+                scan(x, sc);
+                if (!sc.buttons.isEmpty()) return x;
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    /** Names of the apps that own the windows on screen, for the activity log. */
+    String windowNames() {
+        StringBuilder b = new StringBuilder();
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo x = w.getRoot();
+                if (x == null || x.getPackageName() == null) continue;
+                if (b.length() > 0) b.append(", ");
+                b.append(x.getPackageName());
+            }
+        } catch (Exception ignored) {
+        }
+        return b.length() == 0 ? "none" : b.toString();
+    }
+
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
         try {
@@ -77,8 +112,16 @@ public class UssdService extends AccessibilityService {
             if (t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                     && t != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return;
             if (!phonePkg(e.getPackageName())) return;
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null || !phonePkg(root.getPackageName())) return;
+            readPopup();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void readPopup() {
+        try {
+            AccessibilityNodeInfo root = phoneRoot();
+            if (root == null) return;
+            seenAt = SystemClock.uptimeMillis();
 
             Scan sc = new Scan();
             scan(root, sc);
@@ -118,7 +161,7 @@ public class UssdService extends AccessibilityService {
 
     /** Type a reply into the USSD box and press Send. */
     void reply(String text) {
-        AccessibilityNodeInfo root = getRootInActiveWindow();
+        AccessibilityNodeInfo root = phoneRoot();
         if (root == null) {
             Bridge.toast("No USSD window found to reply to");
             return;
@@ -131,7 +174,7 @@ public class UssdService extends AccessibilityService {
         }
         lastAt = SystemClock.uptimeMillis();   // ignore the old pop-up closing
         h.postDelayed(() -> {
-            AccessibilityNodeInfo r = getRootInActiveWindow();
+            AccessibilityNodeInfo r = phoneRoot();
             if (r != null) press(r, SEND_BTN, true);
         }, 40);
     }
@@ -139,8 +182,8 @@ public class UssdService extends AccessibilityService {
     /** Close the USSD pop-up (Cancel / OK). */
     void dismiss() {
         Wake.scheduleLock();
-        AccessibilityNodeInfo r = getRootInActiveWindow();
-        if (r == null || !phonePkg(r.getPackageName())) {
+        AccessibilityNodeInfo r = phoneRoot();
+        if (r == null) {
             backToBn();   // the phone window is already gone
             return;
         }
@@ -159,8 +202,13 @@ public class UssdService extends AccessibilityService {
         for (int i = 0; i < 3; i++) {
             h.postDelayed(() -> {
                 try {
-                    AccessibilityNodeInfo r = getRootInActiveWindow();
-                    if (r == null || !phonePkg(r.getPackageName())) return;
+                    AccessibilityNodeInfo r = phoneRoot();
+                    if (r == null) {
+                        // a "code running" box has no button: still close it with Back if it is in front
+                        AccessibilityNodeInfo a = getRootInActiveWindow();
+                        if (a != null && phonePkg(a.getPackageName())) performGlobalAction(GLOBAL_ACTION_BACK);
+                        return;
+                    }
                     lastAt = SystemClock.uptimeMillis();
                     Scan sc = new Scan();
                     scan(r, sc);

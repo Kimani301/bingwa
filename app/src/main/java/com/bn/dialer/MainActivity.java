@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private LinearLayout rootView;
     static MainActivity inst;
     static volatile boolean fg;   // true while Bn is on screen
+    static volatile boolean shown;   // true between onStart and onStop (also while a pop-up covers part of Bn)
 
     // setup flow state
     private boolean explained = false;
@@ -308,6 +309,21 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        shown = true;
+        Host.unpark();
+        if (web != null && web.getParent() != rootView) reattach();
+    }
+
+    @Override
+    protected void onStop() {
+        shown = false;
+        Host.park(this);   // leaving Bn: keep the page running over other apps
+        super.onStop();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         fg = true;
@@ -341,7 +357,7 @@ public class MainActivity extends Activity {
         if (inst == this) inst = null;
         // Do NOT destroy the page: it keeps handling payments after Bn is swiped away.
         try {
-            if (web != null && web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
+            if (web != null && web.getParent() == rootView) rootView.removeView(web);
         } catch (Exception ignored) {
         }
         Host.useApp(this);
