@@ -735,14 +735,20 @@ const PAYSMS=/^\s*([A-Z0-9]{8,12})\s+Confirmed\.?\s*(?:on\s+(\d{1,2}\/\d{1,2}\/\
 function parsePay(b){
   b=String(b||'');
   let m=b.match(PAYSMS);if(m)return m;
-  if(!/confirmed/i.test(b)||!/received\s+from/i.test(b))return null;
+  if(!/confirmed/i.test(b)||!/received\s+(?:(?:KSH|KES)\.?\s?[\d,]+(?:\.\d+)?\s+)?from/i.test(b))return null;
   const code=b.match(/^\s*([A-Z0-9]{8,12})\b/i),amt=b.match(/(?:KSH|KES)\.?\s?([\d,]+(?:\.\d+)?)\s+received\s+from/i)||b.match(/received[^\d]{0,20}(?:KSH|KES)\.?\s?([\d,]+(?:\.\d+)?)/i);
-  const fr=b.match(/received\s+from\s+(\S+)\s*([\s\S]*)/i);
+  const fr=b.match(/received\s+(?:(?:KSH|KES)\.?\s?[\d,]+(?:\.\d+)?\s+)?from\s+(\S+)\s*([\s\S]*)/i);
   if(!code||!amt||!fr)return null;
   const rest=fr[2].split(/\.\s|\.$|\s+on\s+\d|\s+New\s|\s+Account|\s+Transaction|\s+Balance/i)[0].trim();
   const bal=b.match(/balance\s+is\s+(?:KSH|KES)\.?\s?([\d,]+(?:\.\d+)?)/i);
   const d=b.match(/on\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+at\s+(\d{1,2}:\d{2}\s*[AP]M)/i);
-  return [b,code[1],d?d[1]:'',d?d[2]:'',amt[1],fr[1],rest,bal?bal[1]:''];
+  /* Send Money texts put the NAME first, then a masked number: "from JOHN DOE 0712***678 on ..." */
+  let num=fr[1],who=rest;
+  if(!/^\+?\d[\d*]+$/.test(num)){
+    const tail=b.split(/received\s+(?:(?:KSH|KES)\.?\s?[\d,]+(?:\.\d+)?\s+)?from\s+/i)[1].split(/\s+on\s+\d/i)[0],k=tail.match(/\+?(?:254|0)[\d*]{7,11}/);
+    num=k?k[0]:'';who=(k?tail.slice(0,k.index):tail).trim();
+  }
+  return [b,code[1],d?d[1]:'',d?d[2]:'',amt[1],num,who,bal?bal[1]:''];
 }
 const isPaySms=b=>!!parsePay(b);
 function findPhone(t){const m=String(t).match(/(?:\+?254|\b0)[\s-]?[17](?:[\s-]?\d){8}/);return m?m[0]:null}
@@ -826,6 +832,22 @@ function fakeCheck(pay,at){
   return '';
 }
 const noteBal=b=>{if(!isFinite(b))return;let h=L('bs_tillbal',[]);if(!Array.isArray(h))h=[];h.push(b);W('bs_tillbal',h.slice(-40))};
+/* Hidden number: find the payer in the phone's contacts. Only a single, clear match is used. */
+function contactPhone(name,masked){
+  if(!hasBridge()||!NativeBridge.contacts)return {why:'contacts cannot be read'};
+  let list;try{list=JSON.parse(NativeBridge.contacts())}catch(e){return {why:'contacts cannot be read'}}
+  const words=t=>String(t).toUpperCase().split(/[^A-Z]+/).filter(w=>w.length>1),want=words(name);
+  let mask=String(masked||'').replace('+','').replace(/^254/,'0');
+  const re=mask.includes('*')?new RegExp('^'+mask.replace(/\*+/,'\\d+')+'$'):null;
+  const hit=new Set();
+  list.forEach(c=>{
+    const p=normPhone(c.p);if(!p||(re&&!re.test(p)))return;
+    const same=words(c.n).filter(w=>want.includes(w)).length;
+    if(same>=(re?1:2))hit.add(p);
+  });
+  if(hit.size===1)return {phone:[...hit][0]};
+  return {why:hit.size?hit.size+' saved contacts match '+name:'no saved contact matches '+(name||'the payer')};
+}
 async function gotPayment(body,at){
   try{await gotPayment0(body,at)}
   catch(e){const p=parsePay(body);if(p){seen=seen.filter(c=>c!==String(p[1]).toUpperCase());W('bs_seen',seen)}addLog('Payment could not be processed ('+(e&&e.message||e)+'). Bn will try again')}
@@ -835,7 +857,8 @@ async function gotPayment0(body,at){
   const code=pay[1].toUpperCase();
   if(sales.some(s=>s.code===code)||seen.includes(code))return addLog('Duplicate ignored: '+code);seen.push(code);seen=seen.slice(-400);W('bs_seen',seen);
   const amount=parseFloat(pay[4].replace(/,/g,''));
-  const phone=normPhone(pay[5]);
+  let phone=normPhone(pay[5]),noMatch='';
+  if(!phone){const c=contactPhone(pay[6],pay[5]);phone=c.phone||null;noMatch=c.why||'';if(phone)addLog('Hidden number matched to saved contact '+pay[6]+': '+phone)}
   if(window.Web&&await Web.claims(code,amount,phone))return addLog('Website payment '+code+' is handled by its web order');
   const bal=pay[7]?parseFloat(pay[7].replace(/,/g,'')):NaN,why=fakeCheck(pay,at||Date.now());
   /* v1.65: a brand ambassador's number paying the ambassador amount always gets the one ambassador package */
@@ -847,7 +870,7 @@ async function gotPayment0(body,at){
   if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
   noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
-  if(!phone)fail(s,'No valid phone number in the payment SMS');
+  if(!phone)fail(s,'Number hidden: '+noMatch+'. Send this bundle by hand');
   else if(!o&&am)fail(s,'Ambassador package "'+am.o.name+'" is paused or outside its active hours. Payment kept, tap Retry once it is on');
   else if(!o)fail(s,offers.some(x=>+x.amount===amount)?'The KSh '+amount+' offer is paused or outside its active hours. Payment kept, tap Retry once it is on':'No active offer priced KSh '+amount);
   else build(s,o);
