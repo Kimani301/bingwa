@@ -766,6 +766,8 @@ function catchUp(){
   lastScan=Date.now();
   let a;try{a=JSON.parse(NativeBridge.inboxSince(Date.now()-6*3600e3))}catch(e){return}
   const first=!L('bs_cu',0);if(first)W('bs_cu',Date.now());
+  /* one time after the v1.80 fix: texts that were never processed are listed, not dialled, so nobody is served twice */
+  const fix=!L('bs_fix180',0);if(fix)W('bs_fix180',Date.now());
   let n=0;
   a.sort((x,y)=>x.t-y.t).forEach(m=>{
     const b=String(m.b||'');
@@ -773,6 +775,7 @@ function catchUp(){
     const code=(parsePay(b)||[])[1];
     if(!code||seen.includes(code)||sales.some(x=>x.code===code))return;
     if(first&&Date.now()-m.t>10*60e3){seen.push(code);W('bs_seen',seen.slice(-400));return}   /* first run: old texts are only marked as seen, never dialled */
+    if(fix&&Date.now()-m.t>10*60e3){const p=parsePay(b);seen.push(code);W('bs_seen',seen.slice(-400));return addLog('NOT DIALLED, please check: '+code+' KSh '+p[4]+' from '+p[5])}
     n++;onSmsReceived(m.a,b,null,m.t);
   });
   if(n)addLog('Caught up '+n+' missed M-Pesa text'+(n>1?'s':''));
@@ -806,7 +809,7 @@ window.onSmsReceived=function(sender,body,slot,at){
   if(/successfully\s+recommended/i.test(body)&&(m=body.match(new RegExp('\\bto\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body,NOCOM.test(body));
   if(/recommendation failed/i.test(body)){m=body.match(new RegExp(PH));return gotFail(m?normPhone(m[1]):null,body,/already been recommended/i.test(body)?'Customer already recommended':body.trim().slice(0,160))}
   if(mpesaSender(sender)){
-    if(refundSms(body))return;
+    if(BX('refundSms',body))return;
     if(!isPaySms(body))return addLog('Ignored an M-Pesa text that is not a till payment: '+body.replace(/\s+/g,' ').slice(0,110));
     if(set.readSim!=='both'&&slot!=null&&String(slot)!==set.readSim)return addLog('Ignored payment text from SIM '+(+slot+1));
     if(BX('tkPay',body))return;
@@ -2119,6 +2122,7 @@ function refundSms(b){
   if(s){s.refunded=Date.now();save();aud('Refund sent','KSh '+r.amt+' '+r.to);toast('Refund sent and marked');render()}
   return true;
 }
+window.refundSms=refundSms;   /* used by onSmsReceived, which lives outside this block */
 function bnSaleActs(s){
   let h='';
   if(s.status==='failed'&&!s.refunded&&s.phone)h+='<button class="btn p own" onclick="event.stopPropagation();bnSendRefund(\''+s.id+'\')">\uD83D\uDCB8 Refund</button>';
