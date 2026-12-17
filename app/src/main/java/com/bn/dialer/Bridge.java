@@ -93,6 +93,16 @@ public class Bridge {
     }
 
     /** M-Pesa texts in the phone inbox newer than "since" (ms), so the page can catch up on any it missed. */
+    /** Opens the SIM Toolkit for a refund. */
+    @JavascriptInterface
+    public String startRefund(String phone, String amount, int sim) {
+        try {
+            return Refund.start(ctx, phone, amount, sim);
+        } catch (Exception e) {
+            return "notoolkit";
+        }
+    }
+
     @JavascriptInterface
     public String inboxSince(long since) {
         JSONArray out = new JSONArray();
@@ -359,21 +369,6 @@ public class Bridge {
     /* ---------------- health check, settings shortcuts and sharing ---------------- */
 
     /** Permissions and phone settings Bn needs, as JSON for the Health screen. */
-    /** Saved contacts as [{"n":name,"p":number}], used to identify payers whose number M-Pesa hides. */
-    @JavascriptInterface
-    public String contacts() {
-        org.json.JSONArray out = new org.json.JSONArray();
-        try (android.database.Cursor c = ctx.getContentResolver().query(
-                android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                new String[]{"display_name", "data1"}, null, null, null)) {
-            while (c != null && c.moveToNext()) {
-                out.put(new org.json.JSONObject().put("n", c.getString(0)).put("p", c.getString(1)));
-            }
-        } catch (Exception ignored) {
-        }
-        return out.toString();
-    }
-
     @JavascriptInterface
     public String health() {
         try {

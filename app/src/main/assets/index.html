@@ -567,6 +567,19 @@ nav button[data-t=marketing][hidden]{display:none!important}
 .mkst{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .mkst .chip{font-size:12px}
 </style>
+<style>
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 90px}
+.mgrid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:158px;padding:18px 10px;background:var(--card);border:1px solid var(--gold);border-radius:14px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.mgrid button:last-child:nth-child(odd){grid-column:1/-1}
+.mgrid button:active{background:var(--prs)}
+.mgrid svg{width:54px;height:54px;padding:13px;border-radius:50%;background:var(--hd);color:var(--gold)}
+.mgrid b{font-family:Georgia,'Times New Roman',serif;font-size:18px}
+.mgrid small{font-size:12px;line-height:1.35;color:var(--mute)}
+.mgrid em{position:absolute;top:10px;right:10px;font-style:normal;font-weight:700;font-size:12px;background:var(--rs);color:var(--r);border-radius:99px;padding:2px 9px}
+.mhead{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.mhead button{min-height:40px;padding:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;cursor:pointer}
+#view .mhead h2{margin:0;font-size:19px}#view .mhead h2::before{display:none}
+</style>
 </head>
 <body>
 <header>
@@ -735,20 +748,14 @@ const PAYSMS=/^\s*([A-Z0-9]{8,12})\s+Confirmed\.?\s*(?:on\s+(\d{1,2}\/\d{1,2}\/\
 function parsePay(b){
   b=String(b||'');
   let m=b.match(PAYSMS);if(m)return m;
-  if(!/confirmed/i.test(b)||!/received\s+(?:(?:KSH|KES)\.?\s?[\d,]+(?:\.\d+)?\s+)?from/i.test(b))return null;
+  if(!/confirmed/i.test(b)||!/received\s+from/i.test(b))return null;
   const code=b.match(/^\s*([A-Z0-9]{8,12})\b/i),amt=b.match(/(?:KSH|KES)\.?\s?([\d,]+(?:\.\d+)?)\s+received\s+from/i)||b.match(/received[^\d]{0,20}(?:KSH|KES)\.?\s?([\d,]+(?:\.\d+)?)/i);
-  const fr=b.match(/received\s+(?:(?:KSH|KES)\.?\s?[\d,]+(?:\.\d+)?\s+)?from\s+(\S+)\s*([\s\S]*)/i);
+  const fr=b.match(/received\s+from\s+(\S+)\s*([\s\S]*)/i);
   if(!code||!amt||!fr)return null;
   const rest=fr[2].split(/\.\s|\.$|\s+on\s+\d|\s+New\s|\s+Account|\s+Transaction|\s+Balance/i)[0].trim();
   const bal=b.match(/balance\s+is\s+(?:KSH|KES)\.?\s?([\d,]+(?:\.\d+)?)/i);
   const d=b.match(/on\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+at\s+(\d{1,2}:\d{2}\s*[AP]M)/i);
-  /* Send Money texts put the NAME first, then a masked number: "from JOHN DOE 0712***678 on ..." */
-  let num=fr[1],who=rest;
-  if(!/^\+?\d[\d*]+$/.test(num)){
-    const tail=b.split(/received\s+(?:(?:KSH|KES)\.?\s?[\d,]+(?:\.\d+)?\s+)?from\s+/i)[1].split(/\s+on\s+\d/i)[0],k=tail.match(/\+?(?:254|0)[\d*]{7,11}/);
-    num=k?k[0]:'';who=(k?tail.slice(0,k.index):tail).trim();
-  }
-  return [b,code[1],d?d[1]:'',d?d[2]:'',amt[1],num,who,bal?bal[1]:''];
+  return [b,code[1],d?d[1]:'',d?d[2]:'',amt[1],fr[1],rest,bal?bal[1]:''];
 }
 const isPaySms=b=>!!parsePay(b);
 function findPhone(t){const m=String(t).match(/(?:\+?254|\b0)[\s-]?[17](?:[\s-]?\d){8}/);return m?m[0]:null}
@@ -773,6 +780,13 @@ function catchUp(){
 setTimeout(catchUp,2500);setInterval(catchUp,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)catchUp()});
 
+const AIRBAL=/airtime\s*(?:account\s*)?bal(?:ance)?\s*(?:is\b|:|=)?\s*(?:(?:ksh|kes)\.?\s*)?(\d[\d,]*(?:\.\d+)?)(?![\d\/])/i;
+const isTopUp=(sender,b)=>!/^(ussd|\+?\d{9,})$/i.test(String(sender))&&!isPaySms(b)&&/airtime/i.test(b)&&/\b(bought|purchased|received|recharged|topped[\s-]?up)\b/i.test(b)&&!/gift bundle/i.test(b);
+/* new airtime was loaded: ask *144# for the real figure instead of guessing it from the text */
+function onTopUp(){
+  if(set.autoBal===false)return addLog('Airtime top-up seen. Tap the balance to update it');
+  addLog('Airtime top-up seen. Checking the new balance');topUp=Date.now();lowFlag=0;wantBal(4000);render();
+}
 window.onSmsReceived=function(sender,body,slot,at){
   body=String(body||'');let m;
   if(cal&&/^ussd$/i.test(String(sender)))return calReply(body);
@@ -783,13 +797,16 @@ window.onSmsReceived=function(sender,body,slot,at){
     if(x)return setBal(parseFloat(x[1].replace(/,/g,'')));
     addLog('Balance reply not understood: '+body.replace(/\s+/g,' ').slice(0,120));return balFail('reply had no amount');
   }
-  if(/airtime/i.test(body)&&/balance/i.test(body)&&(m=body.match(/airtime[^\d]{0,40}([\d,]+(?:\.\d+)?)/i)))return setBal(parseFloat(m[1].replace(/,/g,'')));
+  /* only a number written right after "airtime balance" is a balance: a date or phone number in a top-up text is not */
+  if(!isPaySms(body)&&(m=body.match(AIRBAL)))return setBal(parseFloat(m[1].replace(/,/g,'')));
+  if(isTopUp(sender,body))return onTopUp();
   if(/^ussd$/i.test(String(sender))){const a=sales.find(x=>x.status==='dialing');if(a)return a.steps?ussdStep(a,body):ussdOne(a,body)}
   if(/recommendation for/i.test(body)&&(m=body.match(/for\s+(\S+)\s+submitted successfully/i)))return gotSubmitted(normPhone(m[1]),body);
   if(/purchased a gift bundle/i.test(body)&&(m=body.match(new RegExp('for\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body);
   if(/successfully\s+recommended/i.test(body)&&(m=body.match(new RegExp('\\bto\\s+'+PH,'i'))))return gotSuccess(normPhone(m[1]),body,NOCOM.test(body));
   if(/recommendation failed/i.test(body)){m=body.match(new RegExp(PH));return gotFail(m?normPhone(m[1]):null,body,/already been recommended/i.test(body)?'Customer already recommended':body.trim().slice(0,160))}
   if(mpesaSender(sender)){
+    if(refundSms(body))return;
     if(!isPaySms(body))return addLog('Ignored an M-Pesa text that is not a till payment: '+body.replace(/\s+/g,' ').slice(0,110));
     if(set.readSim!=='both'&&slot!=null&&String(slot)!==set.readSim)return addLog('Ignored payment text from SIM '+(+slot+1));
     if(BX('tkPay',body))return;
@@ -832,22 +849,6 @@ function fakeCheck(pay,at){
   return '';
 }
 const noteBal=b=>{if(!isFinite(b))return;let h=L('bs_tillbal',[]);if(!Array.isArray(h))h=[];h.push(b);W('bs_tillbal',h.slice(-40))};
-/* Hidden number: find the payer in the phone's contacts. Only a single, clear match is used. */
-function contactPhone(name,masked){
-  if(!hasBridge()||!NativeBridge.contacts)return {why:'contacts cannot be read'};
-  let list;try{list=JSON.parse(NativeBridge.contacts())}catch(e){return {why:'contacts cannot be read'}}
-  const words=t=>String(t).toUpperCase().split(/[^A-Z]+/).filter(w=>w.length>1),want=words(name);
-  let mask=String(masked||'').replace('+','').replace(/^254/,'0');
-  const re=mask.includes('*')?new RegExp('^'+mask.replace(/\*+/,'\\d+')+'$'):null;
-  const hit=new Set();
-  list.forEach(c=>{
-    const p=normPhone(c.p);if(!p||(re&&!re.test(p)))return;
-    const same=words(c.n).filter(w=>want.includes(w)).length;
-    if(same>=(re?1:2))hit.add(p);
-  });
-  if(hit.size===1)return {phone:[...hit][0]};
-  return {why:hit.size?hit.size+' saved contacts match '+name:'no saved contact matches '+(name||'the payer')};
-}
 async function gotPayment(body,at){
   try{await gotPayment0(body,at)}
   catch(e){const p=parsePay(body);if(p){seen=seen.filter(c=>c!==String(p[1]).toUpperCase());W('bs_seen',seen)}addLog('Payment could not be processed ('+(e&&e.message||e)+'). Bn will try again')}
@@ -857,8 +858,7 @@ async function gotPayment0(body,at){
   const code=pay[1].toUpperCase();
   if(sales.some(s=>s.code===code)||seen.includes(code))return addLog('Duplicate ignored: '+code);seen.push(code);seen=seen.slice(-400);W('bs_seen',seen);
   const amount=parseFloat(pay[4].replace(/,/g,''));
-  let phone=normPhone(pay[5]),noMatch='';
-  if(!phone){const c=contactPhone(pay[6],pay[5]);phone=c.phone||null;noMatch=c.why||'';if(phone)addLog('Hidden number matched to saved contact '+pay[6]+': '+phone)}
+  const phone=normPhone(pay[5]);
   if(window.Web&&await Web.claims(code,amount,phone))return addLog('Website payment '+code+' is handled by its web order');
   const bal=pay[7]?parseFloat(pay[7].replace(/,/g,'')):NaN,why=fakeCheck(pay,at||Date.now());
   /* v1.65: a brand ambassador's number paying the ambassador amount always gets the one ambassador package */
@@ -870,7 +870,7 @@ async function gotPayment0(body,at){
   if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
   noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
-  if(!phone)fail(s,'Number hidden: '+noMatch+'. Send this bundle by hand');
+  if(!phone)fail(s,'No valid phone number in the payment SMS');
   else if(!o&&am)fail(s,'Ambassador package "'+am.o.name+'" is paused or outside its active hours. Payment kept, tap Retry once it is on');
   else if(!o)fail(s,offers.some(x=>+x.amount===amount)?'The KSh '+amount+' offer is paused or outside its active hours. Payment kept, tap Retry once it is on':'No active offer priced KSh '+amount);
   else build(s,o);
@@ -921,7 +921,7 @@ function smsTest(){
 function done(){nextAt=Date.now()+gapMs();save();pump();render()}
 
 /* ---------- dialing (one USSD at a time, no automatic retries) ---------- */
-let balEst=0,balWait=null,balTs=0,needBal=false,balAt=0,balTry=0,balDirty=0;
+let balEst=0,balWait=null,balTs=0,needBal=false,balAt=0,balTry=0,balDirty=0,topUp=0;
 /* v1.52: a sale just changed the airtime. Ask for a fresh balance (it runs when the queue is empty). balDirty remembers WHEN, so a check that started before the sale ended can never wipe the request. */
 function wantBal(ms){if(set.autoBal===false)return;needBal=true;balDirty=Date.now();balAt=Date.now()+(ms||0)}
 let cal=null,calQ=[],calSum=[],calIds=[];
@@ -933,7 +933,7 @@ const NGAP={fast:60,balanced:110,safe:350};/* v1.52: pause between normal-offer 
 const gapMs=()=>lastNormal?(NGAP[set.speed]??NGAP.balanced):Math.max(spd()[1],Math.max(0,+(set.gap??3)||0)*1000);/* pause between one customer's codes and the next */
 let nextAt=0,pt=null;
 const simSlot=()=>set.dialSim==='auto'?-1:+set.dialSim;
-const busy=()=>!!balWait||!!cal||sales.some(s=>s.status==='dialing');
+const busy=()=>(!!refunding&&Date.now()-refunding.t<90000)||!!balWait||!!cal||sales.some(s=>s.status==='dialing');
 function build(s,o){
   s.name=o.name;s.oid=o.id;s.adv=!!o.adv;if(o.cost!=null&&(o.adv||!o.autoCost))s.cost=o.cost;else delete s.cost;
   if(o.adv){s.steps=o.steps.map(t=>t.replace(/\bn\b/gi,s.phone));s.ussd=s.steps[0]}
@@ -1031,7 +1031,8 @@ function pump(){
   const w=nextAt-Date.now();
   if(w>0){clearTimeout(pt);pt=setTimeout(pump,w+20);return}
   /* customers first: the balance check waits until the queue is empty */
-  if(needBal&&Date.now()>=balAt&&(!q||Date.now()-(bal?bal.t:0)>150000)){if(set.autoBal&&hasBridge()){refreshBal(true);return}needBal=false}
+  if(needBal&&Date.now()>=balAt&&(!q||topUp||Date.now()-(bal?bal.t:0)>150000)){if(set.autoBal&&hasBridge()){refreshBal(true);return}needBal=false}
+  if(q&&topUp&&needBal)return;   /* wait a moment for the balance after a top-up */
   if(q&&BX('bnHold',q))return;
   if(q&&q.steps&&hasBridge()&&set.balCode&&(!bal||Date.now()-bal.t>180000)&&!balTried.has(q.id)){balTried.add(q.id);refreshBal(true);return}   /* so the airtime deduction can be measured */
   if(q)dial(q)}
@@ -1243,7 +1244,7 @@ function calLine(o){
 
 /* ---------- airtime balance ---------- */
 window.onUssdResponse=t=>onSmsReceived('USSD',t);
-function setBal(v){balEst=0;needBal=balDirty>balTs;balTry=0;bal={v,t:Date.now()};W('bs_bal',bal);addLog('Airtime balance KSh '+v);render();pump()}
+function setBal(v){if(balTs>=topUp)topUp=0;balEst=0;needBal=balDirty>balTs;balTry=0;bal={v,t:Date.now()};W('bs_bal',bal);addLog('Airtime balance KSh '+v);render();pump()}
 function editBal(){const x=prompt('Airtime balance (KSh)',bal?bal.v:'');if(x===null)return;const v=parseFloat(String(x).replace(/,/g,''));if(isNaN(v))return toast('Enter a number');balTs=Date.now();setBal(v)}
 function balFail(why){
   clearTimeout(balWait);balWait=null;
@@ -1595,6 +1596,7 @@ function settingsView(){
   <h2>Airtime balance</h2><label class="f" for="bc">USSD code that shows your airtime balance</label><input type="text" id="bc" value="${esc(set.balCode)}" onchange="set.balCode=this.value.trim();save()">
   <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ab" ${set.autoBal?'checked':''} onchange="set.autoBal=this.checked;save()" style="width:auto">Check balance after every sale</label>
   <h2>SIM cards</h2>
+  <label class="f" for="rs">SIM used to refund customers</label>${sel('rs','refundSim',[['0','SIM 1'],['1','SIM 2']])}
   <label class="f" for="ds">SIM used to dial codes</label>${sel('ds','dialSim',[['auto','Phone default'],['0','SIM 1'],['1','SIM 2']])}
   <label class="f" for="rs">Read M-Pesa payment messages from</label>${sel('rs','readSim',[['both','Both SIMs'],['0','SIM 1 only'],['1','SIM 2 only']])}
   <div class="own"><h2>Calibrate offers</h2><label class="f" for="cn">Your own number, used when calibrating (nothing is bought)</label><input type="text" id="cn" inputmode="numeric" placeholder="0712345678" value="${esc(set.calNum||'')}" onchange="const v=normPhone(this.value);if(v||!this.value.trim()){set.calNum=v||'';save();this.value=set.calNum}else toast('Enter a valid number')">
@@ -1953,7 +1955,7 @@ window.Team=Team;
 Team.init();
 
 $('#sellfab').onclick=()=>{tab='sell';fresh=true;render();window.scrollTo(0,0)};
-$('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.t;fresh=true;render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
+$('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.t;if(tab==='more')mt='menu';fresh=true;render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
 $('#auto').onchange=e=>{set.auto=e.target.checked;save();toast(set.auto?'Auto-dial is ON':'Auto-dial is OFF');pump();render()};
 /* ---------- first-run setup guide (v1.63) ---------- */
 const WZ=(()=>{
@@ -2091,9 +2093,36 @@ const isBlocked=p=>!!p&&(set.block||[]).includes(p);
 function bnBlock(p){if(!p)return;if(!confirm('Block '+p+'? Payments from this number will not be dialed and the customer is not texted.'))return;if(!isBlocked(p))set.block.push(p);save();aud('Blocked number',p);toast(p+' blocked');render()}
 function bnUnblock(p){set.block=(set.block||[]).filter(x=>x!==p);save();aud('Unblocked number',p);render()}
 function bnBlockAdd(){const x=prompt('Number to block','');if(x===null)return;const n=normPhone(x);if(!n)return toast('Enter a valid number like 0712345678');bnBlock(n)}
+/* refund: Bn fills in Send Money in the SIM Toolkit; the owner types only the M-PESA PIN */
+let refunding=null;
+function bnSendRefund(id){
+  const s=sales.find(x=>x.id===id);if(!s||s.refunded)return;
+  const to=normPhone(s.phone),amt=Math.round(s.amount);
+  if(!to)return toast('This sale has no full phone number, so it cannot be refunded from here');
+  if(busy())return toast('A dial is running. Try again in a moment');
+  guard('refund money',()=>{
+    if(!confirm('Send KSh '+amt+' back to '+to+' from '+(set.refundSim==='1'?'SIM 2':'SIM 1')+'?'))return;
+    if(!hasBridge()||!NativeBridge.startRefund)return toast('Refunds work in the installed app');
+    const r=NativeBridge.startRefund(to,String(amt),+(set.refundSim||0));
+    if(r==='notoolkit')return toast('Could not open SIM Toolkit. The number is copied: open it yourself');
+    refunding={id:s.id,to:to,amt:amt,t:Date.now()};aud('Started refund','KSh '+amt+' '+to);
+    if(r==='manual')toast('Turn on the Bn accessibility helper to fill it in. The number is copied');
+    render();
+  });
+}
+/* the M-PESA "sent to" text confirms the money went: only then is the sale marked refunded */
+function refundSms(b){
+  const r=refunding;if(!r||Date.now()-r.t>10*60000)return false;
+  const m=b.match(/(?:ksh|kes)\.?\s?([\d,]+(?:\.\d+)?)\s+sent\s+to\s/i);
+  if(!m||parseFloat(m[1].replace(/,/g,''))!==r.amt||b.replace(/\s/g,'').indexOf(r.to.slice(-9))<0)return false;
+  const s=sales.find(x=>x.id===r.id);refunding=null;
+  if(s){s.refunded=Date.now();save();aud('Refund sent','KSh '+r.amt+' '+r.to);toast('Refund sent and marked');render()}
+  return true;
+}
 function bnSaleActs(s){
   let h='';
-  if(s.status==='failed'&&!s.refunded)h+='<button class="btn" onclick="event.stopPropagation();bnRefund(\''+s.id+'\')">\uD83D\uDCB8 Refunded</button>';
+  if(s.status==='failed'&&!s.refunded&&s.phone)h+='<button class="btn p own" onclick="event.stopPropagation();bnSendRefund(\''+s.id+'\')">\uD83D\uDCB8 Refund</button>';
+  if(s.status==='failed'&&!s.refunded)h+='<button class="btn" onclick="event.stopPropagation();bnRefund(\''+s.id+'\')">Mark refunded</button>';
   if(s.refunded)h+='<button class="btn" onclick="event.stopPropagation();bnUnrefund(\''+s.id+'\')">Undo refund</button>';
   if(s.phone)h+=isBlocked(s.phone)?'<button class="btn" onclick="event.stopPropagation();bnUnblock(\''+s.phone+'\')">Unblock</button>':'<button class="btn" onclick="event.stopPropagation();bnBlock(\''+s.phone+'\')">\uD83D\uDEAB Block</button>';
   return h;
@@ -2334,7 +2363,7 @@ function mkStop(){if(mkRun.run){mkDone()}}
 
 
 /* ---------- reports ---------- */
-let mt='reports',rpk='today';
+let mt='menu',rpk='today';
 function range(k){const n=new Date();n.setHours(0,0,0,0);const t0=+n;const m={today:[t0,Infinity],yest:[t0-864e5,t0],week:[t0-6*864e5,Infinity],all:[0,Infinity]}[k]||[0,Infinity];return sales.filter(s=>s.t>=m[0]&&s.t<m[1])}
 function summ(l){
   const S={paid:0,ok:0,bad:0,ref:0,wait:0,nbad:0,nok:0,cost:0,profit:0};
@@ -2432,7 +2461,7 @@ function healthRows(force){
   if(window.Team&&Team.T.on)add(Team.canDial()?2:0,'Shop sign-in',Team.canDial()?'Signed in.':'Not signed in. Bn will not sell.');
   const ch=chgList().length;add(ch?0:2,'Menu changes',ch?ch+' offer'+(ch>1?'s were':' was')+' paused because Safaricom changed a menu.':'No offers paused for menu changes.','offers','Open offers');
   add(normPhone(set.calNum)?2:1,'Your own number',normPhone(set.calNum)?'Saved for calibration.':'Not set. Calibration needs it (Settings > Dialing).');
-  add(normPhone(set.ownerNum)?2:1,'Owner alert number',normPhone(set.ownerNum)?'Low-airtime alerts and the daily report go to '+normPhone(set.ownerNum)+'.':'Not set. Add it in More > Tools to get alerts by SMS.');
+  add(normPhone(set.ownerNum)?2:1,'Owner alert number',normPhone(set.ownerNum)?'Low-airtime alerts and the daily report go to '+normPhone(set.ownerNum)+'.':'Not set. Add it in More > Alerts to get alerts by SMS.');
   hcache=R;hcT=Date.now();return R;
 }
 const healthBad=()=>healthRows().filter(r=>r.ok===0).length;
@@ -2485,15 +2514,24 @@ function bnRp(k){rpk=k;fresh=true;render()}
 function bnCf(k){cf=k;fresh=true;render()}
 const segS=(cur,opts,fn)=>'<div class="per mini" role="tablist">'+opts.map(o=>'<button role="tab" aria-selected="'+(o[0]===cur)+'" class="'+(o[0]===cur?'on':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
 const teamOwner=()=>!!(window.Team&&Team.isOwner&&Team.isOwner());
+/* More is a classic list: grouped rows that each open their own page */
+const MORE=[['Daily',[['reports','Reports','Sales, profit and sharing'],['customers','Customers','Regulars, ambassadors, blocked numbers'],['team','Team','Your attendants']]],
+  ['Settings',[['alerts','Alerts','Owner number, daily report, low airtime'],['health','Health','Check that Bn is able to sell'],['backup','Backup','Back up, restore, activity history']]]];
+function moreAllowed(k){return k==='team'?teamOwner():!(document.body.classList.contains('att')&&(k==='alerts'||k==='backup'))}
 function moreSeg(){
-  const hb=healthBad();
-  if(mt==='team'&&!teamOwner())mt='reports';
-  const it=[['reports','Reports'],['customers','Customers']].concat(teamOwner()?[['team','Team']]:[],[['health','Health'+(hb?' ('+hb+')':'')],['tools','Tools']]);
-  return segH(mt==='amb'?'customers':mt,it,'bnTab').replace('class="per sub"','class="per sub mseg" style="--n:'+(it.length<=4?it.length:3)+'"');
+  const t=MORE.flatMap(g=>g[1]).find(r=>r[0]===(mt==='amb'?'customers':mt));
+  return t?'<div class="mhead"><button onclick="bnTab(\'menu\');window.scrollTo(0,0)">\u2039 More</button><h2>'+t[1]+'</h2></div>':'';
+}
+const MORE_IC={reports:'M4 20V11M10 20V4M16 20v-7M21 20H3',customers:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.600-6 8-6s8 2 8 6',team:'M9 11a3.5 3.5 0 100-7 3.500 3.500 0 000 7zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 4a3.500 3.500 0 010 7M18 15c2.500.6 4 2.300 4 5',alerts:'M18 16V11a6 6 0 10-12 0v5l-2 2h16zM10 21h4',health:'M3 12h4l3-8 4 16 3-8h4',backup:'M12 16V4M7 9l5-5 5 5M4 17v3h16v-3'};
+function moreMenu(){
+  const hb=healthBad(),l=MORE.flatMap(g=>g[1]).filter(r=>moreAllowed(r[0]));
+  return '<div class="mgrid">'+l.map(r=>'<button onclick="bnTab(\''+r[0]+'\');window.scrollTo(0,0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+MORE_IC[r[0]]+'"/></svg><b>'+r[1]+'</b><small>'+r[2]+'</small>'+(r[0]==='health'&&hb?'<em>'+hb+'</em>':'')+'</button>').join('')+'</div>';
 }
 function bnIsTeam(){return mt==='team'&&teamOwner()}
 function bnMore(){
-  return moreSeg()+(mt==='reports'?repView():mt==='customers'||mt==='amb'?custView():mt==='health'?healthView():toolsView());
+  if(mt!=='menu'&&mt!=='amb'&&!moreAllowed(mt))mt='menu';
+  if(mt==='menu')return moreMenu();
+  return moreSeg()+(mt==='reports'?repView():mt==='customers'||mt==='amb'?custView():mt==='health'?healthView():mt==='alerts'?alertsView()+holdView():backupView());
 }
 function repView(){
   const l=range(rpk),S=summ(l),top=byOffer(l);
@@ -2512,26 +2550,41 @@ function custView(){
   const all=custList(),l=all.filter(c=>cf==='all'?true:cf==='reg'?isReg(c):isLapsed(c));
   const rows=l.slice(0,100).map(c=>'<li class="row"><div class="amt">'+c.c+'<small>buys</small></div><div class="mid"><b>'+esc(c.n||c.p)+(isReg(c)?' \u2B50':'')+'</b><span>'+esc(c.p)+' \u00B7 '+money(c.t)+' \u00B7 last '+dlab(c.l)+'</span>'+(topOf(c)?'<span>Usually '+esc(topOf(c))+'</span>':'')+'</div><div class="end" style="display:flex;gap:6px"><button class="btn ico" style="min-height:40px;padding:4px 10px" aria-label="Text" onclick="bnText(\''+c.p+'\')">\u2709\uFE0F</button><button class="btn ico" style="min-height:40px;padding:4px 10px" aria-label="Copy number" onclick="copyNum(\''+c.p+'\')">\uD83D\uDCCB</button></div></li>').join('');
   const na=((typeof ambCfg==='function'&&ambCfg().list)||[]).length;
-  const bar=segS(cf,[['all','All ('+all.length+')'],['reg','Regulars ('+all.filter(isReg).length+')'],['lapsed','Not back ('+all.filter(isLapsed).length+')'],['amb','Ambassadors ('+na+')']],'bnCf');
+  const bar=segS(cf,[['all','All ('+all.length+')'],['reg','Regulars ('+all.filter(isReg).length+')'],['lapsed','Not back ('+all.filter(isLapsed).length+')'],['amb','Ambassadors ('+na+')'],['blk','Blocked ('+(set.block||[]).length+')']],'bnCf');
   if(cf==='amb')return bar+ambView();
+  if(cf==='blk')return bar+blockView();
   return bar
    +'<div class="own"><div class="btns" style="margin-top:0"><button class="btn p" onclick="tab=\'marketing\';fresh=true;render();window.scrollTo(0,0)">\uD83D\uDCE2 Text these customers about your offers</button></div><p class="hint">Marketing builds the offers text and sends it to a group of customers.</p></div>'
    +(rows?'<ul>'+rows+'</ul>':'<p class="empty"><big></big>No customers yet. They are added after each successful sale.</p>')
-   +(all.length?'<div class="btns own"><button class="btn" onclick="bnExport(\'cust\')">Customers as CSV</button></div>':'');
+   +(all.length?'<div class="btns own"><button class="btn" onclick="bnExport(\'cust\')">Customers as CSV</button></div>':'')
+   +nearView();
 }
-function toolsView(){
-  const blk=(set.block||[]).map(p=>'<li class="row"><div class="mid"><b>'+esc(p)+'</b></div><div class="end"><button class="btn" onclick="bnUnblock(\''+p+'\')">Unblock</button></div></li>').join('');
-  const au=audit.slice(0,40).map(a=>'<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px"><b>'+esc(a.a)+'</b> \u00B7 '+esc(a.w)+'<br><span class="hint" style="margin:0">'+dlab(a.t)+' '+hm(a.t)+(a.d?' \u00B7 '+esc(a.d):'')+'</span></div>').join('');
-  return '<div class="own"><h2>Alerts</h2>'
+/* one tab for each job: alerts, and backup with its history. Blocked numbers sit under Customers, the airtime hold under Health */
+function alertsView(){
+  return '<div class="own"><h2>Alerts and daily report</h2>'
    +'<label class="f" for="own">Owner number (alerts and daily report go here)</label><input type="text" id="own" inputmode="tel" placeholder="0712345678" value="'+esc(set.ownerNum||'')+'" onchange="bnSetOwner(this.value)">'
-   +'<label class="tg"><span>Hold dialing when airtime cannot cover a sale</span><input type="checkbox" '+(set.lowOn!==false?'checked':'')+' onchange="set.lowOn=this.checked;save();render()"><span class="sl"></span></label>'
-   +'<p class="hint">The low-airtime alert shows only when airtime is below KSh 20.</p>'
    +'<label class="tg"><span>Send the day\'s report to the owner number</span><input type="checkbox" '+(set.eodOn?'checked':'')+' onchange="set.eodOn=this.checked;save()"><span class="sl"></span></label>'
    +'<label class="f" for="et">Send at</label><input type="text" id="et" inputmode="numeric" placeholder="21:00" value="'+esc(set.eodTime||'21:00')+'" onchange="bnEodTime(this.value)">'
    +'<div class="btns"><button class="btn" onclick="bnEodNow()">Send report now</button></div>'
-   +'<label class="f" for="tg">Daily sales target (KSh, 0 = off)</label><input type="number" id="tg" inputmode="numeric" value="'+(+set.target||0)+'" onchange="set.target=Math.max(0,+this.value||0);save();render()">'
-   +'<label class="tg"><span>Text customers the closest offers when they pay a wrong amount</span><input type="checkbox" '+(set.near!==false?'checked':'')+' onchange="set.near=this.checked;save()"><span class="sl"></span></label>'
-   +'<h2>Blocked numbers</h2>'+(blk?'<ul>'+blk+'</ul>':'<p class="hint" style="margin-top:0">None. Block a number from its sale in the Sales tab.</p>')+'<div class="btns"><button class="btn" onclick="bnBlockAdd()">+ Block a number</button></div>'
+   +'<label class="f" for="tg">Daily sales target (KSh, 0 = off)</label><input type="number" id="tg" inputmode="numeric" value="'+(+set.target||0)+'" onchange="set.target=Math.max(0,+this.value||0);save();render()">'+'</div>';
+}
+function blockView(){
+  const blk=(set.block||[]).map(p=>'<li class="row"><div class="mid"><b>'+esc(p)+'</b></div><div class="end"><button class="btn" onclick="bnUnblock(\''+p+'\')">Unblock</button></div></li>').join('');
+  return '<div class="own">'
+   +'<h2>Blocked numbers</h2>'+(blk?'<ul>'+blk+'</ul>':'<p class="hint" style="margin-top:0">None. Block a number from its sale in the Sales tab.</p>')+'<div class="btns"><button class="btn" onclick="bnBlockAdd()">+ Block a number</button></div>'+'</div>';
+}
+function nearView(){
+  return '<div class="own">'
+   +'<label class="tg"><span>Text customers the closest offers when they pay a wrong amount</span><input type="checkbox" '+(set.near!==false?'checked':'')+' onchange="set.near=this.checked;save()"><span class="sl"></span></label>'+'</div>';
+}
+function holdView(){
+  return '<div class="own"><h2>Low airtime</h2>'
+   +'<label class="tg"><span>Hold dialing when airtime cannot cover a sale</span><input type="checkbox" '+(set.lowOn!==false?'checked':'')+' onchange="set.lowOn=this.checked;save();render()"><span class="sl"></span></label>'
+   +'<p class="hint">The low-airtime alert shows only when airtime is below KSh 20.</p>'+'</div>';
+}
+function backupView(){
+  const au=audit.slice(0,40).map(a=>'<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px"><b>'+esc(a.a)+'</b> \u00B7 '+esc(a.w)+'<br><span class="hint" style="margin:0">'+dlab(a.t)+' '+hm(a.t)+(a.d?' \u00B7 '+esc(a.d):'')+'</span></div>').join('');
+  return '<div class="own">'
    +'<h2>Backup and restore</h2><p class="hint" style="margin-top:0">Backup shares all offers, settings, sales and customers as text (your shop key and PIN are left out). Keep it in WhatsApp, email or Drive. To restore on a new phone, paste it below.</p>'
    +'<div class="btns"><button class="btn p" onclick="bnBackup()">Back up now</button></div>'
    +'<label class="f" for="rst">Paste a backup here to restore</label><textarea id="rst" rows="3" oninput="bnRst(this.value)">'+esc(rstTxt)+'</textarea><div class="btns"><button class="btn d" onclick="bnRestore()">Restore</button></div>'
@@ -2591,7 +2644,7 @@ function ambView(){
    +'</div>';
 }
 
-Object.assign(window,{mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
+Object.assign(window,{bnSendRefund,mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
 window.bnHealthBad=healthBad;
 try{custSync()}catch(e){}
 })();

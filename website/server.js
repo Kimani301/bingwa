@@ -1,6 +1,6 @@
 /* KEY-MONEY DATA SOLUTIONS - website + M-Pesa STK push server. No dependencies, Node 18+. */
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const E=process.env,PORT=E.PORT||3000,SHOP_KEY=(E.SHOP_KEY||'').trim(),CB_TOKEN=E.CALLBACK_TOKEN||SHOP_KEY;
+const E=process.env,PORT=E.PORT||3000,SHOP_KEY=E.SHOP_KEY||'',CB_TOKEN=E.CALLBACK_TOKEN||SHOP_KEY;
 const BASE=E.DARAJA_BASE||(E.DARAJA_ENV==='production'?'https://api.safaricom.co.ke':'https://sandbox.safaricom.co.ke');
 const SHORTCODE=E.SHORTCODE||'174379',TILL=E.TILL||'3563482',TXN=E.TXN_TYPE||'CustomerBuyGoodsOnline';
 const DBF=path.join(E.DATA_DIR||__dirname,'data.json');let db={offers:[],orders:{}};
@@ -25,7 +25,7 @@ const openData=()=>{const all=Object.values(db.orders);
     paid:all.filter(o=>o.status==='paid'&&!o.acked).map(o=>({id:o.id,offerId:o.offerId,name:o.name,amount:o.amount,to:local(o.to),buyer:local(o.buyer),receipt:o.receipt||''}))}};
 const waiters=[];
 const flush=()=>{const d=openData();if(!d.paid.length)return;while(waiters.length){const w=waiters.pop();clearTimeout(w.t);send(w.res,200,d)}};
-const isShop=req=>!!SHOP_KEY&&String(req.headers['x-shop-key']||'').trim()===SHOP_KEY;
+const isShop=req=>SHOP_KEY&&req.headers['x-shop-key']===SHOP_KEY;
 const pub=o=>({id:o.id,status:o.status,reason:o.reason||'',name:o.name,amount:o.amount,to:o.to});
 async function lazyCheck(o){ /* callback lost? ask Safaricom directly */
   if(o.status!=='pending'||Date.now()-o.t<25000||!o.checkout)return;
@@ -67,4 +67,4 @@ http.createServer(async(req,res)=>{try{
   const f=path.join(__dirname,'public',p==='/'?'index.html':p);
   if(f.startsWith(path.join(__dirname,'public'))&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});return fs.createReadStream(f).pipe(res)}
   send(res,404,{error:'Not found'})
-}catch(e){console.error(e);send(res,500,{error:'Something went wrong. Please try again.'})}}).listen(PORT,()=>console.log('KEY-MONEY site on :'+PORT+(SHOP_KEY?' | SHOP_KEY set, '+SHOP_KEY.length+' characters':' | SHOP_KEY IS NOT SET: add it in Render > Environment')));
+}catch(e){console.error(e);send(res,500,{error:'Something went wrong. Please try again.'})}}).listen(PORT,()=>console.log('KEY-MONEY site on :'+PORT));

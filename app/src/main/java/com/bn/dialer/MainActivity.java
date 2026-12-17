@@ -313,11 +313,6 @@ public class MainActivity extends Activity {
         super.onStart();
         shown = true;
         Host.unpark();
-        if (missing().isEmpty() && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED
-                && !getPreferences(0).getBoolean("askedContacts", false)) {
-            getPreferences(0).edit().putBoolean("askedContacts", true).apply();
-            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 7);
-        }
         if (web != null && web.getParent() != rootView) reattach();
     }
 

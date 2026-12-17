@@ -111,6 +111,10 @@ public class UssdService extends AccessibilityService {
             int t = e.getEventType();
             if (t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                     && t != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return;
+            if (e.getPackageName() != null && e.getPackageName().toString().contains("stk")) {
+                Refund.onToolkit(this);
+                return;
+            }
             if (!phonePkg(e.getPackageName())) return;
             readPopup();
         } catch (Exception ignored) {
