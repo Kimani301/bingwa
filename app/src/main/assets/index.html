@@ -922,6 +922,7 @@ function done(){nextAt=Date.now()+gapMs();save();pump();render()}
 
 /* ---------- dialing (one USSD at a time, no automatic retries) ---------- */
 let balEst=0,balWait=null,balTs=0,needBal=false,balAt=0,balTry=0,balDirty=0,topUp=0;
+let refunding=null;   /* declared here: busy() reads it as soon as the page starts */
 /* v1.52: a sale just changed the airtime. Ask for a fresh balance (it runs when the queue is empty). balDirty remembers WHEN, so a check that started before the sale ended can never wipe the request. */
 function wantBal(ms){if(set.autoBal===false)return;needBal=true;balDirty=Date.now();balAt=Date.now()+(ms||0)}
 let cal=null,calQ=[],calSum=[],calIds=[];
@@ -2094,7 +2095,6 @@ function bnBlock(p){if(!p)return;if(!confirm('Block '+p+'? Payments from this nu
 function bnUnblock(p){set.block=(set.block||[]).filter(x=>x!==p);save();aud('Unblocked number',p);render()}
 function bnBlockAdd(){const x=prompt('Number to block','');if(x===null)return;const n=normPhone(x);if(!n)return toast('Enter a valid number like 0712345678');bnBlock(n)}
 /* refund: Bn fills in Send Money in the SIM Toolkit; the owner types only the M-PESA PIN */
-let refunding=null;
 function bnSendRefund(id){
   const s=sales.find(x=>x.id===id);if(!s||s.refunded)return;
   const to=normPhone(s.phone),amt=Math.round(s.amount);
