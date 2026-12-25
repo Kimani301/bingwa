@@ -1,6 +1,8 @@
 /* KEY-MONEY DATA SOLUTIONS - website + M-Pesa STK push server. No dependencies, Node 18+. */
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const E=process.env,PORT=E.PORT||3000,SHOP_KEY=E.SHOP_KEY||'',CB_TOKEN=E.CALLBACK_TOKEN||SHOP_KEY;
+for(const k of ['DARAJA_ENV','DARAJA_KEY','DARAJA_SECRET','PASSKEY','SHORTCODE','TILL','TXN_TYPE'])if(E[k])E[k]=E[k].trim();
+async function read(r,step){const t=await r.text();console.log('Safaricom '+step+': HTTP '+r.status+' '+(step==='login'&&r.ok?'ok':t||'(empty reply)'));try{return JSON.parse(t)}catch(e){throw new Error('Safaricom '+step+' failed: HTTP '+r.status)}}
 const BASE=E.DARAJA_BASE||(E.DARAJA_ENV==='production'?'https://api.safaricom.co.ke':'https://sandbox.safaricom.co.ke');
 const SHORTCODE=E.SHORTCODE||'174379',TILL=E.TILL||'3563482',TXN=E.TXN_TYPE||'CustomerBuyGoodsOnline';
 const DBF=path.join(E.DATA_DIR||__dirname,'data.json');let db={offers:[],orders:{}};
@@ -11,12 +13,12 @@ const local=p=>'0'+String(p).slice(3);
 let tok={v:'',x:0};
 async function token(){if(tok.x>Date.now())return tok.v;
   const r=await fetch(BASE+'/oauth/v1/generate?grant_type=client_credentials',{headers:{Authorization:'Basic '+Buffer.from(E.DARAJA_KEY+':'+E.DARAJA_SECRET).toString('base64')}});
-  const j=await r.json();if(!j.access_token)throw new Error('Daraja login failed');tok={v:j.access_token,x:Date.now()+(+j.expires_in-60)*1000};return tok.v}
+  const j=await read(r,'login');if(!j.access_token)throw new Error('Daraja login failed');tok={v:j.access_token,x:Date.now()+(+j.expires_in-60)*1000};return tok.v}
 const stamp=()=>new Date().toISOString().replace(/\D/g,'').slice(0,14);
 async function daraja(p,body){const ts=stamp();
   const r=await fetch(BASE+p,{method:'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},
     body:JSON.stringify({BusinessShortCode:SHORTCODE,Password:Buffer.from(SHORTCODE+E.PASSKEY+ts).toString('base64'),Timestamp:ts,...body})});
-  return r.json()}
+  return read(r,p.includes('query')?'status check':'prompt')}
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,x-shop-key','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS'};
 const send=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store',...CORS});res.end(JSON.stringify(o))};
 const body=req=>new Promise(r=>{let b='';req.on('data',d=>{b+=d;if(b.length>2e4)req.destroy()});req.on('end',()=>{try{r(JSON.parse(b||'{}'))}catch(e){r({})}})});
