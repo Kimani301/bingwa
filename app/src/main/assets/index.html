@@ -508,6 +508,8 @@ nav#nav button i{position:static;margin-left:auto;border:0}
 #mbk{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:29;opacity:0;pointer-events:none;transition:opacity .22s}
 body.mo #mbk{opacity:1;pointer-events:auto}
 main,main[style]{padding-bottom:40px!important}
+nav#nav .ngrp{margin:10px 10px 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+nav#nav button[hidden],body.att nav#nav .ngrp{display:none!important}
 @media(prefers-reduced-motion:reduce){nav#nav,#mbk{transition:none!important}}
 
 /* v1.59: best customer card */
@@ -598,7 +600,14 @@ nav button[data-t=marketing][hidden]{display:none!important}
   <button data-t="marketing"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg><span>Marketing</span></button>
   <button data-t="best"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span>Best customer</span></button>
   <button data-t="team" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Team</span></button>
-  <button data-t="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>More</span><i id="mb" class="ob" hidden></i></button>
+  <p class="ngrp">Business</p>
+  <button data-t="more" data-m="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>Reports</span></button>
+  <button data-t="more" data-m="customers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.600-6 8-6s8 2 8 6"/></svg><span>Customers</span></button>
+  <button data-t="more" data-m="team" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 100-7 3.500 3.500 0 000 7zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 4a3.500 3.500 0 010 7M18 15c2.500.6 4 2.300 4 5"/></svg><span>Team</span></button>
+  <p class="ngrp">Setup</p>
+  <button data-t="more" data-m="alerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16V11a6 6 0 10-12 0v5l-2 2h16zM10 21h4"/></svg><span>Alerts</span></button>
+  <button data-t="more" data-m="health"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Health</span><i id="mb" class="ob" hidden></i></button>
+  <button data-t="more" data-m="backup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg><span>Backup</span></button>
   <button data-t="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span><i id="sdot" class="ob" hidden>1</i></button>
 </nav>
 
@@ -702,6 +711,8 @@ function syncDaily(){
   if(ch)W('bs_daily',daily)
 }
 const hasBridge=()=>!!(window.NativeBridge&&window.NativeBridge.dialUssd);
+/* Single codes can be sent with no pop-up. Multi-step offers still need the pop-up to type replies. */
+function bnSilent(code){if(set.silent===false||!window.NativeBridge||!NativeBridge.dialUssdSilent)return false;NativeBridge.dialUssdSilent(code,simSlot());return true}
 const BX=(n,...a)=>typeof window[n]==='function'?window[n](...a):'';
 function inHours(o){const m=String(o&&o.hrs||'').match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);if(!m)return true;const n=new Date(),t=n.getHours()*60+n.getMinutes(),a=+m[1]*60+ +m[2],b=+m[3]*60+ +m[4];return a<=b?(t>=a&&t<=b):(t>=a||t<=b)}
 const offerLive=o=>!!o&&!!o.on&&inHours(o);
@@ -1024,7 +1035,7 @@ function dial(s){
   if(BX('tkHold',s)){if(s.status!=='queued'){s.status='queued';save();render()}return}
   try{balEst+=Math.max(0,s.amount-(repNow(s)?0:profitOf(s)))}catch(e){}if(bal){const _b=$('#balv');if(_b)_b.textContent='~KSh '+Math.max(0,bal.v-balEst).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
   lastNormal=!s.steps;s.status='dialing';s.reason='';delete s.soft;s.ts=Date.now();s.step=0;if(s.steps)s.balBefore=bal?bal.v:null;save();render();
-  if(hasBridge()){try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),!!s.steps);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
+  if(hasBridge()){try{if(!s.steps&&bnSilent(s.ussd)){}else if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(s.ussd,simSlot(),!!s.steps);else NativeBridge.dialUssd(s.ussd,simSlot())}catch(e){fail(s,'Could not dial: '+e);save();render()}}
   else addLog('TEST MODE - would dial '+(s.steps?s.steps.join(' > '):s.ussd));
 }
 const balTried=new Set();
@@ -1263,7 +1274,7 @@ function refreshBal(q){
   if(!hasBridge()){needBal=false;addLog('TEST MODE - would dial '+set.balCode);return say('Test mode: send a test balance SMS from Settings')}
   if(!q){needBal=false;balTry=0}
   balTs=Date.now();balWait=setTimeout(()=>{balWait=null;if(q)balFail('no reply from Safaricom');else{say('No balance reply. Try again.');render()}},30000);
-  try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),false);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
+  try{if(!q&&bnSilent(set.balCode)){}else if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),false);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
   render();
 }
 
@@ -1543,7 +1554,8 @@ function render(){
   $('#balt').textContent=balWait?'Checking airtime...':(needBal&&bal)?'Updating after the last sale...':bal?'Airtime updated '+new Date(bal.t).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'}):'Tap the balance to check airtime';
   $('#rf').classList.toggle('spin',!!balWait||needBal);
   $('#auto').checked=set.auto;$('#adl').textContent=set.auto?'ON':'OFF';{const d=$('#sdot');if(d)d.hidden=!updHas}
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab&&(!b.dataset.m||b.dataset.m===BX('bnSection'))));
+  {const tm=document.querySelector('nav button[data-m=team]');if(tm)tm.hidden=!BX('bnTeamOwner')}
   document.body.dataset.tab=tab;
   $('#nb').textContent=nf;$('#nb').hidden=!nf;
   {const np=offers.filter(o=>o.cal&&o.cal.state==='bad'&&o.cal.paused&&!o.on).length;$('#ob').textContent=np;$('#ob').hidden=!np}
@@ -1597,6 +1609,7 @@ function settingsView(){
   <div class="own"><h2>Data</h2><div class="btns"><button class="btn d" onclick="bnClearHist()">Clear sales history</button></div><p class="hint">The weekly chart on Home is not cleared by this. It starts fresh every Monday.</p></div>`,
     dialing:`  <h2>Dialing speed</h2><label class="f" for="sp">How fast Bn sends each step and moves to the next customer</label>${sel('sp','speed',[['fast','Fast'],['balanced','Balanced (recommended)'],['safe','Careful (slow phones)']])}<p class="hint">Fast waits 0.06s between steps, Balanced 0.12s, Careful 0.35s. If your phone skips steps, pick a slower option.</p><label class="f" for="gap">Seconds to wait between customers</label><input type="number" id="gap" min="0" step="1" value="${set.gap??3}" onchange="set.gap=Math.max(0,+this.value||0);save()"><p class="hint">When payments arrive together, Bn finishes the first customer, waits this long, then starts the next, in the order they paid.</p><label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fg" ${set.fakeGuard!==false?'checked':''} onchange="set.fakeGuard=this.checked;save()" style="width:auto">Hold payment texts that look fake</label><p class="hint">Bn holds a payment text if its time is not when it arrived, or if its till balance does not follow your last real balance. Held payments are never dialed until you check your M-Pesa app and tap Retry.</p>
   <h2>Confirmation wait</h2><label class="f" for="wait">Minutes before Bn notes that Safaricom's success message is late (the sale stays Waiting and is never marked Failed while it waits)</label><input type="number" id="wait" min="1" value="${set.wait}" onchange="set.wait=Math.max(1,+this.value||3);save()">
+  <h2>Background dialing</h2><label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.silent!==false?'checked':''} onchange="set.silent=this.checked;save()" style="width:auto">Send normal offers without a pop-up</label><p class="hint">Advanced (multi-step) offers still show the pop-up. Turn this off if normal offers stop going through.</p>
   <h2>Airtime balance</h2><label class="f" for="bc">USSD code that shows your airtime balance</label><input type="text" id="bc" value="${esc(set.balCode)}" onchange="set.balCode=this.value.trim();save()">
   <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ab" ${set.autoBal?'checked':''} onchange="set.autoBal=this.checked;save()" style="width:auto">Check balance after every sale</label>
   <h2>SIM cards</h2>
@@ -1788,8 +1801,8 @@ const Team=(()=>{
   function applyRole(){
     document.body.classList.toggle('att',!!(T.on&&T.me&&T.me.role==='attendant'));
     const tb=document.querySelector('nav button[data-t=team]');if(tb)tb.hidden=true;
-    const mb=document.querySelector('nav button[data-t=more]');if(mb)mb.hidden=!!(T.on&&!isOwner());
-    if(tab==='more'&&mb&&mb.hidden)tab='home';
+    const off=!!(T.on&&!isOwner());document.querySelectorAll('nav button[data-t=more]').forEach(b=>{if(b.dataset.m!=='team')b.hidden=off});
+    if(tab==='more'&&off)tab='home';
     {const bb=document.querySelector('nav button[data-t=best]');if(bb){bb.hidden=!!(T.on&&!isOwner());if(tab==='best'&&bb.hidden)tab='home'}}
     {const kb=document.querySelector('nav button[data-t=marketing]');if(kb){kb.hidden=!!(T.on&&!isOwner());if(tab==='marketing'&&kb.hidden)tab='home'}}
     if(tab==='team'&&!isOwner())tab='home';
@@ -1959,7 +1972,7 @@ window.Team=Team;
 Team.init();
 
 $('#sellfab').onclick=()=>{tab='sell';fresh=true;render();window.scrollTo(0,0)};
-$('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.t;if(tab==='more')mt='menu';fresh=true;render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
+$('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;tab=t.dataset.t;fresh=true;if(t.dataset.m)window.bnTab(t.dataset.m);else render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
 $('#auto').onchange=e=>{set.auto=e.target.checked;save();toast(set.auto?'Auto-dial is ON':'Auto-dial is OFF');pump();render()};
 /* ---------- first-run setup guide (v1.63) ---------- */
 const WZ=(()=>{
@@ -2367,7 +2380,7 @@ function mkStop(){if(mkRun.run){mkDone()}}
 
 
 /* ---------- reports ---------- */
-let mt='menu',rpk='today';
+let mt='reports',rpk='today';
 function range(k){const n=new Date();n.setHours(0,0,0,0);const t0=+n;const m={today:[t0,Infinity],yest:[t0-864e5,t0],week:[t0-6*864e5,Infinity],all:[0,Infinity]}[k]||[0,Infinity];return sales.filter(s=>s.t>=m[0]&&s.t<m[1])}
 function summ(l){
   const S={paid:0,ok:0,bad:0,ref:0,wait:0,nbad:0,nok:0,cost:0,profit:0};
@@ -2465,7 +2478,7 @@ function healthRows(force){
   if(window.Team&&Team.T.on)add(Team.canDial()?2:0,'Shop sign-in',Team.canDial()?'Signed in.':'Not signed in. Bn will not sell.');
   const ch=chgList().length;add(ch?0:2,'Menu changes',ch?ch+' offer'+(ch>1?'s were':' was')+' paused because Safaricom changed a menu.':'No offers paused for menu changes.','offers','Open offers');
   add(normPhone(set.calNum)?2:1,'Your own number',normPhone(set.calNum)?'Saved for calibration.':'Not set. Calibration needs it (Settings > Dialing).');
-  add(normPhone(set.ownerNum)?2:1,'Owner alert number',normPhone(set.ownerNum)?'Low-airtime alerts and the daily report go to '+normPhone(set.ownerNum)+'.':'Not set. Add it in More > Alerts to get alerts by SMS.');
+  add(normPhone(set.ownerNum)?2:1,'Owner alert number',normPhone(set.ownerNum)?'Low-airtime alerts and the daily report go to '+normPhone(set.ownerNum)+'.':'Not set. Add it in Menu > Alerts to get alerts by SMS.');
   hcache=R;hcT=Date.now();return R;
 }
 const healthBad=()=>healthRows().filter(r=>r.ok===0).length;
@@ -2518,23 +2531,14 @@ function bnRp(k){rpk=k;fresh=true;render()}
 function bnCf(k){cf=k;fresh=true;render()}
 const segS=(cur,opts,fn)=>'<div class="per mini" role="tablist">'+opts.map(o=>'<button role="tab" aria-selected="'+(o[0]===cur)+'" class="'+(o[0]===cur?'on':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
 const teamOwner=()=>!!(window.Team&&Team.isOwner&&Team.isOwner());
-/* More is a classic list: grouped rows that each open their own page */
-const MORE=[['Daily',[['reports','Reports','Sales, profit and sharing'],['customers','Customers','Regulars, ambassadors, blocked numbers'],['team','Team','Your attendants']]],
-  ['Settings',[['alerts','Alerts','Owner number, daily report, low airtime'],['health','Health','Check that Bn is able to sell'],['backup','Backup','Back up, restore, activity history']]]];
+const MORE={reports:'Reports',customers:'Customers',team:'Team',alerts:'Alerts',health:'Health',backup:'Backup'};
 function moreAllowed(k){return k==='team'?teamOwner():!(document.body.classList.contains('att')&&(k==='alerts'||k==='backup'))}
-function moreSeg(){
-  const t=MORE.flatMap(g=>g[1]).find(r=>r[0]===(mt==='amb'?'customers':mt));
-  return t?'<div class="mhead"><button onclick="bnTab(\'menu\');window.scrollTo(0,0)">\u2039 More</button><h2>'+t[1]+'</h2></div>':'';
-}
-const MORE_IC={reports:'M4 20V11M10 20V4M16 20v-7M21 20H3',customers:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.600-6 8-6s8 2 8 6',team:'M9 11a3.5 3.5 0 100-7 3.500 3.500 0 000 7zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 4a3.500 3.500 0 010 7M18 15c2.500.6 4 2.300 4 5',alerts:'M18 16V11a6 6 0 10-12 0v5l-2 2h16zM10 21h4',health:'M3 12h4l3-8 4 16 3-8h4',backup:'M12 16V4M7 9l5-5 5 5M4 17v3h16v-3'};
-function moreMenu(){
-  const hb=healthBad(),l=MORE.flatMap(g=>g[1]).filter(r=>moreAllowed(r[0]));
-  return '<div class="mgrid">'+l.map(r=>'<button onclick="bnTab(\''+r[0]+'\');window.scrollTo(0,0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+MORE_IC[r[0]]+'"/></svg><b>'+r[1]+'</b><small>'+r[2]+'</small>'+(r[0]==='health'&&hb?'<em>'+hb+'</em>':'')+'</button>').join('')+'</div>';
-}
+const bnSection=()=>mt==='amb'?'customers':mt;
+const bnTeamOwner=()=>teamOwner();
+function moreSeg(){return '<div class="mhead"><h2>'+MORE[bnSection()]+'</h2></div>'}
 function bnIsTeam(){return mt==='team'&&teamOwner()}
 function bnMore(){
-  if(mt!=='menu'&&mt!=='amb'&&!moreAllowed(mt))mt='menu';
-  if(mt==='menu')return moreMenu();
+  if(mt!=='amb'&&!moreAllowed(mt))mt='reports';
   return moreSeg()+(mt==='reports'?repView():mt==='customers'||mt==='amb'?custView():mt==='health'?healthView():mt==='alerts'?alertsView()+holdView():backupView());
 }
 function repView(){
@@ -2648,7 +2652,7 @@ function ambView(){
    +'</div>';
 }
 
-Object.assign(window,{bnSendRefund,mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
+Object.assign(window,{bnSection,bnTeamOwner,bnSendRefund,mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
 window.bnHealthBad=healthBad;
 try{custSync()}catch(e){}
 })();

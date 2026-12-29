@@ -205,6 +205,7 @@ public class Bridge {
 
     @JavascriptInterface
     public void dialUssd(final String code, final int simSlot) {
+        silent = false;
         MAIN.post(() -> {
             try {
                 Wake.cancelLock();
@@ -239,6 +240,46 @@ public class Bridge {
         });
     }
 
+    /** True while the latest code was sent without a pop-up, so there is no window to close. */
+    private volatile boolean silent = false;
+
+    /**
+     * Sends a single USSD code without opening the phone's pop-up, so the person's current app is not
+     * interrupted. No replies can be typed, so it is only for one-step codes. A failed send is never
+     * re-dialed here, to avoid selling the same bundle twice.
+     */
+    @JavascriptInterface
+    public void dialUssdSilent(final String code, final int simSlot) {
+        silent = true;
+        MAIN.post(() -> {
+            try {
+                TelephonyManager tm = (TelephonyManager) ctx.getSystemService(Context.TELEPHONY_SERVICE);
+                if (simSlot >= 0) {
+                    SubscriptionManager sm = (SubscriptionManager) ctx.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE);
+                    SubscriptionInfo si = sm.getActiveSubscriptionInfoForSimSlotIndex(simSlot);
+                    if (si == null) {
+                        toast("Could not dial: no SIM in the chosen slot");
+                        return;
+                    }
+                    tm = tm.createForSubscriptionId(si.getSubscriptionId());
+                }
+                tm.sendUssdRequest(code, new TelephonyManager.UssdResponseCallback() {
+                    @Override
+                    public void onReceiveUssdResponse(TelephonyManager t, String request, CharSequence response) {
+                        js("window.onUssdResponse(" + q(String.valueOf(response)) + ")");
+                    }
+
+                    @Override
+                    public void onReceiveUssdResponseFailed(TelephonyManager t, String request, int failureCode) {
+                        toast("Background dial got no reply (code " + failureCode + "). Check the sale before resending.");
+                    }
+                }, MAIN);
+            } catch (Exception e) {
+                toast("Could not dial: " + e.getMessage());
+            }
+        });
+    }
+
     @JavascriptInterface
     public void replyUssd(final String text) {
         MAIN.post(() -> {
@@ -250,6 +291,7 @@ public class Bridge {
 
     @JavascriptInterface
     public void endUssd() {
+        if (silent) return;
         MAIN.post(() -> {
             UssdService s = UssdService.inst;
             if (s != null) s.dismiss();
@@ -259,6 +301,7 @@ public class Bridge {
     /** Closes a USSD window that is stuck (timed-out dial), even a "USSD code running" box with no button. */
     @JavascriptInterface
     public void closeUssd() {
+        if (silent) return;
         MAIN.post(() -> {
             UssdService s = UssdService.inst;
             if (s != null) s.forceClose();

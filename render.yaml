@@ -19,7 +19,7 @@ services:
       - key: TILL
         value: "3563482"
       - key: DARAJA_ENV
-        value: sandbox        # change to production after Safaricom approves you
+        value: production     # live payments
       - key: SHOP_KEY
         sync: false           # you type this in the Render dashboard
       - key: PUBLIC_URL
