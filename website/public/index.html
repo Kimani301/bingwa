@@ -318,6 +318,20 @@ header.hero{border-radius:16px 16px 52px 16px}#bundles{border-radius:40px 16px 4
 header.hero{padding:30px 0 36px}
 header.hero .wrap{grid-template-columns:1fr;justify-items:center}
 header.hero .okoa{margin:0;font-size:clamp(17px,3.4vw,24px);padding:14px 26px}
+
+/* ===== classic offer groups ===== */
+#grid{display:block}
+.group{margin-top:34px}.group:first-child{margin-top:6px}
+.ghead{display:flex;align-items:center;gap:14px;margin:0 0 16px;font:700 21px var(--sf);color:var(--navy);white-space:nowrap}
+.ghead::before,.ghead::after{content:"";flex:1;height:4px;border-block:1px solid #b99a4e}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,260px));justify-content:center;gap:18px}
+.offer{border:1.5px solid #b99a4e;border-radius:34px 10px;background:#fffdf7;box-shadow:0 8px 20px rgba(5,46,22,.10)}
+.offer::before,.offer.sms::before,.offer.minutes::before{display:block;inset:5px;width:auto;height:auto;background:none;border:1px solid rgba(185,154,78,.5);border-radius:29px 6px;pointer-events:none}
+.offer:hover,.offer:focus-visible{border-color:var(--navy)}
+.offer .buy{border-radius:999px;padding:9px 20px}
+.sk{margin-bottom:14px;border-radius:34px 10px}
+.chips button{border-radius:14px 4px;border-color:#b99a4e}
+@media(max-width:700px){.glist{grid-template-columns:1fr;gap:12px}.offer{border-radius:28px 8px;padding:16px}.ghead{font-size:18px;gap:10px}}
 </style></head>
 <body>
 <div class="masthead"><div class="wrap">
@@ -400,7 +414,8 @@ const key=o=>kmode()==='kind'?kind(o.name):period(o.name);
 function draw(){const ks=[...new Set(O.map(key))];if(kmode()==='per')ks.sort((a,b)=>PER.indexOf(a)-PER.indexOf(b));const kinds=['All',...ks],c=$('#chips');
   c.hidden=kinds.length<3;c.innerHTML=kinds.map(k=>`<button class="${k===fil?'on':''}" onclick="fil='${k}';draw()">${k}</button>`).join('');
   const l=O.filter(o=>fil==='All'||key(o)===fil);
-  $('#grid').innerHTML=l.length?l.map(x=>{const p=parts(x.name),k=kind(x.name);return `<button class="offer ${k.toLowerCase()}" onclick="pick('${esc(x.id)}')"><div class="top"><span class="ic">${ICON[k]}</span>${p.v?`<span class="val">${esc(p.v)}</span>`:''}</div><div class="size">${esc(p.t)}</div><div class="brand">${p.b||'&nbsp;'}</div><div class="foot"><div class="price"><small>KSh</small>${x.amount}</div><span class="buy" aria-hidden="true">Buy &rarr;</span></div></button>`}).join(''):'<div class="empty">No bundles right now. Call 0740430731.</div>'}
+  const card=x=>{const p=parts(x.name),k=kind(x.name);return `<button class="offer ${k.toLowerCase()}" onclick="pick('${esc(x.id)}')"><div class="top"><span class="ic">${ICON[k]}</span>${p.v?`<span class="val">${esc(p.v)}</span>`:''}</div><div class="size">${esc(p.t)}</div><div class="brand">${p.b||'&nbsp;'}</div><div class="foot"><div class="price"><small>KSh</small>${x.amount}</div><span class="buy" aria-hidden="true">Buy</span></div></button>`};
+  $('#grid').innerHTML=l.length?ks.filter(g=>l.some(o=>key(o)===g)).map(g=>`<div class="group"><h3 class="ghead"><span>${g==='Other'?'More':g} ${g==='SMS'||g==='Minutes'?'':'bundles'}</span></h3><div class="glist">${l.filter(o=>key(o)===g).map(card).join('')}</div></div>`).join(''):'<div class="empty">No bundles right now. Call 0740430731.</div>'}
 async function load(){try{O=(await (await fetch('/api/offers',{cache:'no-store'})).json()).sort((a,b)=>a.amount-b.amount);if(!O.some(o=>key(o)===fil))fil='All';draw()}catch(e){$('#grid').innerHTML='<div class="empty">Could not load bundles. Check your internet and refresh.</div>'}}
 function pick(id){cur=O.find(x=>x.id===id);mode='self';showForm()}
 function showForm(err){const f=mode==='friend';
