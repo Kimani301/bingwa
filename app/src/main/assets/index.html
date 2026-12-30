@@ -16,12 +16,14 @@
   try{
     const copy=JSON.parse(N.loadData()||'{}');
     const lost=localStorage.getItem('bs_set')===null&&localStorage.getItem('bs_offers')===null;
-    for(const k in copy){const v=localStorage.getItem(k);if(lost||(v!==null&&bad(v)&&!bad(copy[k])))set.call(localStorage,k,copy[k])}
+    const older=+copy.bn_stamp>(+localStorage.getItem('bn_stamp')||0); /* the phone brought back an older version */
+    for(const k in copy){if(older){set.call(localStorage,k,copy[k]);continue}const v=localStorage.getItem(k);if(lost||(v!==null&&bad(v)&&!bad(copy[k])))set.call(localStorage,k,copy[k])}
   }catch(e){}
   let t=null;
   function keep(){
     clearTimeout(t);t=null;
     if(localStorage.getItem('bs_set')===null&&localStorage.getItem('bs_offers')===null)return; /* never replace a good copy with nothing */
+    set.call(localStorage,'bn_stamp',String(Date.now()));
     const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(mine(k))o[k]=localStorage.getItem(k)}
     try{N.saveData(JSON.stringify(o))}catch(e){}
   }
@@ -796,29 +798,8 @@ function parsePay(b){
 }
 const isPaySms=b=>!!parsePay(b);
 function findPhone(t){const m=String(t).match(/(?:\+?254|\b0)[\s-]?[17](?:[\s-]?\d){8}/);return m?m[0]:null}
-/* catch-up: read M-Pesa texts straight from the phone inbox so none is missed, even if the live listener was asleep */
-let lastScan=0;
-function catchUp(){
-  if(!hasBridge()||!NativeBridge.inboxSince||Date.now()-lastScan<20000)return;
-  lastScan=Date.now();
-  let a;try{a=JSON.parse(NativeBridge.inboxSince(Date.now()-6*3600e3))}catch(e){return}
-  const first=!L('bs_cu',0);if(first)W('bs_cu',Date.now());
-  /* one time after the v1.80 fix: texts that were never processed are listed, not dialled, so nobody is served twice */
-  const fix=!L('bs_fix180',0);if(fix)W('bs_fix180',Date.now());
-  let n=0;
-  a.sort((x,y)=>x.t-y.t).forEach(m=>{
-    const b=String(m.b||'');
-    if(!isPaySms(b))return;
-    const code=(parsePay(b)||[])[1];
-    if(!code||seen.includes(code)||sales.some(x=>x.code===code))return;
-    if(first&&Date.now()-m.t>10*60e3){seen.push(code);W('bs_seen',seen.slice(-400));return}   /* first run: old texts are only marked as seen, never dialled */
-    if(fix&&Date.now()-m.t>10*60e3){const p=parsePay(b);seen.push(code);W('bs_seen',seen.slice(-400));return addLog('NOT DIALLED, please check: '+code+' KSh '+p[4]+' from '+p[5])}
-    n++;onSmsReceived(m.a,b,null,m.t);
-  });
-  if(n)addLog('Caught up '+n+' missed M-Pesa text'+(n>1?'s':''));
-}
-setTimeout(catchUp,2500);setInterval(catchUp,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)catchUp()});
+/* Old texts in the phone inbox are never read or dialled. Only payments that arrive from now on are processed. */
+function catchUp(){}
 
 const AIRBAL=/airtime\s*(?:account\s*)?bal(?:ance)?\s*(?:is\b|:|=)?\s*(?:(?:ksh|kes)\.?\s*)?(\d[\d,]*(?:\.\d+)?)(?![\d\/])/i;
 const isTopUp=(sender,b)=>!/^(ussd|\+?\d{9,})$/i.test(String(sender))&&!isPaySms(b)&&/airtime/i.test(b)&&/\b(bought|purchased|received|recharged|topped[\s-]?up)\b/i.test(b)&&!/gift bundle/i.test(b);
@@ -1030,7 +1011,7 @@ function dialAdvBal(s){
   if(balSale!==s)return;/* resolved or superseded while waiting for the USSD channel to free up */
   if(balWait||cal)return setTimeout(()=>dialAdvBal(s),500);
   balTs=Date.now();balWait=setTimeout(()=>{balWait=null;advBalResult(null)},20000);
-  try{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),true);else NativeBridge.dialUssd(set.balCode,simSlot())}
+  try{if(!bnSilent(set.balCode)){if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),true);else NativeBridge.dialUssd(set.balCode,simSlot())}}
   catch(e){clearTimeout(balWait);balWait=null;advBalResult(null)}
 }
 function advBalResult(v){
@@ -1300,7 +1281,7 @@ function refreshBal(q){
   if(!hasBridge()){needBal=false;addLog('TEST MODE - would dial '+set.balCode);return say('Test mode: send a test balance SMS from Settings')}
   if(!q){needBal=false;balTry=0}
   balTs=Date.now();balWait=setTimeout(()=>{balWait=null;if(q)balFail('no reply from Safaricom');else{say('No balance reply. Try again.');render()}},30000);
-  try{if(!q&&bnSilent(set.balCode)){}else if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),false);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
+  try{if(bnSilent(set.balCode)){}else if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),false);else NativeBridge.dialUssd(set.balCode,simSlot())}catch(e){clearTimeout(balWait);balWait=null;say('Could not dial');if(q)balFail('could not dial')}
   render();
 }
 
@@ -1713,7 +1694,8 @@ const Web=(()=>{
       pubBusy=false;
     },1200);
   }
-  async function take(w){
+  let first=true;
+  async function take(w,old){
     const code=w.receipt||('WEB'+w.id);
     /* already handled from the M-Pesa text (same receipt code, or no receipt but same payer and amount a moment ago) */
     const handled=sales.some(x=>x.code===code)||(!w.receipt&&sales.some(x=>!x.web&&x.amount===w.amount&&x.phone===normPhone(w.buyer)&&Date.now()-x.t<600000));
@@ -1721,6 +1703,7 @@ const Web=(()=>{
       const o=offers.find(x=>x.id===w.offerId)||offers.find(x=>x.on&&x.amount===w.amount),ph=normPhone(w.to);
       const s={id:uid(),code,amount:w.amount,phone:ph,client:'Website',name:o?o.name:w.name,ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now(),web:1};
       if(!ph)fail(s,'Invalid number on web order');else if(!o)fail(s,'Offer no longer exists');else build(s,o);
+      if(old&&s.status==='queued'){s.status='failed';s.reason='Was waiting before Bn started. Check you have not already sent it, then tap Retry'}
       sales.unshift(s);addLog('Website order '+w.id+': KSh '+w.amount+' for '+w.to);save();pump();render();
     }
     await api('/api/orders/'+w.id+'/ack',{method:'POST'});
@@ -1730,7 +1713,7 @@ const Web=(()=>{
   async function loop(){
     if(looping)return;looping=true;
     while(on()){
-      try{const d=await api('/api/orders/open?wait=1',{ms:35000});pend=d.pending||[];for(const w of d.paid||[])await take(w)}
+      try{const d=await api('/api/orders/open?wait=1',{ms:35000});pend=d.pending||[];for(const w of d.paid||[])await take(w,first);first=false}
       catch(e){await new Promise(r=>setTimeout(r,5000))}
     }
     looping=false;
@@ -1738,12 +1721,12 @@ const Web=(()=>{
   async function sync(){
     if(on())loop();
     if(!on()||busy)return;busy=true;
-    try{await publish();const d=await api('/api/orders/open');pend=d.pending||[];for(const w of d.paid||[])await take(w)}
+    try{await publish();const d=await api('/api/orders/open');pend=d.pending||[];for(const w of d.paid||[])await take(w,first);first=false}
     catch(e){addLog('Website sync: '+e.message)}
     busy=false;
   }
   /* true when an incoming M-Pesa SMS belongs to a website order (that order creates the sale instead) */
-  async function refresh(ms){const d=await api('/api/orders/open',{ms});pend=d.pending||[];for(const w of d.paid||[])await take(w)}
+  async function refresh(ms){const d=await api('/api/orders/open',{ms});pend=d.pending||[];for(const w of d.paid||[])await take(w,first);first=false}
   async function claims(code,amount,phone){
     if(!on())return false;
     /* ask the website, but wait at most 4 seconds: a slow server must never hold a paying customer back */
@@ -2523,7 +2506,7 @@ function healthView(){
 
 /* ---------- heartbeat: tell the owner if Bn was not running ---------- */
 let hbPrev=L('bs_hb',0),gap=null;
-if(hbPrev&&Date.now()-hbPrev>10*60000&&L('bs_gapseen',0)<hbPrev){gap={a:hbPrev,b:Date.now()};addLog('Bn was not running from '+hm(gap.a)+' to '+hm(gap.b)+'. Missed payment texts are caught up from the inbox')}
+if(hbPrev&&Date.now()-hbPrev>10*60000&&L('bs_gapseen',0)<hbPrev){gap={a:hbPrev,b:Date.now()};addLog('Bn was not running from '+hm(gap.a)+' to '+hm(gap.b)+'. Payments from that time are NOT dialled automatically. Check your M-Pesa messages')}
 let hbLast=0;
 const beat=()=>{if(Date.now()-hbLast<25000)return;hbLast=Date.now();W('bs_hb',Date.now())};
 beat();setInterval(beat,30000);
@@ -2538,7 +2521,7 @@ function bnBanners(){
     if(lowFlag&&low)h+='<p class="note" role="alert"><b>\u26D4 Airtime KSh '+bal.v+' is too low for the next sale.</b> Dialing is on hold. Top up, then tap the balance to refresh.<span class="btns"><button class="btn" onclick="bnOverride()">Dial anyway</button></span></p>';
     else if(low)h+='<p class="note" role="alert">\u26A0\uFE0F Airtime is low: <b>KSh '+bal.v+'</b>. Top up soon.</p>';
   }
-  if(gap)h+='<p class="note" role="alert">\u26A0\uFE0F Bn was not running from <b>'+hm(gap.a)+'</b> to <b>'+hm(gap.b)+'</b> ('+Math.round((gap.b-gap.a)/60000)+' min). Payment texts from that time were caught up from your inbox. Check the Sales tab.<span class="btns"><button class="btn" onclick="bnGapOk()">OK</button></span></p>';
+  if(gap)h+='<p class="note" role="alert">\u26A0\uFE0F Bn was not running from <b>'+hm(gap.a)+'</b> to <b>'+hm(gap.b)+'</b> ('+Math.round((gap.b-gap.a)/60000)+' min). Payments from that time were NOT dialled automatically. Check your M-Pesa messages.<span class="btns"><button class="btn" onclick="bnGapOk()">OK</button></span></p>';
   const hb=healthBad();
   if(hb&&!lowFlag)h+='<p class="note own" role="alert">\u274C '+hb+' problem'+(hb>1?'s':'')+' stop Bn from working properly.<span class="btns"><button class="btn p" onclick="bnGoHealth()">Open health check</button></span></p>';
   if(+set.target>0){

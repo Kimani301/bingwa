@@ -69,7 +69,8 @@ public class Bridge {
         try {
             SharedPreferences p = prefs(c);
             JSONArray a = new JSONArray(p.getString("q", "[]"));
-            a.put(script);
+            a.put("if(Date.now()-" + System.currentTimeMillis() + "<300000){" + script
+                    + "}else{try{addLog('A text waited over 5 minutes and was NOT dialled. Check your M-Pesa messages')}catch(e){}}");
             p.edit().putString("q", a.toString()).apply();
         } catch (Exception ignored) {
         }
@@ -369,6 +370,7 @@ public class Bridge {
     public void dialUssdWake(final String code, final int simSlot, final boolean wake) {
         // v1.52: normal offers and balance checks wake and unlock the phone too (when it is asleep or locked),
         // exactly like advanced offers, so every sale runs with the screen off. Needs the PIN saved in Settings > Screen off.
+        silent = false;   // a pop-up dial is on its way, so closing it must work again
         MAIN.post(() -> Wake.begin(ctx, () -> dialUssd(code, simSlot)));
     }
 
