@@ -1711,13 +1711,6 @@ const Web=(()=>{
   const api=async(p,o={})=>{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),o.ms||8000);try{const r=await fetch(set.webUrl.replace(/\/+$/,'')+p,{method:o.method||'GET',headers:{'Content-Type':'application/json','x-shop-key':set.webKey},body:o.body,signal:ac.signal});if(!r.ok)throw new Error(r.status===401?'wrong shop key':'error '+r.status);return await r.json()}catch(e){if(e&&e.name==='AbortError')throw new Error('website not answering');throw e}finally{clearTimeout(to)}};
   let last='',pend=[],busy=false;
   async function publish(){const b=JSON.stringify(offers.filter(offerLive).map(o=>({id:o.id,name:o.name,amount:o.amount})));if(b===last)return;await api('/api/offers',{method:'PUT',body:b});last=b}
-  /* recent sales for the ambassador app, read only */
-  let lastS='';
-  async function publishSales(){const b=JSON.stringify(sales.slice(0,100).map(s=>({c:s.client||'',p:s.phone||'',n:s.name||'',a:s.amount,s:s.refunded?'refunded':s.status,t:s.t})));if(b===lastS)return;try{await api('/api/sales',{method:'PUT',body:b,ms:20000});lastS=b}catch(e){}}
-  setInterval(()=>{if(on())publishSales()},15000);
-  /* customers for the ambassador app: name, number and audience flags only */
-  let lastC='';
-  async function publishCust(){const b=JSON.stringify(custList().filter(c=>!isBlocked(c.p)).slice(0,3000).map(c=>({p:c.p,n:c.n||'',r:isReg(c)?1:0,l:isLapsed(c)?1:0,u:mkUsual(c)})));if(b===lastC)return;try{await api('/api/customers',{method:'PUT',body:b,ms:20000});lastC=b}catch(e){}}
   let pt2=null,pubBusy=false;
   function publishSoon(){
     if(!on())return;
@@ -1757,7 +1750,7 @@ const Web=(()=>{
   async function sync(){
     if(on())loop();
     if(!on()||busy)return;busy=true;
-    try{await publish();await publishCust();const d=await api('/api/orders/open');pend=d.pending||[];for(const w of d.paid||[])await take(w,first);first=false}
+    try{await publish();const d=await api('/api/orders/open');pend=d.pending||[];for(const w of d.paid||[])await take(w,first);first=false}
     catch(e){addLog('Website sync: '+e.message)}
     busy=false;
   }
@@ -1775,7 +1768,7 @@ const Web=(()=>{
     return m.length>0&&(!!phone||m.length===1);
   }
   async function test(){
-    try{await api('/api/orders/open');last='';lastC='';lastS='';await publish();await publishCust();toast('Website connected');}catch(e){toast('Website: '+e.message)}
+    try{await api('/api/orders/open');last='';await publish();toast('Website connected');}catch(e){toast('Website: '+e.message)}
   }
   setInterval(sync,15000);setTimeout(sync,3000);
   return{sync,claims,test,on,publishSoon};
