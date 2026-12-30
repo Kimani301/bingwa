@@ -272,6 +272,7 @@ public class Bridge {
 
                     @Override
                     public void onReceiveUssdResponseFailed(TelephonyManager t, String request, int failureCode) {
+                        js("try{addLog('Background code FAILED, error " + failureCode + "')}catch(e){}");
                         toast("Background dial got no reply (code " + failureCode + "). Check the sale before resending.");
                     }
                 }, MAIN);
