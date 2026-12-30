@@ -6,6 +6,32 @@
 <title>Bn</title>
 <meta name="theme-color" content="#166534">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23510b1b'/><g fill='none' stroke='white' stroke-width='6' stroke-linecap='round'><path d='M10 26a31 31 0 0 1 44 0'/><path d='M18 35a20 20 0 0 1 28 0'/><path d='M26 43a9 9 0 0 1 12 0'/></g><circle cx='32' cy='52' r='4' fill='%23ffb703'/></svg>">
+<script>
+/* Second copy of Bn's data, kept by Android. If the web storage comes up empty or damaged (for example
+   after a sudden shutdown), it is put back before the app reads anything. */
+(function(){
+  const N=window.NativeBridge;if(!N||!N.saveData)return;
+  const P=Storage.prototype,set=P.setItem,del=P.removeItem,mine=k=>/^(bs|bn)_/.test(k);
+  const bad=v=>{if(v===null)return true;try{JSON.parse(v);return false}catch(e){return true}};
+  try{
+    const copy=JSON.parse(N.loadData()||'{}');
+    const lost=localStorage.getItem('bs_set')===null&&localStorage.getItem('bs_offers')===null;
+    for(const k in copy){const v=localStorage.getItem(k);if(lost||(v!==null&&bad(v)&&!bad(copy[k])))set.call(localStorage,k,copy[k])}
+  }catch(e){}
+  let t=null;
+  function keep(){
+    clearTimeout(t);t=null;
+    if(localStorage.getItem('bs_set')===null&&localStorage.getItem('bs_offers')===null)return; /* never replace a good copy with nothing */
+    const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(mine(k))o[k]=localStorage.getItem(k)}
+    try{N.saveData(JSON.stringify(o))}catch(e){}
+  }
+  const soon=()=>{if(!t)t=setTimeout(keep,300)};
+  P.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&mine(k))soon()};
+  P.removeItem=function(k){del.call(this,k);if(this===localStorage&&mine(k))soon()};
+  addEventListener('pagehide',keep);
+  soon();
+})();
+</script>
 <script>try{var t=JSON.parse(localStorage.getItem("bs_set")||"{}").theme||"light";document.documentElement.dataset.theme=(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches))?"dark":"light"}catch(e){}</script>
 <style>
 :root{--bg:#f4f5f8;--ink:#111827;--mute:#667085;--line:#e4e7ec;--card:#fff;--hd:#1f2937;--hd2:#111827;--pr:#4f46e5;--pr2:#3730a3;--prs:#e8e9fd;--g:#00a94f;--gs:#d9f7e4;--gold:#ffc700;--r:#ff4757;--rs:#ffe3e6;--a:#a85f00;--as:#fff1c2;--b:#1e88ff;--bs:#dcecff;--onp:#fff;--sh:0 3px 0 rgba(16,24,40,.06);--font:ui-rounded,"SF Pro Rounded",Nunito,Poppins,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--serif:var(--font);color-scheme:light}

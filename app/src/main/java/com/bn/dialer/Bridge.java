@@ -280,6 +280,35 @@ public class Bridge {
         });
     }
 
+    /** Second copy of the app's data. AtomicFile syncs to disk and keeps the old copy if power is cut mid-write. */
+    private static final Object DATA_LOCK = new Object();
+
+    @JavascriptInterface
+    public void saveData(String json) {
+        synchronized (DATA_LOCK) {
+            android.util.AtomicFile file = new android.util.AtomicFile(new java.io.File(ctx.getFilesDir(), "bn-data.json"));
+            java.io.FileOutputStream out = null;
+            try {
+                out = file.startWrite();
+                out.write(json.getBytes("UTF-8"));
+                file.finishWrite(out);
+            } catch (Exception e) {
+                if (out != null) file.failWrite(out);
+            }
+        }
+    }
+
+    @JavascriptInterface
+    public String loadData() {
+        synchronized (DATA_LOCK) {
+            try {
+                return new String(new android.util.AtomicFile(new java.io.File(ctx.getFilesDir(), "bn-data.json")).readFully(), "UTF-8");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+    }
+
     @JavascriptInterface
     public void replyUssd(final String text) {
         MAIN.post(() -> {
