@@ -1317,20 +1317,41 @@ function bestCard(full){
   }
   return '<div class="hd"><h2>Best customer this week</h2><small class="wk">by amount spent \u00b7 resets Monday</small></div><div class="bc">'+body+lb+'</div>';
 }
+/* Typed day totals. Only the difference from what Bn recorded is kept, so later sales still add on top. */
+const recorded=a=>{const b=new Date(a);b.setDate(b.getDate()+1);syncDaily();const m={};Object.entries(daily).forEach(([k,e])=>m[k]=e);sales.forEach(x=>{if(x.status==='success')m[x.id]=[x.t,x.amount]});return Object.values(m).filter(e=>e[0]>=a&&e[0]<+b).reduce((n,e)=>n+e[1],0)};
+const typed=a=>+((set.man||{})[new Date(a).toDateString()])||0;
+const dayTotal=a=>recorded(a)+typed(a);
+const EDIT_BTN='<button type="button" class="btn" onclick="daySet()">\u270F\uFE0F Set day\u2019s sales</button>';
+const dayBar=()=>'<div class="hd"><h2>Today: KSh '+fmt(dayTotal(startOf(0)))+'</h2>'+EDIT_BTN+'</div>';
+function daySet(){
+  let d=document.getElementById('dayDlg');
+  if(!d){d=document.createElement('dialog');d.id='dayDlg';d.style.cssText='border:0;border-radius:16px;padding:18px;width:min(320px,90vw)';
+    d.innerHTML='<h3 style="margin-top:0">Set a day\u2019s sales</h3><label class="f" for="dayD">Date</label><input type="date" id="dayD"><label class="f" for="dayA">Total sales (KSh). Leave empty to remove your figure</label><input type="number" inputmode="numeric" min="0" id="dayA"><div class="btns"><button type="button" class="btn p" onclick="daySave()">Save</button><button type="button" class="btn" onclick="this.closest(\'dialog\').close()">Cancel</button></div>';
+    document.body.appendChild(d)}
+  const n=new Date();d.querySelector('#dayD').value=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);d.querySelector('#dayA').value='';d.showModal();
+}
+function daySave(){
+  const v=document.getElementById('dayD').value,t=document.getElementById('dayA').value.trim();
+  if(!v)return toast('Choose a date');
+  if(t!==''&&!(+t>=0))return toast('Enter an amount like 550');
+  const a=+new Date(v+'T00:00:00'),k=new Date(a).toDateString();if(!set.man)set.man={};
+  if(t==='')delete set.man[k];else set.man[k]=+t-recorded(a);
+  save();document.getElementById('dayDlg').close();render();toast('Saved');
+}
 function home(){
   const st=PER[per][1]===null?0:startOf(PER[per][1]);
   const ok=sales.filter(x=>x.t>=st&&x.status==='success');
-  const tot=ok.reduce((a,x)=>a+x.amount,0);
+  const tot=ok.reduce((a,x)=>a+x.amount,0)+Object.entries(set.man||{}).filter(([k])=>+new Date(k)>=st).reduce((a,e)=>a+e[1],0);
   syncDaily();
   const days=[],ws=weekStart(),ti=Math.round((startOf(0)-ws)/864e5);
-  for(let i=0;i<7;i++){const a=new Date(ws);a.setDate(a.getDate()+i);const a0=+a,b=new Date(a);b.setDate(b.getDate()+1);days.push({l:a.toLocaleDateString([],{weekday:'short'}),v:Object.values(daily).filter(e=>e[0]>=a0&&e[0]<+b).reduce((x,e)=>x+e[1],0)})}
+  for(let i=0;i<7;i++){const a=new Date(ws);a.setDate(a.getDate()+i);const a0=+a,b=new Date(a);b.setDate(b.getDate()+1);days.push({l:a.toLocaleDateString([],{weekday:'short'}),v:Object.values(daily).filter(e=>e[0]>=a0&&e[0]<+b).reduce((x,e)=>x+e[1],0)+typed(a0)})}
   const mx=Math.max(...days.map(d=>d.v),1),wk=days.reduce((a,d)=>a+d.v,0);
   const bars=days.map((d,i)=>{const h=Math.round(d.v/mx*74),x=i*45.7+8.9,y=104-h;
     return `<rect x="${x}" y="${y}" width="28" height="${d.v?Math.max(h,2):0}" rx="9" fill="url(#${i===ti?'gb':'gg'})"/>${d.v?`<text x="${x+14}" y="${y-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${d.v}</text>`:''}<text x="${x+14}" y="120" text-anchor="middle" font-size="11" fill="var(--mute)">${d.l}</text>`}).join('');
   const rec=sales.slice(0,6);
   return chgBanner()+BX('bnBanners')+`<div class="per lgtabs">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" onclick="per='${k}';fresh=true;render()">${PER[k][0]}</button>`).join('')}</div>
   <div class="stats lg"><div class="stat s1"><small>Total sales</small><b>KSh ${fmt(tot)}</b></div><div class="stat s2 own"><small>Profit</small><b>KSh ${fmt(ok.reduce((a,x)=>a+profitOf(x),0))}</b></div></div>
-  <div class="hd"><h2>Sales this week</h2><small class="wk">KSh ${fmt(wk)} · resets Monday</small></div>
+  <div class="hd"><h2>Sales this week</h2><small class="wk">KSh ${fmt(wk)} · resets Monday</small>${EDIT_BTN}</div>
   <div class="chartbox"><svg viewBox="0 0 320 126" role="img" aria-label="Sales per day this week, Monday to Sunday"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a6b"/><stop offset="1" stop-color="#166534"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c35a"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><g stroke="var(--line)" stroke-dasharray="3 5"><line x1="0" y1="30.5" x2="320" y2="30.5"/><line x1="0" y1="55.5" x2="320" y2="55.5"/><line x1="0" y1="80.5" x2="320" y2="80.5"/></g><line x1="0" y1="104.5" x2="320" y2="104.5" stroke="var(--line)" stroke-width="2"/>${bars}</svg></div>
   <div class="hd"><h2>Recent sales</h2><button class="btn" onclick="tab='sales';fresh=true;render()">View all</button></div>
   ${rec.length?'<ul>'+rec.map(saleRow).join('')+'</ul>':'<p class="empty"><big></big>No activity yet. Payments sent to your till will appear here.</p>'}`;
@@ -1583,7 +1604,7 @@ function render(){
     const LIVE=['queued','dialing','pending'],nl=sales.filter(x=>LIVE.includes(x.status)).length;
     const nr=sales.filter(x=>x.status==='failed'&&!x.refunded).length;
     const f=sales.filter(x=>sf==='all'||(sf==='refund'?(x.status==='failed'&&!x.refunded):sf==='failed'?x.status==='failed':sf==='live'?LIVE.includes(x.status):x.status==='success'));
-    v.innerHTML=seg(sf,[['all','All ('+sales.length+')'],['live','Live'+(nl?' ('+nl+')':'')],['success','Success ('+sales.filter(x=>x.status==='success').length+')'],['failed','Failed'+(nf?' ('+nf+')':'')]],'sf')+(sf==='failed'&&f.length?'<p class="hint" style="margin:8px 2px 0">\u26A0\uFE0F '+f.length+' failed'+(nr?' \u00B7 KSh '+fmt(sales.filter(x=>x.status==='failed'&&!x.refunded).reduce((a,x)=>a+x.amount,0))+' to give back or retry ('+nr+' not refunded yet)':'')+'. Tap a sale, then Retry or Refunded.</p>':'')+(f.length?'<ul>'+f.slice(0,150).map(saleRow).join('')+'</ul>':'<p class="empty"><big></big>'+(sales.length?(sf==='live'?'Nothing in progress right now.':'Nothing here.'):'No sales yet. Payments sent to your till will appear here.')+'</p>');
+    v.innerHTML=dayBar()+seg(sf,[['all','All ('+sales.length+')'],['live','Live'+(nl?' ('+nl+')':'')],['success','Success ('+sales.filter(x=>x.status==='success').length+')'],['failed','Failed'+(nf?' ('+nf+')':'')]],'sf')+(sf==='failed'&&f.length?'<p class="hint" style="margin:8px 2px 0">\u26A0\uFE0F '+f.length+' failed'+(nr?' \u00B7 KSh '+fmt(sales.filter(x=>x.status==='failed'&&!x.refunded).reduce((a,x)=>a+x.amount,0))+' to give back or retry ('+nr+' not refunded yet)':'')+'. Tap a sale, then Retry or Refunded.</p>':'')+(f.length?'<ul>'+f.slice(0,150).map(saleRow).join('')+'</ul>':'<p class="empty"><big></big>'+(sales.length?(sf==='live'?'Nothing in progress right now.':'Nothing here.'):'No sales yet. Payments sent to your till will appear here.')+'</p>');
   }else if(tab==='offers'){
     if(ot==='imp')ot='adv';
     const adv=ot==='adv',list=offers.filter(o=>!!o.adv===adv&&(!adv||advCat(o)===ac)).sort((a,b)=>a.amount-b.amount||String(a.name).localeCompare(String(b.name))),act=list.filter(o=>o.on),off=list.filter(o=>!o.on),rowFn=adv?advRow:offerRow;
