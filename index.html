@@ -1,297 +1,710 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install Bn – automatic data bundle selling for Android</title>
-<meta name="description" content="Bn reads each M-Pesa payment, dials the Safaricom code for you and confirms the sale. Install the Android app and set it up in minutes.">
-<meta name="theme-color" content="#0f6b3f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f6b3f'/%3E%3Cg fill='none' stroke='white' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M10 26a31 31 0 0 1 44 0'/%3E%3Cpath d='M18 35a20 20 0 0 1 28 0'/%3E%3Cpath d='M26 43a9 9 0 0 1 12 0'/%3E%3C/g%3E%3Ccircle cx='32' cy='52' r='4' fill='%23f5b301'/%3E%3C/svg%3E">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KEY-MONEY DATA SOLUTIONS | Buy data bundles with M-Pesa</title>
+<meta name="description" content="Buy data bundles for yourself or a friend and pay with an M-Pesa prompt. KEY-MONEY DATA SOLUTIONS. Helpline 0740430731.">
+<meta name="theme-color" content="#0e7a34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%239B111E'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%23F0B8A8' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%23FFD5A5' font-family='Georgia'%3EK%3C/text%3E%3C/svg%3E">
 <style>
-:root{
-  --bg:#f6f5f0; --card:#ffffff; --ink:#14211a; --mute:#5b695f; --line:#e3e1d8;
-  --p:#0f6b3f; --p2:#0b5532; --onp:#ffffff; --soft:#e7f2ea; --softink:#0b5532;
-  --warn:#fdf3dc; --warnink:#7a4a00; --code:#14211a; --codeink:#dff5e7; --ring:#f5b301;
-  --shadow:0 1px 2px rgba(20,33,26,.06),0 6px 18px rgba(20,33,26,.05);
-  color-scheme:light;
+:root{--navy:#0e7a34;--navy2:#129a3f;--deep:#052e16;--gold:#8fe388;--gold2:#e3ffd9;--cream:#f2fbf1;--card:#FFFFFF;--tx:#14231a;--mut:#5a6b5d;--line:#d5ecd3;--sf:Georgia,"Times New Roman",serif;--ss:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--err:#B3151F}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px;overflow-x:hidden}
+body{margin:0;background:var(--cream);color:var(--tx);font:16px/1.6 var(--ss);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:60}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(10,90,40,.97);backdrop-filter:blur(8px);border-bottom:2px solid var(--gold)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font:700 19px var(--sf)}
+.mark{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 19px var(--sf);color:var(--gold2);background:rgba(255,255,255,.06);font-style:normal;flex:none}
+.links{display:flex;gap:22px;align-items:center;color:#d5ecd3;font-size:14px;font-weight:600}
+.links a:hover{color:var(--gold2)}
+.navbtn{background:#fff;color:var(--navy);border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;border-radius:14px;padding:14px 22px;font:700 16px var(--ss);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:#fff;color:var(--navy);box-shadow:0 8px 22px rgba(0,0,0,.28)}.btn-gold:hover{box-shadow:0 10px 28px rgba(0,0,0,.4);background:#ecf8ea}
+.btn-line{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.35)}.btn-line:hover{background:rgba(255,255,255,.16)}
+.btn-wa{background:#25d366;color:#06361a;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn-big{padding:17px 30px;font-size:18px;border-radius:16px}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#1fae4b 0,transparent 60%),linear-gradient(160deg,var(--navy),var(--deep));color:#fff;padding:56px 0 70px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold2);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;letter-spacing:.4px;margin-bottom:18px}
+h1{font:700 clamp(34px,6vw,56px)/1.08 var(--sf);margin:0 0 16px}h1 span{color:var(--gold2)}
+.lead{font-size:clamp(16px,2.4vw,19px);color:#d5ecd3;max-width:520px;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.note{margin:14px 0 0;color:#bfe0bf;font-size:13.5px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;color:#d5ecd3;font-size:14px}.trust b{color:var(--gold2)}
+.phone{width:min(290px,78vw);margin:0 auto;background:#031c0c;border-radius:38px;padding:11px;border:2px solid #2FBF5B;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px rgba(227,255,217,.18);transform:rotate(3deg)}
+.screen{background:var(--cream);border-radius:28px;overflow:hidden;color:var(--tx)}
+.s-hd{background:var(--navy);color:#fff;padding:14px;display:flex;gap:10px;align-items:center;border-bottom:3px double var(--gold)}
+.s-hd i{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 16px var(--sf);color:var(--gold);font-style:normal}
+.s-hd b{font:700 13px var(--sf);line-height:1.15}
+.s-body{padding:12px;display:grid;gap:9px}.s-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.s-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.s-box small{display:block;color:var(--mut);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.s-box strong{font:700 19px var(--sf);color:var(--navy)}
+.pbar{height:7px;background:#d5ecd3;border-radius:9px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px}
+.s-tabs{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:9px 4px;font-size:10px;color:var(--mut);font-weight:700}
+.s-tabs span.on{color:var(--navy);border-bottom:2px solid var(--gold)}
+section{padding:72px 0}
+.eyebrow{color:var(--navy);font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;text-align:center}
+h2{font:700 clamp(27px,4.4vw,40px)/1.15 var(--sf);color:var(--navy);text-align:center;margin:8px 0 12px}
+.sub{max-width:640px;margin:0 auto 40px;text-align:center;color:var(--mut)}
+.grid{display:grid;gap:18px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 4px 14px rgba(10,90,40,.05);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(10,90,40,.12)}
+.ico{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--navy),#1fae4b);display:grid;place-items:center;font-size:24px;margin-bottom:14px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.card h3{font:700 19px var(--sf);color:var(--navy);margin:0 0 6px}.card p{margin:0;color:var(--mut);font-size:15px}
+/* bundles */
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}.chips[hidden]{display:none}
+.chips button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:9px 20px;font:700 14px var(--ss);color:var(--mut);cursor:pointer;transition:.15s}
+.chips button:hover{border-color:var(--navy);color:var(--navy)}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.offer{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(10,90,40,.05);transition:transform .2s,box-shadow .2s,border-color .2s}
+.offer::before{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:#e3f5e1}
+.offer.sms::before{background:#eaf9e7}.offer.minutes::before{background:#fbe0e3}
+.offer:hover,.offer:focus-visible{transform:translateY(-4px);border-color:var(--navy);box-shadow:0 14px 30px rgba(10,90,40,.14)}
+.offer .top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;margin-bottom:14px}
+.offer .ic{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--navy),#1fae4b);display:grid;place-items:center;font-size:21px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.offer .val{background:var(--gold2);color:var(--navy);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.offer .size{font:700 25px/1.15 var(--sf);color:var(--navy);position:relative}
+.offer .brand{font-size:12.5px;font-weight:700;color:var(--mut);margin:2px 0 16px;position:relative;letter-spacing:.3px}
+.offer .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;position:relative}
+.price{font:700 25px var(--sf);color:var(--navy)}.price small{font:700 12px var(--ss);margin-right:4px;color:var(--mut)}
+.offer .buy{background:var(--navy);color:#fff;font-weight:800;font-size:13px;padding:9px 15px;border-radius:12px;box-shadow:inset 0 -3px 0 var(--gold)}
+.sk{height:180px;border-radius:20px;background:linear-gradient(90deg,#e6f4e4,#f2fbf1,#e6f4e4);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:34px;background:var(--card);border:1px dashed var(--line);border-radius:20px}
+/* about */
+.about{background:var(--card);border-block:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about h2,.about .eyebrow{text-align:left}.about p{color:var(--mut)}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.checks li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.stat{background:linear-gradient(160deg,var(--navy),#1fae4b);color:#fff;border-radius:20px;padding:22px;border-bottom:4px solid var(--gold)}
+.stat b{display:block;font:700 30px var(--sf);color:var(--gold2)}.stat span{font-size:14px;color:#d5ecd3}
+/* dark steps */
+.exclusive{background:linear-gradient(160deg,var(--navy),var(--deep));color:#fff}
+.exclusive h2{color:#fff}.exclusive .sub{color:#bfe0bf}.exclusive .eyebrow{color:var(--gold2)}
+.exclusive .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+.exclusive .card h3{color:#fff}.exclusive .card p{color:#bfe0bf}
+.steps{counter-reset:s}.step{position:relative;padding-top:56px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:24px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);font:700 22px var(--sf);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+/* help box */
+.installbox{background:linear-gradient(135deg,var(--navy),#129a3f);border-radius:28px;padding:44px 28px;text-align:center;color:#fff;border:2px solid var(--gold);box-shadow:0 24px 60px rgba(10,90,40,.35)}
+.installbox h2{color:#fff;margin-top:0}.installbox p{color:#d5ecd3;max-width:560px;margin:0 auto 24px}
+.installbox .num{display:block;font:700 clamp(30px,6vw,44px) var(--sf);color:var(--gold2);margin:0 0 22px}
+.installbox .cta{justify-content:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}details p{margin:10px 0 0;color:var(--mut)}
+/* footer */
+footer{background:linear-gradient(180deg,#0b4a22,var(--deep));color:#d5ecd3;padding:52px 0 26px;border-top:4px solid var(--gold2)}
+.fgrid{display:grid;grid-template-columns:1.3fr .8fr 1.2fr;gap:36px}
+.flogo{display:flex;align-items:center;gap:12px;margin-bottom:12px}.flogo .mark{width:46px;height:46px;font-size:23px}
+.flogo span{font:700 20px/1.2 var(--sf);color:#fff}
+footer p{margin:0;font-size:15px;max-width:340px;color:#bfe0bf}
+footer h4{margin:0 0 14px;color:#fff;font:700 17px var(--sf);padding-bottom:8px;border-bottom:2px solid var(--gold2);display:inline-block}
+.flinks{list-style:none;margin:0;padding:0;display:grid;gap:9px}.flinks a{color:#d5ecd3;font-weight:600;font-size:15px}.flinks a:hover{color:#fff;text-decoration:underline}
+.crow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:11px 14px;margin-bottom:10px;color:#fff;transition:background .2s,transform .2s}
+.crow:hover{background:rgba(255,255,255,.14);transform:translateX(3px)}
+.cic{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;flex:none}.cic svg{width:20px;height:20px}
+.crow small{display:block;font-size:12px;color:#bfe0bf;text-transform:uppercase;letter-spacing:.6px;font-weight:700}.crow b{font-size:15px}
+.dev{margin-top:34px;border-top:1px solid rgba(255,255,255,.16);padding-top:20px;text-align:center;font-size:14px;color:#bfe0bf}.dev strong{color:#fff;font-size:15px}.dev b{color:var(--gold2)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:28px;border:2px solid #fff}
+/* payment dialog */
+dialog{border:0;border-radius:22px;padding:0;width:min(440px,94vw);max-height:92vh;box-shadow:0 30px 80px rgba(0,0,0,.5);color:var(--tx);background:var(--card);border-top:5px solid var(--gold)}
+dialog::backdrop{background:rgba(5,36,18,.72);backdrop-filter:blur(3px)}
+.sheet{padding:24px 22px 22px}.sheet h3{font:700 22px var(--sf);color:var(--navy);margin:0}
+.sheet .pr{color:var(--navy);font:700 20px var(--sf);margin:2px 0 14px}
+.seg{display:flex;gap:6px;background:var(--cream);border:1px solid var(--line);padding:4px;border-radius:14px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:10px;font:700 14px var(--ss);color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 4px}
+input{width:100%;font:18px var(--ss);padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--tx)}
+input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,122,52,.12)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}.err{color:var(--err);font-weight:700;font-size:14px;margin:10px 0 0;min-height:20px}
+.go,.sec{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:800 16px var(--ss);cursor:pointer}
+.go{background:var(--navy);color:#fff;box-shadow:inset 0 -4px 0 var(--gold)}.go:disabled{opacity:.6}
+.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line);margin-top:8px}
+.state{text-align:center;padding:12px 0}.state big{font-size:54px;display:block}
+.spin{width:46px;height:46px;border:5px solid var(--line);border-top-color:var(--navy);border-radius:50%;margin:6px auto 14px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.help{margin-top:12px;text-align:center;font-size:13px;color:var(--mut)}.help a{color:var(--navy);font-weight:800}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){
+.hero .wrap,.about .wrap{grid-template-columns:1fr;gap:34px}
+.hero .wrap>div:first-child{text-align:center}.lead{margin-left:auto;margin-right:auto}
+.cta,.trust{justify-content:center}.phone{transform:none;width:min(270px,70vw)}
+.fgrid{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}.g4{grid-template-columns:repeat(2,1fr)}
+.links a.l{display:none}
+.about h2,.about .eyebrow{text-align:center}.checks{max-width:460px;margin-left:auto;margin-right:auto}}
+@media(max-width:640px){.g3,.g4{grid-template-columns:1fr}}
+@media(max-width:560px){
+.wrap{padding:0 18px}nav .wrap{height:56px}.brand{font-size:18px}.mark{width:32px;height:32px}
+.hero{padding:34px 0 52px}h1{font-size:33px;line-height:1.12}
+.cta{flex-direction:column}.btn{width:100%;padding:15px 18px;font-size:16px}
+.phone{width:min(236px,68vw)}section{padding:50px 0}h2{font-size:27px}.sub{font-size:15.5px;margin-bottom:28px}
+.grid{gap:14px}.card{padding:18px}
+.card:not(.step){display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:start}
+.card:not(.step) .ico{grid-row:1/3;margin:0;width:48px;height:48px;font-size:22px}.card:not(.step) h3{margin:0 0 4px;font-size:18px}
+.steps{gap:34px}.step{padding-top:44px}.step::before{left:18px}
+#grid{grid-template-columns:repeat(2,1fr);gap:12px}.offer{padding:15px}.offer .size{font-size:21px}.price{font-size:21px}.offer .buy{padding:8px 11px}
+.stats{gap:12px}.stat{padding:18px}.stat b{font-size:25px}
+.installbox{padding:34px 18px;border-radius:22px}.fgrid{grid-template-columns:1fr;gap:30px}footer{padding:44px 0 24px}
+dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:26px 26px 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+/* ===== classic look: masthead, pill tabs, 3D titles ===== */
+html{scroll-padding-top:74px}
+.masthead{background:radial-gradient(900px 320px at 50% -30%,#1fae4b 0,transparent 70%),linear-gradient(175deg,var(--navy),var(--deep));text-align:center;padding:30px 0 22px;border-bottom:4px double var(--gold)}
+.masthead .wrap{display:flex;flex-direction:column;align-items:center}
+.masthead .mark{width:66px;height:66px;font-size:34px;border-width:2.5px;box-shadow:0 0 0 5px rgba(143,227,136,.16),0 8px 18px rgba(0,0,0,.4)}
+.t3{margin-top:12px;line-height:1}
+.t1{display:block;font:700 clamp(34px,8vw,66px)/1 var(--sf);letter-spacing:.07em;color:#ffffff;
+ text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #a9ddb0,3px 3px 0 #7fc98b,4px 4px 0 #58b068,5px 5px 0 #237538,6px 6px 0 #145a27,7px 8px 0 #0a3d18,8px 14px 18px rgba(0,0,0,.55)}
+.t2{display:block;margin-top:12px;font:700 clamp(13px,3.2vw,22px)/1 var(--sf);letter-spacing:.42em;padding-left:.42em;color:var(--gold);
+ text-shadow:1px 1px 0 #0b5a28,2px 2px 0 #0b4a22,3px 4px 6px rgba(0,0,0,.55)}
+.orn{display:flex;align-items:center;gap:12px;margin-top:16px;color:var(--gold)}.orn i{display:block;width:clamp(50px,14vw,130px);height:2px;background:linear-gradient(90deg,transparent,var(--gold))}.orn i:last-child{transform:scaleX(-1)}.orn b{font-size:13px}
+nav#tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:linear-gradient(180deg,#0b4a22,#052e16);border-bottom:2px solid var(--gold);box-shadow:0 6px 18px rgba(5,36,18,.35);backdrop-filter:none}
+nav#tabs .wrap{display:flex;justify-content:center;height:auto;padding-top:9px;padding-bottom:9px}
+.pill{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(143,227,136,.65);max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pill::-webkit-scrollbar{display:none}
+.pill a{flex:none;white-space:nowrap;padding:9px 22px;border-radius:999px;font-weight:700;font-size:14.5px;color:#e4f4e2;transition:background .2s,color .2s,box-shadow .2s}
+.pill a:hover{background:rgba(255,255,255,.14);color:#fff}
+.pill a.on{background:linear-gradient(180deg,#fff,#e3f5e1);color:var(--navy);box-shadow:0 3px 10px rgba(0,0,0,.3),inset 0 -3px 0 var(--gold)}
+/* 3D section titles */
+h2{letter-spacing:.015em;text-shadow:1px 1px 0 #0b5a28,2px 2px 0 #094a20,3px 3px 0 #073a19,4px 6px 9px rgba(5,46,22,.35)}
+.exclusive h2,.installbox h2{color:#ffffff;text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #8fd39b,3px 3px 0 #4a9f5c,4px 4px 0 #145a27,5px 9px 12px rgba(0,0,0,.55)}
+h1{text-shadow:1px 1px 0 #094a20,2px 2px 0 #073a19,3px 3px 0 #052c13,4px 7px 10px rgba(0,0,0,.5)}
+h1 span{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #8fd39b,3px 3px 0 #4a9f5c,4px 7px 10px rgba(0,0,0,.5)}
+.sheet h3,.card h3,.installbox .num{text-shadow:1px 1px 0 rgba(5,46,22,.28)}
+.installbox .num{text-shadow:1px 1px 0 #8fd39b,2px 2px 0 #4a9f5c,3px 3px 0 #145a27,4px 7px 9px rgba(0,0,0,.5)}
+.eyebrow{display:flex;align-items:center;justify-content:center;gap:12px}
+.eyebrow::before,.eyebrow::after{content:"";width:clamp(26px,8vw,60px);height:2px;background:linear-gradient(90deg,transparent,var(--gold))}.eyebrow::after{transform:scaleX(-1)}
+.about .eyebrow{justify-content:flex-start}.about .eyebrow::before{display:none}.exclusive .eyebrow::before,.exclusive .eyebrow::after{background:linear-gradient(90deg,transparent,var(--gold2))}
+.hero{padding-top:46px}
+@media(max-width:900px){.about .eyebrow{justify-content:center}.about .eyebrow::before{display:block}}
+@media(max-width:560px){
+ .masthead{padding:22px 0 16px}.masthead .mark{width:54px;height:54px;font-size:28px}
+ .t1{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #a9ddb0,3px 3px 0 #7fc98b,4px 4px 0 #3a9150,5px 5px 0 #145a27,6px 11px 12px rgba(0,0,0,.55)}
+ nav#tabs .wrap{padding:8px 12px}.pill{justify-content:flex-start}.pill a{padding:9px 18px;font-size:14px}
+ h2{text-shadow:1px 1px 0 #0b5a28,2px 2px 0 #094a20,3px 5px 7px rgba(5,46,22,.35)}
+ .exclusive h2,.installbox h2{text-shadow:1px 1px 0 #cfefd2,2px 2px 0 #4a9f5c,3px 3px 0 #145a27,4px 8px 10px rgba(0,0,0,.5)}
 }
-@media(prefers-color-scheme:dark){:root{
-  --bg:#0c1511; --card:#13201a; --ink:#e8f1ec; --mute:#9db0a4; --line:#223329;
-  --p:#4ade80; --p2:#86efac; --onp:#06220f; --soft:#143325; --softink:#a7f3c4;
-  --warn:#352a0d; --warnink:#fcd679; --code:#07100b; --codeink:#c9f2d8; --ring:#f5b301;
-  --shadow:none; color-scheme:dark;
-}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-a{color:var(--p);text-underline-offset:3px}
-.wrap{max-width:780px;margin:0 auto;padding:0 20px}
-b{font-weight:700}
 
-/* header */
-header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
-.brand svg{width:30px;height:30px}
-header nav{margin-left:auto;display:flex;gap:2px}
-header nav a{padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute);text-decoration:none}
-header nav a:hover{background:var(--soft);color:var(--softink)}
-@media(max-width:560px){header nav a:nth-child(n+3){display:none}}
+/* ===== v3: outstanding phone experience ===== */
+.pill a svg{display:none}
+.phone{animation:flt 6s ease-in-out infinite}@keyframes flt{50%{transform:rotate(3deg) translateY(-9px)}}
+.btn-gold{position:relative;overflow:hidden}
+.btn-gold::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(14,122,52,.14),transparent);transform:skewX(-20deg);animation:shn 4.5s ease-in-out infinite}
+@keyframes shn{0%,60%{left:-60%}100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.phone,.btn-gold::after{animation:none!important}}
+@media(max-width:700px){
+ html{scroll-padding-top:14px}
+ body{padding-bottom:98px}
+ .phone{display:none}
+ /* compact masthead */
+ .masthead{padding:16px 0 12px}.masthead .mark{width:46px;height:46px;font-size:24px;border-width:2px;box-shadow:0 0 0 4px rgba(143,227,136,.15),0 6px 14px rgba(0,0,0,.4)}
+ .t3{margin-top:8px}.t1{font-size:clamp(30px,9.6vw,40px);letter-spacing:.06em}.t2{margin-top:8px;font-size:12px;letter-spacing:.36em}.orn{margin-top:10px}.orn i{width:56px}
+ /* hero */
+ .hero{padding:26px 0 36px}.hero .wrap{gap:0}.tag{margin-bottom:12px;font-size:12px;padding:4px 12px}
+ h1{font-size:clamp(27px,8vw,34px);margin-bottom:10px}
+ .lead{font-size:15.5px;margin-bottom:20px}
+ .cta{flex-direction:row;gap:10px;flex-wrap:nowrap}.cta .btn{flex:1;width:auto;padding:15px 8px;font-size:15px;border-radius:16px}
+ .btn-big{padding:15px 8px;font-size:15px}
+ .trust{margin-top:18px;gap:6px 14px;font-size:13px}
+ section{padding:38px 0}h2{font-size:26px}.sub{font-size:15px;margin-bottom:22px}
+ /* bundles as tidy rows */
+ #grid{grid-template-columns:1fr;gap:10px}
+ .offer{display:grid;grid-template-columns:50px 1fr auto;grid-template-areas:"ic size price" "ic val buy";column-gap:14px;row-gap:2px;align-items:center;padding:13px 14px;border-radius:20px;overflow:visible}
+ .offer::before{display:none}
+ .offer .top,.offer .foot{display:contents}
+ .offer .ic{grid-area:ic;width:50px;height:50px;border-radius:16px;font-size:23px}
+ .offer .size{grid-area:size;font-size:19px;line-height:1.15;align-self:end}
+ .offer .val{grid-area:val;justify-self:start;align-self:start;margin-top:3px;font-size:11.5px}
+ .offer .brand{grid-area:val;justify-self:end;margin:0;align-self:start;font-size:11px}
+ .offer .price{grid-area:price;justify-self:end;font-size:22px;align-self:end}
+ .offer .price small{font-size:11px}
+ .offer .buy{grid-area:buy;justify-self:end;padding:8px 16px;border-radius:999px;font-size:13px;margin-top:3px}
+ .offer:active{transform:scale(.985)}
+ .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 -18px 18px;padding:2px 18px 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;padding:9px 18px}
+ /* floating curved tab bar at the bottom */
+ nav#tabs{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;background:none;border:0;box-shadow:none;z-index:55}
+ nav#tabs .wrap{padding:0;display:block}
+ .pill{width:100%;justify-content:space-between;gap:2px;padding:6px;overflow:visible;background:linear-gradient(180deg,#0e5a2a,#052e16);border:1.5px solid var(--gold);box-shadow:0 12px 30px rgba(3,28,12,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+ .pill a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-size:10px;font-weight:700;letter-spacing:.1px;line-height:1.1;white-space:normal;text-align:center}
+ .pill a svg{display:block;width:21px;height:21px}
+ .pill a.on{box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 -3px 0 var(--gold)}
+ .fab{bottom:calc(92px + env(safe-area-inset-bottom,0px));width:50px;height:50px;font-size:25px;right:14px}
+ .dev{padding-bottom:6px}
+}
 
-/* hero */
-.hero{text-align:center;padding:64px 0 36px}
-body:before{content:"";position:absolute;inset:0 0 auto 0;height:520px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--p) 16%,transparent),transparent 70%);z-index:-1;pointer-events:none}
-body{position:relative}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 30px}
-.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--mute)}
-.btn.big{font-size:19px;padding:20px 34px;border-radius:16px;min-width:260px}
-details.guide{padding:0 20px;border-radius:18px;margin:10px 0 0}
-details.guide>summary{font-size:17px;padding:18px 0}
-details.guide section{padding:18px 0 8px}
-.hero .logo{width:88px;height:88px;border-radius:22px;box-shadow:var(--shadow)}
-.hero h1{font-size:clamp(30px,6.2vw,46px);line-height:1.12;letter-spacing:-.02em;margin:22px 0 14px;font-weight:800}
-.hero p.lead{font-size:18px;color:var(--mute);max-width:560px;margin:0 auto 28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--p);color:var(--onp);font:700 17px/1 inherit;padding:17px 28px;border-radius:14px;text-decoration:none;border:0;cursor:pointer;box-shadow:var(--shadow);transition:background .15s,transform .05s}
-.btn:hover{background:var(--p2);color:var(--onp)}
-.btn:active{transform:translateY(1px)}
-.btn:focus-visible,.copy:focus-visible,summary:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-.btn svg{width:22px;height:22px}
-.meta{margin-top:16px;font-size:14px;color:var(--mute)}
-.meta b{color:var(--ink)}
-.alt{margin-top:6px;font-size:14px}
-.notice{display:none;max-width:520px;margin:22px auto 0;background:var(--warn);color:var(--warnink);border-radius:14px;padding:14px 18px;font-size:15px;text-align:left}
-.notice.show{display:block}
-.notice button{font:inherit;font-weight:700;margin-top:8px;padding:7px 14px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+@media(max-width:700px){
+ body{padding-bottom:0}
+ footer{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+ .pill a .x{display:none}
+ .pill a:not(.on):hover{background:none;color:#e4f4e2}
+ .fab{display:none}
+ .flinks{grid-template-columns:1fr 1fr;gap:10px 14px}
+}
+.pill a i.x{font-style:normal}
 
-/* sections */
-section{padding:34px 0}
-.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--p);margin:0 0 6px}
-h2{font-size:27px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;font-weight:800}
-h2+p.sub{margin:0 0 22px;color:var(--mute)}
-.card,.box,details,.steps li,.flow div,.check label,.tabs div{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+/* ===== v4: separate rounded tabs ===== */
+.pill{background:none;border:0;box-shadow:none;padding:0;gap:10px}
+.pill a{border:1.5px solid var(--gold);background:rgba(255,255,255,.07);border-radius:16px;padding:9px 22px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.pill a.on{background:linear-gradient(180deg,#fff,var(--cream));border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 -3px 0 var(--gold)}
+@media(max-width:700px){
+ .pill{width:100%;gap:6px;padding:0;background:none;border:0;box-shadow:none;justify-content:space-between}
+ .pill a{flex:1 1 0;border:1.5px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,var(--navy),var(--deep));box-shadow:0 8px 18px rgba(0,0,0,.45);padding:9px 0 8px}
+ .pill a.on{background:linear-gradient(180deg,#fff,var(--cream));border-color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 -3px 0 var(--gold)}
+ .pill a:not(.on):hover{background:linear-gradient(180deg,var(--navy),var(--deep))}
+}
 
-.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
-.steps li{counter-increment:s;border-radius:16px;padding:18px 18px 18px 68px;position:relative;transition:border-color .2s}
-.steps li:before{content:counter(s);position:absolute;left:18px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--softink);font-weight:800;display:grid;place-items:center}
-.steps li.hl{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 25%,transparent)}
-.steps li>b:first-child{display:block;margin-bottom:2px}
-.steps span{color:var(--mute);font-size:15px}
-.box{border-radius:16px;padding:16px 18px;margin-top:14px;font-size:15px}
-.box b:first-child{color:var(--ink)}
+/* ===== v5: centred footer + Okoa Jahazi notice ===== */
+.pill{overflow:visible}
+footer{padding:48px 0 26px}
+.fc-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.fc-brand .flogo{justify-content:center}
+.fc-brand p{max-width:none;text-align:center;color:#cfe9cf}
+.fnav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 8px}
+.fnav a{border:1.5px solid var(--gold);border-radius:16px;padding:9px 20px;font-weight:700;font-size:14.5px;color:#fff;background:rgba(255,255,255,.07);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.fnav a:hover{background:#fff;color:var(--navy);text-decoration:none}
+.fdiv{height:1px;margin:22px auto 26px;max-width:760px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.fh{text-align:center}.fh h4{margin:0 0 18px}
+.fcon{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:840px;margin:0 auto}
+.fcon a{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px solid rgba(143,227,136,.55);border-radius:18px;background:rgba(255,255,255,.08);color:#fff;transition:background .2s,transform .15s}
+.fcon a:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.fcon small{display:block;font-weight:800;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.fcon b{color:#fff;font-size:17px;white-space:nowrap}
+.okoa{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:0 0 20px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--gold);background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14.5px;line-height:1.3}
+.okoa b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font-size:13px}
+.okoa strong{color:var(--gold2);font-weight:800}
+.okoa.lt{margin:0 auto 22px;background:#fff;border-color:var(--line);color:var(--tx);box-shadow:0 3px 10px rgba(10,90,40,.08)}
+.okoa.lt b{background:var(--navy);color:#fff}.okoa.lt strong{color:var(--navy)}
+@media(max-width:900px){.hero .okoa{margin-left:auto;margin-right:auto}}
+@media(max-width:700px){
+ footer{padding-top:34px;padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ .fcon{grid-template-columns:1fr;gap:10px}
+ .fnav{gap:8px;margin-top:20px}.fnav a{padding:9px 16px;font-size:14px}
+ .okoa{font-size:13.5px;padding:8px 14px;text-align:left}
+}
 
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:f}
-.flow div{border-radius:16px;padding:18px;counter-increment:f}
-.flow div:before{content:counter(f);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--p);color:var(--onp);font-weight:800;font-size:14px;margin-bottom:10px}
-.flow b{display:block;margin-bottom:2px}
-.flow span{font-size:14.5px;color:var(--mute)}
+/* ===== v6: phone = one clean scrolling page, no tab bar ===== */
+@media(max-width:700px){
+ nav#tabs{display:none!important}
+ body{padding-bottom:0}
+ html{scroll-padding-top:10px}
+ footer{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+}
+.about .wrap{grid-template-columns:1fr;max-width:760px}
 
-.check{display:grid;gap:10px}
-.check label{display:flex;gap:14px;border-radius:16px;padding:15px 16px;cursor:pointer;align-items:flex-start;transition:background .15s,border-color .15s}
-.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--p);flex:none}
-.check label>div{min-width:0}
-.check label>div>b:first-child{display:block}
-.check span,.check .d{font-size:15px;color:var(--mute)}
-.check pre{white-space:pre-wrap;word-break:break-all}
-.check label:has(input:checked){background:var(--soft);border-color:var(--p)}
-.check label:has(input:checked) div>b:first-child{opacity:.7}
-.tag{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;background:var(--soft);color:var(--softink)}
-.tag.opt{background:var(--warn);color:var(--warnink)}
-.prog{font-size:14px;color:var(--mute);margin:0 0 14px;display:flex;align-items:center;gap:12px}
-.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--p);border-radius:99px;transition:width .3s}
+/* separate rounded panels, each with its own curve */
+body{background:#d4ecd1}
+header.hero,section{width:calc(100% - 24px);max-width:1100px;margin:14px auto;box-shadow:0 10px 26px rgba(5,46,22,.14)}
+header.hero{border-radius:18px 18px 72px 18px}
+#bundles{background:var(--card);border:1px solid var(--line);border-radius:56px 18px 56px 18px}
+.about{border:1px solid var(--line);border-radius:18px 56px 18px 56px}
+.exclusive{border-radius:70px 18px 18px 70px}
+#contact{background:var(--card);border:1px solid var(--line);border-radius:18px 70px 70px 18px;padding:34px 0}
+#faq{background:var(--card);border:1px solid var(--line);border-radius:60px 60px 18px 18px;padding:56px 0!important}
+footer{margin-top:14px;border-radius:48px 48px 0 0}
+@media(max-width:560px){
+header.hero{border-radius:16px 16px 52px 16px}#bundles{border-radius:40px 16px 40px 16px}.about{border-radius:16px 40px 16px 40px}
+.exclusive{border-radius:52px 16px 16px 52px}#contact{border-radius:16px 52px 52px 16px;padding:24px 0}#faq{border-radius:44px 44px 16px 16px;padding:44px 0!important}footer{border-radius:36px 36px 0 0}}
 
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.tabs div{border-radius:16px;padding:16px 18px}
-.tabs div>b:first-child{display:block;color:var(--p);margin-bottom:2px}
-.tabs span{font-size:15px;color:var(--mute)}
+header.hero{padding:30px 0 36px}
+header.hero .wrap{grid-template-columns:1fr;justify-items:center}
+header.hero .okoa{margin:0;font-size:clamp(17px,3.4vw,24px);padding:14px 26px}
 
-kbd{background:var(--soft);color:var(--softink);border-radius:6px;padding:1px 7px;font:inherit;font-weight:600;font-size:.92em}
-pre{background:var(--code);color:var(--codeink);border-radius:12px;padding:14px;overflow-x:auto;font-size:13.5px;margin:10px 0 0}
-.copy{margin-top:8px;font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-
-details{border-radius:14px;padding:0 18px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:700;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;border-radius:8px}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:var(--p);font-size:22px;line-height:1}
-details[open] summary:after{content:"\2212"}
-details p{margin:0 0 15px;color:var(--mute);font-size:15px}
-
-.cta{text-align:center;background:var(--p);color:var(--onp);border-radius:24px;padding:40px 20px;margin:26px 0 8px}
-.cta h2{color:var(--onp)}
-.cta p{margin:0 0 20px;opacity:.9}
-.cta .btn{background:var(--onp);color:var(--p);box-shadow:none}
-.cta .btn:hover{background:var(--onp);color:var(--p2);opacity:.92}
-@media(prefers-color-scheme:dark){.cta .btn{background:#06220f;color:#e8f1ec}.cta .btn:hover{background:#06220f;color:#fff}}
-footer{text-align:center;color:var(--mute);font-size:14px;padding:24px 0 48px}
-</style>
-</head>
+/* ===== classic offer groups ===== */
+#grid{display:block}
+.group{margin-top:34px}.group:first-child{margin-top:6px}
+.ghead{display:flex;align-items:center;gap:14px;margin:0 0 16px;font:700 21px var(--sf);color:var(--navy);white-space:nowrap}
+.ghead::before,.ghead::after{content:"";flex:1;height:4px;border-block:1px solid #b99a4e}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,260px));justify-content:center;gap:18px}
+.offer{border:1.5px solid #b99a4e;border-radius:34px 10px;background:#fffdf7;box-shadow:0 8px 20px rgba(5,46,22,.10)}
+.offer::before,.offer.sms::before,.offer.minutes::before{display:block;inset:5px;width:auto;height:auto;background:none;border:1px solid rgba(185,154,78,.5);border-radius:29px 6px;pointer-events:none}
+.offer:hover,.offer:focus-visible{border-color:var(--navy)}
+.offer .buy{border-radius:999px;padding:9px 20px}
+.sk{margin-bottom:14px;border-radius:34px 10px}
+.chips button{border-radius:14px 4px;border-color:#b99a4e}
+@media(max-width:700px){.glist{grid-template-columns:1fr;gap:12px}.offer{border-radius:28px 8px;padding:16px}.ghead{font-size:18px;gap:10px}}
+</style></head>
 <body>
+<div class="masthead"><div class="wrap">
+  <i class="mark">K</i>
+  <div class="t3"><span class="t1">KEY-MONEY</span><span class="t2">DATA SOLUTIONS</span></div>
+  <div class="orn" aria-hidden="true"><i></i><b>&#9670;</b><i></i></div>
+</div></div>
+<nav id="tabs" aria-label="Main"><div class="wrap"><div class="pill" id="pill">
+  <a class="l on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></a><a class="l" href="#bundles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Bundles</span></a><a class="l" href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>About</span></a><a class="l" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>How<i class="x"> it works</i></span></a><a class="l" href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span>Contact</span></a><a class="l" href="#faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17v.01"/></svg><span>FAQ</span></a>
+</div></div></nav>
 
-<header class="top"><div class="wrap">
-  <a class="brand" href="#top" aria-label="Bn home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0f6b3f"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M10 26a31 31 0 0 1 44 0"/><path d="M18 35a20 20 0 0 1 28 0"/><path d="M26 43a9 9 0 0 1 12 0"/></g><circle cx="32" cy="52" r="4" fill="#f5b301"/></svg>Bn</a>
+<header class="hero" id="top"><div class="wrap">
+  <div class="okoa"><b>&#10003;</b><span>Get our offers with or without <strong>Okoa Jahazi</strong></span></div>
 </div></header>
 
-<main id="top" class="wrap">
+<section id="bundles"><div class="wrap">
+  <div class="eyebrow">Our bundles</div>
+  <h2>Choose your bundle</h2>
+  <p class="sub">Tap a bundle to buy.</p>
+  <div class="chips" id="chips" hidden></div><div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+</div></section>
 
-<div class="hero">
-  <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Bn logo"><rect width="64" height="64" rx="16" fill="#0f6b3f"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M10 26a31 31 0 0 1 44 0"/><path d="M18 35a20 20 0 0 1 28 0"/><path d="M26 43a9 9 0 0 1 12 0"/></g><circle cx="32" cy="52" r="4" fill="#f5b301"/></svg>
-  <h1>Sell data bundles automatically</h1>
-  <p class="lead">Bn reads each M-Pesa payment, dials the Safaricom code for you, confirms the sale and texts your customer. All from one Android phone.</p>
-  <div class="chips"><span>Reads M-Pesa payments</span><span>Dials codes for you</span><span>Texts your customer</span></div>
-  <a id="dl" class="btn big" href="Bn.apk" download="Bn.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Download Bn Admin app</a>
-  <div class="meta">For the shop owner: sells the bundles</div>
-  <a id="dla" class="btn big" style="margin-top:18px;background:#4f46e5;color:#fff" href="Bn-Ambassador.apk" download="Bn-Ambassador.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Download Bn Ambassador app</a>
-  <div class="meta">For the ambassador: views sales and sends offers. Needs your ambassador code.</div>
-  <div class="meta" id="meta">Android 8.0 or newer</div>
-  <div class="alt"><a href="#install">How to install</a></div>
-  <div class="notice" id="desk">
-    <b>This is an Android app.</b> Open this page on the Android phone you will sell from, then tap Install. Bn needs a real phone because it dials USSD codes and reads SMS, which a website or an iPhone cannot do.
-    <br><button id="copylink" type="button">Copy this page's link</button>
+<section class="about" id="about"><div class="wrap">
+  <div class="reveal">
+    <div class="eyebrow">About us</div>
+    <h2>Data bundles without the hassle</h2>
+    <p>Data, SMS and minutes bundles. Pick one, pay with M-Pesa, done.</p>
+    <ul class="checks"><li>Pay with an M-Pesa prompt</li><li>Buy for yourself or a friend</li><li>We never see your PIN</li><li>Call or WhatsApp us anytime</li></ul>
   </div>
-</div>
+</div></section>
 
-<section id="install">
-  <p class="eyebrow">Step by step</p>
-  <h2>Install in 4 steps</h2>
-  <p class="sub">Takes about two minutes. Do this on the phone you will use for selling.</p>
-  <ol class="steps" id="steps">
-    <li><b>Tap Install Bn</b><span>The file <kbd>Bn.apk</kbd> downloads to your phone. If Chrome says "This type of file can harm your device", choose <b>Download anyway</b>. Bn is not on the Play Store, so Android always shows this warning.</span></li>
-    <li><b>Open the file and allow the install</b><span>Tap <b>Open</b> on the download. If Android says your phone is not allowed to install unknown apps from this source, tap <b>Settings</b>, turn on <b>Allow from this source</b>, go back and tap <b>Install</b>. If Play Protect warns about an unknown app, tap <b>More details &rarr; Install anyway</b>.</span></li>
-    <li><b>Open Bn and allow what it asks for</b><span>Bn walks you through it one step at a time: <b>Phone</b>, <b>SMS</b> and <b>Notifications</b>. Tap <b>Allow</b> each time.</span></li>
-    <li><b>Turn on the helper and check the top of the app</b><span>Switch on <b>Bn</b> under Settings &rarr; Accessibility, and set battery to <b>Don't optimise</b>. When the top of Bn says <b>Connected</b>, you are ready.</span></li>
-  </ol>
-  <div class="box"><b>Permissions greyed out, or "Restricted setting"?</b><br>
-    Android 13 and newer blocks some permissions for apps installed from a file. Go to <kbd>Settings &rarr; Apps &rarr; Bn</kbd>, tap the <b>&#8942;</b> menu at the top right, choose <b>Allow restricted settings</b>, then open Bn again.</div>
-  <div class="box"><b>Updating later?</b><br>Install the new <kbd>Bn.apk</kbd> over the old one. Your sales, offers, settings and permissions are kept. Do not uninstall first.</div>
-</section>
 
-<details class="guide" id="guide"><summary>Setup guide, daily use &amp; help</summary>
-<section id="how">
-  <p class="eyebrow">Overview</p>
-  <h2>How Bn works</h2>
-  <p class="sub">Once it is set up, a sale needs no tapping from you.</p>
-  <div class="flow">
-    <div><b>Customer pays</b><span>An M-Pesa message arrives on your phone.</span></div>
-    <div><b>Bn matches it</b><span>The amount is matched to one of your offers.</span></div>
-    <div><b>Bn dials</b><span>It runs the code and sends each menu step for you.</span></div>
-    <div><b>Safaricom confirms</b><span>The sale shows as Success. If no confirmation comes in time, it shows as Failed so you can retry.</span></div>
-    <div><b>Customer is told</b><span>Bn texts them that the offer was renewed.</span></div>
+<section class="exclusive" id="how"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>Buy in 3 easy steps</h2>
+  <p class="sub">Done in under a minute.</p>
+  <div class="grid g3 steps" style="margin-top:20px">
+    <div class="card step reveal"><h3>Pick a bundle</h3><p>Choose an offer.</p></div>
+    <div class="card step reveal"><h3>Enter the number</h3><p>Add your number, or a friend's.</p></div>
+    <div class="card step reveal"><h3>Approve on M-Pesa</h3><p>Enter your PIN on the prompt.</p></div>
   </div>
-</section>
+</div></section>
 
-<section id="setup">
-  <p class="eyebrow">Checklist</p>
-  <h2>Key settings to get right</h2>
-  <p class="sub">Tick each one off as you finish it. Your ticks are saved on this phone.</p>
-  <div class="prog"><span id="prog"></span><div class="bar"><i id="barfill"></i></div></div>
-  <div class="check" id="list">
-    <label><input type="checkbox" data-k="perm"><div><b>Allow Phone, SMS and Notifications <span class="tag">Required</span></b><span>Without these Bn cannot dial, read payments or text customers. Greyed out? Use <kbd>Allow restricted settings</kbd> (see Install, above).</span></div></label>
-    <label><input type="checkbox" data-k="acc"><div><b>Turn on Bn in Accessibility <span class="tag">Required</span></b><span><kbd>Settings &rarr; Accessibility &rarr; Bn</kbd>. This lets Bn read USSD menus and type the replies. The top of Bn should then say <b>Connected</b>.</span></div></label>
-    <label><input type="checkbox" data-k="bat"><div><b>Battery: Don't optimise <span class="tag">Required</span></b><span>Stops Android from putting Bn to sleep between payments. Leave the phone charging and on a good signal.</span></div></label>
-    <label><input type="checkbox" data-k="sim"><div><b>Choose your SIMs <span class="tag">Required</span></b><span><kbd>Settings &rarr; Dialing &rarr; SIM cards</kbd>. Pick the SIM that dials codes, and the SIM(s) that receive M-Pesa messages. Use the one that has your airtime and data offers.</span></div></label>
-    <label><input type="checkbox" data-k="off"><div><b>Check your offers <span class="tag">Required</span></b><span><kbd>Offers</kbd> tab. Make sure each price matches what customers pay and each code is current. Use <b>Advanced</b> for offers that need several menu steps (use <b>n</b> where the customer's number goes).</span></div></label>
-    <label><input type="checkbox" data-k="cal"><div><b>Calibrate your advanced offers <span class="tag">Recommended</span></b><span><kbd>Offers &rarr; Advanced &rarr; Calibrate</kbd>. Bn walks through the menus but stops before the last option, so nothing is bought. Do it after Safaricom changes codes. Add words like <b>2GB</b> in "Last menu must show" to make the check automatic.</span></div></label>
-    <label><input type="checkbox" data-k="wait"><div><b>Confirmation wait <span class="tag">Recommended</span></b><span><kbd>Settings &rarr; Dialing</kbd>. How many minutes Bn waits for Safaricom's success message before marking a sale Failed. The default is 3.</span></div></label>
-    <label><input type="checkbox" data-k="txt"><div><b>Customer messages <span class="tag">Recommended</span></b><span><kbd>Settings &rarr; Texts</kbd>. Edit the wording and use <b>{amount}</b>, <b>{phone}</b> and <b>{name}</b>. Tap <b>Send me a test</b> to try it on your own number.</span></div></label>
-    <label><input type="checkbox" data-k="bal"><div><b>Airtime balance and profit <span class="tag">Recommended</span></b><span><kbd>Settings &rarr; Dialing</kbd> for the balance code (<b>*144#</b> by default) and <kbd>Settings &rarr; General</kbd> for your commission percentage.</span></div></label>
-    <label><input type="checkbox" data-k="pin"><div><b>Screen-off selling <span class="tag opt">Optional</span></b><span><kbd>Settings &rarr; Phone &rarr; Screen off</kbd>. Save your phone PIN or password and Bn will wake the phone, unlock it, sell and lock it again. PIN or password only (not pattern or fingerprint). Use the <b>Test</b> button first.</span></div></label>
-    <label><input type="checkbox" data-k="adb"><div><b>Helper auto-restart <span class="tag opt">Optional</span></b><div class="d">Lets Bn restart its accessibility helper every 20 minutes so it never freezes. One-time setup from a computer: turn on USB debugging (Settings &rarr; About phone &rarr; tap Build number 7 times &rarr; Developer options), connect the phone and run:
-      <pre id="adbcmd">adb shell pm grant com.bn.dialer android.permission.WRITE_SECURE_SETTINGS</pre>
-      <button class="copy" type="button" id="copyadb">Copy command</button></div></div></label>
+<section id="contact"><div class="wrap">
+  <div class="installbox reveal">
+    <h2>Contact the owner</h2>
+    <p>Questions or bulk orders? Call us.</p>
+    <a class="num" href="tel:0740430731">0740 430 731</a>
+    <div class="cta"><a class="btn btn-gold btn-big" href="tel:0740430731"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z"/></svg>Call now</a><a class="btn btn-wa btn-big" href="https://wa.me/254740430731?text=Hello%20KEY-MONEY%20DATA%20SOLUTIONS%2C%20I%20need%20help" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.3.4-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>WhatsApp</a></div>
   </div>
-</section>
+</div></section>
 
-<section id="use">
-  <p class="eyebrow">Daily use</p>
-  <h2>Using Bn every day</h2>
-  <p class="sub">Five tabs along the bottom of the app.</p>
-  <div class="tabs">
-    <div><b>Home</b><span>Today's, this week's and this month's sales, your profit, a 7-day chart and recent activity.</span></div>
-    <div><b>Sales</b><span>Filter by All, <b>Live</b> (in progress), Success or Failed. Retry a failed sale with one tap.</span></div>
-    <div><b>Offers</b><span>Your Normal and Advanced offers. Calibrate advanced ones here. A badge shows if one was paused.</span></div>
-    <div><b>Team</b><span>Owner only. Let attendants sign in with their own accounts (needs the optional Firebase setup).</span></div>
-    <div><b>Settings</b><span>Four tabs: General, Dialing, Texts and Phone (helper, screen off, activity log).</span></div>
-  </div>
-  <div class="box"><b>Good habits</b><br>Keep the phone charged and the screen set to stay on. Keep enough airtime for the codes and customer texts. Check the <b>Live</b> filter if a customer says they have not received their bundle, and calibrate your advanced offers whenever Safaricom updates its menus.</div>
-</section>
+<section id="faq" style="padding-top:20px"><div class="wrap" style="max-width:760px">
+  <div class="eyebrow">FAQ</div><h2>Common questions</h2>
+  <details><summary>How long does delivery take?</summary><p>Usually in a minute or two. Still waiting? Call 0740430731.</p></details>
+  <details><summary>Does Okoa Jahazi affect my purchase?</summary><p>No. You get our offers with or without Okoa Jahazi.</p></details>
+  <details><summary>Can I buy for someone else?</summary><p>Yes. Pick "For a friend" and add their number.</p></details>
+  <details><summary>I did not get the M-Pesa prompt.</summary><p>Check your network and number, then try again. Still stuck? Call us.</p></details>
+  <details><summary>I paid but did not receive my data.</summary><p>Call or WhatsApp 0740430731 with your M-Pesa message.</p></details>
+</div></section>
 
-<section id="help">
-  <p class="eyebrow">Support</p>
-  <h2>Help</h2>
-  <p class="sub">Common problems and quick fixes.</p>
-  <details><summary>The top of Bn does not say Connected</summary><p>Open Settings &rarr; Accessibility and make sure <b>Bn</b> is switched on. Then open Bn &rarr; Settings &rarr; Phone &rarr; <b>Restart helper now</b>.</p></details>
-  <details><summary>Bn skips steps or sends the wrong menu number</summary><p>Your phone is probably slow. Go to Settings &rarr; Dialing and set <b>Dialing speed</b> to <b>Careful</b>.</p></details>
-  <details><summary>A sale shows Failed but the customer got the bundle</summary><p>Safaricom's confirmation message arrived late or did not match. Raise the <b>Confirmation wait</b> minutes in Settings &rarr; Dialing, and check the sale before retrying so you do not sell twice.</p></details>
-  <details><summary>Customers get a text saying the number was already recommended</summary><p>Safaricom allows one recommendation per number per day. Bn tells the customer to send a different number. You can change the wording in Settings &rarr; Texts.</p></details>
-  <details><summary>An offer switched itself off</summary><p>Calibration paused it because Safaricom's menu changed or the check failed. Open Offers &rarr; Advanced, tap <b>Review</b> to see the menu, then <b>Looks right</b> if it is correct, or fix the code and calibrate again.</p></details>
-  <details><summary>Will it work on an iPhone or in a browser?</summary><p>No. Dialing USSD codes and reading SMS needs the Android app.</p></details>
-  <details><summary>Is my data safe when I update?</summary><p>Yes. Install the new file over the old app and everything is kept. If you uninstall Bn first, your data and the optional helper setup are lost.</p></details>
-</section>
-
-</details>
-
-</main>
-<footer><div class="wrap" id="foot">Bn &middot; Automatic data bundle selling</div></footer>
-
+<footer><div class="wrap">
+  <div class="dev">© <span id="yr">2026</span> <strong>KEY-MONEY DATA SOLUTIONS</strong>. All rights reserved.<br>Developed by <b>Kimthuo</b></div>
+</div></footer>
+<a class="fab" href="https://wa.me/254740430731" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+<dialog id="dlg"><div class="sheet" id="sh"></div></dialog>
+<script>
+const $=s=>document.querySelector(s),dlg=$('#dlg'),sh=$('#sh');let cur=null,mode='self',timer=null,O=[],fil='All';
+$('#yr').textContent=new Date().getFullYear();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=p=>/^(0|254|\+254)?[17]\d{8}$/.test(String(p).replace(/[\s-]/g,''));
+const ICON={Data:'\u{1F4F6}',SMS:'\u{1F4AC}',Minutes:'\u{1F4DE}'};
+const parts=n=>{const m=String(n).split(/\s+-\s+/);let t=m[0],b='';const bm=t.match(/^(bingwa)\s+/i);if(bm){b='Bingwa';t=t.slice(bm[0].length)}return{t:t||String(n),v:m.slice(1).join(' - '),b}};
+const kind=n=>/sms/i.test(n)?'SMS':/min/i.test(n)?'Minutes':'Data';
+const PER=['Hourly','Daily','Weekly','Monthly','Other'];
+const period=n=>{n=String(n);let m;if(/till\s*midnight|24\s*h|1\s*day|daily|\bday\b/i.test(n)&&!/\d{2,}\s*days?/i.test(n))return'Daily';if(m=n.match(/(\d+)\s*(?:hours?|hrs?|h)\b/i))return+m[1]>=24?'Daily':'Hourly';if(m=n.match(/(\d+)\s*days?/i))return+m[1]>=28?'Monthly':+m[1]>=7?'Weekly':'Daily';if(/week/i.test(n))return'Weekly';if(/month/i.test(n))return'Monthly';return'Other'};
+const kmode=()=>new Set(O.map(o=>kind(o.name))).size>1?'kind':'per';
+const key=o=>kmode()==='kind'?kind(o.name):period(o.name);
+function draw(){const ks=[...new Set(O.map(key))];if(kmode()==='per')ks.sort((a,b)=>PER.indexOf(a)-PER.indexOf(b));const kinds=['All',...ks],c=$('#chips');
+  c.hidden=kinds.length<3;c.innerHTML=kinds.map(k=>`<button class="${k===fil?'on':''}" onclick="fil='${k}';draw()">${k}</button>`).join('');
+  const l=O.filter(o=>fil==='All'||key(o)===fil);
+  const card=x=>{const p=parts(x.name),k=kind(x.name);return `<button class="offer ${k.toLowerCase()}" onclick="pick('${esc(x.id)}')"><div class="top"><span class="ic">${ICON[k]}</span>${p.v?`<span class="val">${esc(p.v)}</span>`:''}</div><div class="size">${esc(p.t)}</div><div class="brand">${p.b||'&nbsp;'}</div><div class="foot"><div class="price"><small>KSh</small>${x.amount}</div><span class="buy" aria-hidden="true">Buy</span></div></button>`};
+  $('#grid').innerHTML=l.length?ks.filter(g=>l.some(o=>key(o)===g)).map(g=>`<div class="group"><h3 class="ghead"><span>${g==='Other'?'More':g} ${g==='SMS'||g==='Minutes'?'':'bundles'}</span></h3><div class="glist">${l.filter(o=>key(o)===g).map(card).join('')}</div></div>`).join(''):'<div class="empty">No bundles right now. Call 0740430731.</div>'}
+async function load(){try{O=(await (await fetch('/api/offers',{cache:'no-store'})).json()).sort((a,b)=>a.amount-b.amount);if(!O.some(o=>key(o)===fil))fil='All';draw()}catch(e){$('#grid').innerHTML='<div class="empty">Could not load bundles. Check your internet and refresh.</div>'}}
+function pick(id){cur=O.find(x=>x.id===id);mode='self';showForm()}
+function showForm(err){const f=mode==='friend';
+  sh.innerHTML=`<h3>${esc(cur.name)}</h3><div class="pr">KSh ${cur.amount}</div>
+  <div class="seg"><button class="${f?'':'on'}" onclick="mode='self';keep();showForm()">For myself</button><button class="${f?'on':''}" onclick="mode='friend';keep();showForm()">For a friend</button></div>
+  <label for="by">Your M-Pesa number</label><input id="by" inputmode="tel" placeholder="0712345678" value="${esc(window.v1||'')}">
+  ${f?`<label for="to">Friend's number</label><input id="to" inputmode="tel" placeholder="0722345678" value="${esc(window.v2||'')}">`:''}
+  <p class="hint">${f?'You pay. Your friend gets the data.':'The data goes to this number.'}</p>
+  <p class="err" id="er">${esc(err||'')}</p>
+  <button class="go" id="go" onclick="pay()">Pay KSh ${cur.amount} with M-Pesa</button><button class="sec" onclick="dlg.close()">Cancel</button>
+  <p class="help">Need help? <a href="tel:0740430731">Call 0740430731</a></p>`;
+  if(!dlg.open)dlg.showModal()}
+function keep(){window.v1=($('#by')||{}).value;window.v2=($('#to')||{}).value}
+async function pay(){keep();const by=window.v1||'',to=mode==='friend'?(window.v2||''):by;
+  if(!ok(by))return showForm('Enter your M-Pesa number, like 0712345678.');
+  if(!ok(to))return showForm("Enter your friend's number, like 0722345678.");
+  $('#go').disabled=true;$('#go').textContent='Sending prompt...';
+  try{const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offerId:cur.id,buyer:by,to})});
+    const j=await r.json();if(!r.ok)return showForm(j.error||'Could not start payment.');wait(j.orderId)}
+  catch(e){showForm('No connection. Please try again.')}}
+function wait(id){sh.innerHTML=`<div class="state"><div class="spin"></div><h3>Check your phone</h3><p class="hint">Enter your PIN to pay KSh ${cur.amount}. Keep this page open.</p></div>`;
+  let n=0;clearInterval(timer);timer=setInterval(async()=>{n++;try{const o=await (await fetch('/api/order/'+id)).json();
+    if(o.status==='paid'){clearInterval(timer);end('🎉','Payment received',`Your ${esc(o.name)} is on its way to <b>${esc(o.to.replace(/^254/,'0'))}</b>. It usually arrives within a minute or two.`)}
+    else if(o.status==='failed'){clearInterval(timer);end('😕','Payment not completed',esc(o.reason||'The payment was cancelled or failed.')+' You have not been charged.',1)}
+    else if(n>40){clearInterval(timer);end('⏳','Still waiting','No payment yet. If you paid, your data will still arrive. Otherwise try again or call 0740430731.',1)}}catch(e){}},3000)}
+function end(i,t,m,retry){sh.innerHTML=`<div class="state"><big>${i}</big><h3>${t}</h3><p class="hint">${m}</p></div>${retry?'<button class="go" onclick="showForm()">Try again</button>':''}<button class="sec" onclick="dlg.close()">Close</button><p class="help">Need help? <a href="tel:0740430731">Call 0740430731</a></p>`}
+dlg.addEventListener('close',()=>clearInterval(timer));load();setInterval(()=>{if(!dlg.open)load()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)load()});
+</script>
+<script>
+(function(){try{var pill=document.getElementById('pill'),links=[].slice.call(pill.querySelectorAll('a')),
+secs=links.map(function(a){var h=a.getAttribute('href').slice(1);return h?document.getElementById(h):null});
+function mark(){var cur=0,y=window.scrollY+130;secs.forEach(function(el,i){if(el&&el.offsetTop<=y)cur=i});
+if(window.innerHeight+window.scrollY>=document.body.scrollHeight-6)cur=links.length-1;
+links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+var on=links[cur];if(pill.scrollWidth>pill.clientWidth)pill.scrollTo({left:on.offsetLeft-pill.clientWidth/2+on.offsetWidth/2,behavior:'smooth'})}
+window.addEventListener('scroll',mark,{passive:true});mark()}catch(e){}})();
+</script>
+<style>
+#extras{max-width:520px;margin:0 auto 22px;display:grid;gap:10px}
+#extras button,#extras a,#extras input{font:700 15px var(--ss);border-radius:14px;padding:13px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--navy);text-align:center;width:100%;cursor:pointer}
+#extras input{cursor:text;text-align:left}#extras .again{background:var(--navy);color:#fff;border-color:var(--navy)}
+#fit{display:grid;gap:8px}
+</style>
 <script>
 (function(){
-  var $=function(s){return document.querySelector(s)};
-  if(!/Android/i.test(navigator.userAgent))$('#desk').classList.add('show');
-
-  var meta=$('#meta');
-  function setMeta(v,d,sz){
-    var p=[];if(v)p.push('Version <b>'+v+'</b>');if(sz)p.push(sz);p.push('Android 8.0 or newer');
-    var s=p.join(' \u00b7 ');if(d)s+='<br>Updated '+d;meta.innerHTML=s;
-    var f=$('#foot');if(f&&v)f.textContent='Bn \u00b7 Version '+v+(d?' \u00b7 Updated '+d:'');
+  const get=()=>{try{return JSON.parse(localStorage.getItem('km_last'))}catch(e){return null}};
+  const box=document.createElement('div');box.id='extras';
+  box.innerHTML='<div id="again"></div><input id="budget" inputmode="numeric" placeholder="How much do you have? e.g. 50" aria-label="Your budget in shillings"><div id="fit"></div><a id="share" target="_blank" rel="noopener">Share on WhatsApp</a>';
+  document.querySelector('#chips').before(box);
+  $('#share').href='https://wa.me/?text='+encodeURIComponent('Buy data bundles with M-Pesa here: '+location.origin);
+  const btn=(o,label,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=label+o.name+' - KSh '+o.amount;b.onclick=fn;return b};
+  function extras(){
+    const l=get(),o=l&&O.find(x=>x.id===l.id);
+    $('#again').replaceChildren(...(o?[btn(o,'Buy again: ','again',()=>{window.v1=l.by;window.v2='';pick(o.id)})]:[]));
+    const n=parseInt($('#budget').value,10),fit=n>0?O.filter(x=>x.amount<=n).slice(-3).reverse():[];
+    $('#fit').replaceChildren(...fit.map(x=>btn(x,'','',()=>pick(x.id))));
+    if(n>0&&!fit.length)$('#fit').textContent='No bundle at that amount yet.';
   }
-  var apkUrl='Bn.apk',rel='';
-  (function(){
-    var m=location.hostname.match(/^([^.]+)\.github\.io$/),seg=location.pathname.split('/')[1];
-    if(m&&seg)rel='https://github.com/'+m[1]+'/'+seg+'/releases/latest/download/Bn.apk';
-  })();
-  function useRelease(){if(rel){var a=$('#dl');a.href=rel;a.removeAttribute('download')}}
-  if(location.protocol.indexOf('http')===0){
-    var ver='',dt='',size='';
-    fetch('version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
-      if(j){ver=j.version;dt=j.date}
-      return fetch('Bn.apk',{method:'HEAD',cache:'no-store'});
-    }).then(function(r){
-      if(!r.ok){useRelease();setMeta(ver,dt,'');return}
-      var n=+r.headers.get('content-length');if(n)size=(n/1048576).toFixed(1)+' MB';
-      setMeta(ver,dt,size);
-    }).catch(function(){useRelease();setMeta(ver,dt,size)});
-  }
-
-  function started(){
-    var li=document.querySelectorAll('#steps li');
-    li.forEach(function(x){x.classList.remove('hl')});
-    if(li[1])li[1].classList.add('hl');
-    setTimeout(function(){if(li[1])li[1].scrollIntoView({behavior:'smooth',block:'center'})},900);
-  }
-  $('#dl').addEventListener('click',started);
-
-  function copy(t,btn,ok){
-    function done(){var o=btn.textContent;btn.textContent=ok;setTimeout(function(){btn.textContent=o},1800)}
-    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,done);
-    else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
-  }
-  $('#copylink').onclick=function(e){copy(location.href.split('#')[0],e.target,'Copied!')};
-  $('#copyadb').onclick=function(e){e.preventDefault();copy($('#adbcmd').textContent,e.target,'Copied!')};
-  $('#copyadb').addEventListener('click',function(e){e.stopPropagation()});
-
-  var boxes=document.querySelectorAll('#list input'),KEY='bn_install_checklist',saved={};
-  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  function prog(){
-    var n=0;boxes.forEach(function(b){if(b.checked)n++});
-    $('#prog').textContent=n===boxes.length?'All done. Bn is fully set up':n+' of '+boxes.length+' done';
-    $('#barfill').style.width=(n/boxes.length*100)+'%';
-  }
-  boxes.forEach(function(b){
-    b.checked=!!saved[b.dataset.k];
-    b.addEventListener('change',function(){saved[b.dataset.k]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}prog()});
-  });
-  prog();
+  $('#budget').oninput=extras;
+  new MutationObserver(extras).observe($('#grid'),{childList:true});
+  /* remember the last bundle and the buyer's number on this phone only */
+  const realPay=window.pay;
+  window.pay=function(){keep();if(ok(window.v1||''))try{localStorage.setItem('km_last',JSON.stringify({id:cur.id,by:window.v1}))}catch(e){}return realPay()};
 })();
 </script>
-</body>
-</html>
+<style>
+.steps{display:flex;gap:6px;margin:12px 0;padding:0;list-style:none;font-size:13px}.steps li{flex:1;border-top:4px solid #d5ddd8;padding-top:6px;opacity:.6}.steps li.on{border-color:#00a94f;opacity:1;font-weight:700}
+.saved{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.saved button,#a2h{border:1px solid #00a94f;background:none;color:inherit;border-radius:20px;padding:6px 12px;font:inherit}
+.bv{display:inline-block;background:#ffc700;color:#111;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}#a2h{display:block;margin:10px auto}
+</style>
+<script>
+(function(){
+  const read=()=>{try{return JSON.parse(localStorage.getItem('km_nums'))||[]}catch(e){return[]}};
+  const write=a=>{try{localStorage.setItem('km_nums',JSON.stringify(a.slice(0,4)))}catch(e){}};
+  const steps=n=>'<ol class="steps">'+['Approve payment','Payment received','Delivering'].map((t,i)=>'<li class="'+(i<n?'on':'')+'">'+t+'</li>').join('')+'</ol>';
+  const form=window.showForm,pay=window.pay,wait=window.wait,end=window.end;
+  /* saved numbers, kept on the customer's own phone */
+  window.showForm=function(err){
+    form(err);const a=read();if(!a.length)return;
+    const id=mode==='friend'?'to':'by',box=document.createElement('div');box.className='saved';
+    a.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{$('#'+id).value=n};box.appendChild(b)});
+    const x=document.createElement('button');x.type='button';x.textContent='Forget numbers';x.onclick=()=>{write([]);box.remove()};box.appendChild(x);
+    $('#'+id).after(box);
+  };
+  window.pay=function(){
+    keep();const nums=[window.v1,mode==='friend'?window.v2:''].filter(n=>n&&ok(n));
+    if(nums.length)write([...new Set([...nums.reverse(),...read()])]);
+    return pay();
+  };
+  /* order progress */
+  window.wait=function(id){wait(id);sh.querySelector('.state').insertAdjacentHTML('beforeend',steps(1))};
+  window.end=function(i,t,m,retry){end(i,t,m,retry);if(t==='Payment received')sh.querySelector('.state').insertAdjacentHTML('beforeend',steps(3))};
+  /* most data per shilling, compared only within the same validity period */
+  const mb=n=>{const m=String(n).match(/([\d.]+)\s*(GB|MB)/i);return m?+m[1]*(/gb/i.test(m[2])?1024:1):0};
+  function badge(){
+    const best={},count={};
+    O.forEach(o=>{const s=mb(o.name);if(!s)return;const k=period(o.name);count[k]=(count[k]||0)+1;if(!best[k]||s/o.amount>best[k].r)best[k]={r:s/o.amount,id:o.id}});
+    const ids=Object.keys(best).filter(k=>count[k]>1).map(k=>best[k].id);
+    document.querySelectorAll('#grid .offer').forEach(c=>{const hit=ids.some(id=>c.getAttribute('onclick')==="pick('"+id+"')");
+      if(hit&&!c.querySelector('.bv'))c.querySelector('.brand').insertAdjacentHTML('beforeend','<span class="bv">Best value</span>')});
+  }
+  new MutationObserver(badge).observe($('#grid'),{childList:true});badge();
+  /* add to home screen */
+  if(!matchMedia('(display-mode: standalone)').matches){
+    const b=document.createElement('button');b.id='a2h';b.textContent='Add this shop to your home screen';
+    b.onclick=()=>alert(/iphone|ipad/i.test(navigator.userAgent)?'Tap the Share button, then "Add to Home Screen".':'Open your browser menu, then tap "Add to Home screen".');
+    $('#grid').after(b);
+  }
+})();
+</script>
+<style>
+.seg button{flex:1}#to-many{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--navy)}
+#notice{background:#ffc700;color:#111;text-align:center;font-weight:700;padding:10px 16px}
+#lang{position:absolute;top:8px;right:8px;z-index:5;border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:20px;padding:4px 10px;font:700 12px var(--ss);cursor:pointer}
+.masthead{position:relative}
+#extras{grid-template-columns:1fr 1fr}#extras>*{grid-column:1/-1;min-width:0}#extras>#share,#extras>#mine{grid-column:auto;display:grid;place-items:center}
+#again:empty,#fit:empty{display:none}
+#extras{width:100%;max-width:520px;margin:0 auto 24px;gap:10px}
+#extras>#share,#extras>#mine{min-height:52px;line-height:1.3}
+#chips{justify-content:center;flex-wrap:wrap}
+#a2h{margin:18px auto 0}
+#orders{background:#fffdf7;color:var(--tx);border:3px double #b99a4e;border-radius:6px;padding:16px;font:15px/1.5 var(--sf)}
+#orders[hidden]{display:none}
+#orders h3{margin:0;text-align:center;font:700 20px var(--sf);padding-bottom:10px;border-bottom:1px solid #b99a4e}
+#orders p{text-align:center;margin:14px 0 4px}
+#orders .count{margin:8px 0 0;font-size:13px;font-style:italic}
+#orders .row{padding:11px 0;border-bottom:1px dotted #b99a4e}
+#orders .line{display:flex;justify-content:space-between;gap:12px}
+#orders .to{overflow-wrap:anywhere}
+#orders .meta{font-size:13px;font-style:italic;opacity:.8}
+#orders .st[data-s=paid]{color:#0e7a34;font-weight:700}#orders .st[data-s=failed]{color:#b00020;font-weight:700}
+#extras #orders .clear{display:block;width:auto;margin:14px auto 0;font:700 14px var(--sf);border:1px solid #b99a4e;border-radius:4px;background:none;padding:9px 20px}
+.blink{display:block;text-align:center;margin-top:8px;font-size:14px}
+</style>
+<script>
+/* several numbers, bundle links, my orders, notice, Kiswahili */
+(function(){
+  const form=window.showForm,pay=window.pay,keep0=window.keep,wait=window.wait;
+  const norm=n=>String(n).replace(/[\s-]/g,'').replace(/^(\+?254|0)?/,'0');
+  const read=()=>{try{return JSON.parse(localStorage.getItem('km_orders'))||[]}catch(e){return[]}};
+  const log=(id,to,amount=cur.amount,name=cur.name)=>{try{localStorage.setItem('km_orders',JSON.stringify([{id,name,to,amount,at:Date.now()},...read()].slice(0,20)))}catch(e){}};
+  const state=async id=>(await (await fetch('/api/order/'+id,{cache:'no-store'})).json());
+  let run=0;
+  dlg.addEventListener('close',()=>{run++});
+
+  window.keep=function(){keep0();const t=$('#to-many');if(t)window.v3=t.value};
+  window.showForm=function(err){
+    form(err);
+    const seg=sh.querySelector('.seg'),b=document.createElement('button');
+    b.textContent='Several numbers';b.className=mode==='many'?'on':'';
+    b.onclick=()=>{keep();mode='many';showForm()};seg.appendChild(b);
+    if(mode==='many'){
+      seg.firstElementChild.classList.remove('on');
+      sh.querySelector('.hint').textContent='Up to 5 numbers, one per line. You get a separate M-Pesa prompt and pay for each.';
+      $('#go').textContent='Pay KSh '+cur.amount+' for each number';
+      const t=document.createElement('textarea');t.id='to-many';t.rows=4;t.inputMode='tel';t.placeholder='0722345678';t.value=window.v3||'';
+      t.setAttribute('aria-label','Numbers to receive the bundle');sh.querySelector('.hint').before(t);
+      
+    }
+    const a=document.createElement('a');a.className='blink';a.target='_blank';a.rel='noopener';a.textContent='Share this bundle on WhatsApp';
+    a.href='https://wa.me/?text='+encodeURIComponent(cur.name+' at KSh '+cur.amount+': '+location.origin+location.pathname+'#b='+encodeURIComponent(cur.id));
+    sh.appendChild(a);
+  };
+
+  async function many(){
+    keep();const by=window.v1||'';
+    const list=[...new Set(String(window.v3||'').split(/[\n,;]+/).filter(s=>s.trim()).map(norm))];
+    if(!ok(by))return showForm('Enter your M-Pesa number, like 0712345678.');
+    if(!list.length||list.length>5||!list.every(ok))return showForm('Enter 1 to 5 valid numbers, one per line.');
+    const me=++run,item=cur,res=list.map(n=>[n,'Not started']);
+    const show=done=>{sh.innerHTML='<div class="state"><h3>'+(done?'Summary':'Check your phone')+'</h3>'+res.map(r=>'<p class="hint">'+esc(r[0])+': <b>'+r[1]+'</b></p>').join('')+'</div><button class="sec" onclick="dlg.close()">'+(done?'Close':'Stop')+'</button><p class="help">Need help? <a href="tel:0740430731">Call 0740430731</a></p>'};
+    for(let i=0;i<list.length;i++){
+      if(me!==run)return;
+      res[i][1]='Waiting for your PIN';show();
+      let status='';
+      try{
+        const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offerId:item.id,buyer:by,to:list[i]})}),j=await r.json();
+        if(!r.ok)status='failed';
+        else{log(j.orderId,list[i],item.amount,item.name);
+          for(let n=0;n<40&&me===run&&!status;n++){await new Promise(f=>setTimeout(f,3000));
+            try{const o=await state(j.orderId);if(o.status==='paid'||o.status==='failed')status=o.status}catch(e){}}}
+      }catch(e){}
+      if(me!==run)return;
+      res[i][1]=status==='paid'?'Paid':status==='failed'?'Not paid':'Not confirmed';
+      if(!status)break; /* never send another prompt while one is unresolved */
+    }
+    show(true);
+  }
+  window.pay=function(){return mode==='many'?many():pay()};
+  window.wait=function(id){log(id,norm(mode==='friend'?window.v2:window.v1));return wait(id)};
+
+  /* my orders (this phone only), set out like a receipt book */
+  const mine=document.createElement('button'),out=document.createElement('div');
+  mine.id='mine';mine.textContent='My orders';out.id='orders';out.hidden=true;$('#extras').append(mine,out);
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+  let view=0;
+  async function orders(){
+    const me=++view,a=read();out.hidden=false;
+    const head=el('h3','','Order record');
+    if(!a.length){out.replaceChildren(head,el('p','','No orders from this phone yet.'));return}
+    const rows=a.map(x=>{
+      const row=el('div','row'),top=el('div','line'),foot=el('div','line meta'),st=el('span','st','Checking...');
+      top.append(el('b','',x.name),el('b','',x.amount?'KSh '+x.amount:''));
+      foot.append(el('span','',new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})),st);
+      row.append(top,el('div','to',x.to),foot);
+      state(x.id).then(o=>{st.textContent=o.status==='paid'?'Paid':o.status==='failed'?'Not paid':o.status?'Waiting':'Could not check';st.dataset.s=o.status||''}).catch(()=>{st.textContent='Could not check'});
+      return row});
+    const count=el('p','count',a.length+(a.length>1?' orders':' order')+', newest first');
+    const clear=el('button','clear','Clear orders');let sure=false;
+    clear.onclick=()=>{
+      if(!sure){sure=true;clear.textContent='Tap again to clear all';return}
+      try{localStorage.removeItem('km_orders')}catch(e){}
+      orders()};
+    out.replaceChildren(head,count,...rows,clear);
+  }
+  mine.onclick=()=>{if(out.hidden)orders();else{view++;out.hidden=true}};
+
+  /* open a shared bundle link */
+  let linked=(location.hash.match(/^#b=(.+)$/)||[])[1];
+  function open(){if(!linked||!O.length)return;const o=O.find(x=>String(x.id)===decodeURIComponent(linked));linked=null;history.replaceState(null,'',location.pathname+location.search);if(o)pick(o.id)}
+  new MutationObserver(open).observe($('#grid'),{childList:true});open();
+
+  /* notice: put a short message in notice.txt next to the page */
+  fetch('/notice.txt',{cache:'no-store'}).then(async r=>{
+    if(!r.ok||!/text\/plain/.test(r.headers.get('content-type')||''))return;
+    const t=(await r.text()).trim();if(!t||t.length>200)return;
+    const n=document.createElement('div');n.id='notice';n.textContent=t;$('#tabs').before(n)}).catch(()=>{});
+
+  /* language */
+  let sw=false;try{sw=localStorage.getItem('km_lang')==='sw'}catch(e){}
+  const btn=document.createElement('button');btn.id='lang';btn.textContent=sw?'English':'Kiswahili';
+  btn.onclick=()=>{try{localStorage.setItem('km_lang',sw?'en':'sw')}catch(e){}location.reload()};
+  $('.masthead').appendChild(btn);
+  if(!sw)return;
+  document.documentElement.lang='sw';
+  const D={'Home':'Mwanzo','Bundles':'Vifurushi','About':'Kuhusu','How':'Jinsi',' it works':' inavyofanya','Contact':'Wasiliana','FAQ':'Maswali',
+  'Our bundles':'Vifurushi vyetu','Choose your bundle':'Chagua kifurushi','Tap a bundle to buy.':'Gusa kifurushi ununue.','All':'Vyote','Buy':'Nunua','Best value':'Thamani bora',
+  'Hourly bundles':'Vifurushi vya saa','Daily bundles':'Vifurushi vya siku','Weekly bundles':'Vifurushi vya wiki','Monthly bundles':'Vifurushi vya mwezi','More bundles':'Vifurushi zaidi','Data bundles':'Vifurushi vya data',
+  'About us':'Kutuhusu','Data bundles without the hassle':'Vifurushi bila usumbufu','Data, SMS and minutes bundles. Pick one, pay with M-Pesa, done.':'Vifurushi vya data, SMS na dakika. Chagua, lipa kwa M-Pesa, basi.',
+  'Pay with an M-Pesa prompt':'Lipa kupitia ujumbe wa M-Pesa','Buy for yourself or a friend':'Jinunulie au mnunulie rafiki','We never see your PIN':'Hatuoni PIN yako kamwe','Call or WhatsApp us anytime':'Tupigie au WhatsApp wakati wowote',
+  'How it works':'Jinsi inavyofanya','Buy in 3 easy steps':'Nunua kwa hatua 3 rahisi','Done in under a minute.':'Chini ya dakika moja.','Pick a bundle':'Chagua kifurushi','Choose an offer.':'Chagua ofa.','Enter the number':'Weka namba','Add your number, or a friend\'s.':'Weka namba yako au ya rafiki.','Approve on M-Pesa':'Thibitisha kwa M-Pesa','Enter your PIN on the prompt.':'Weka PIN yako.',
+  'Contact the owner':'Wasiliana na mmiliki','Questions or bulk orders? Call us.':'Maswali au oda kubwa? Tupigie.','Call now':'Piga sasa','Common questions':'Maswali ya kawaida',
+  'How long does delivery take?':'Inachukua muda gani kufika?','Usually in a minute or two. Still waiting? Call 0740430731.':'Kwa kawaida dakika moja au mbili. Bado unasubiri? Piga 0740430731.',
+  'Does Okoa Jahazi affect my purchase?':'Je, Okoa Jahazi inaathiri ununuzi wangu?','No. You get our offers with or without Okoa Jahazi.':'Hapana. Unapata ofa zetu uwe na Okoa Jahazi au la.',
+  'Can I buy for someone else?':'Naweza kumnunulia mtu mwingine?','Yes. Pick "For a friend" and add their number.':'Ndiyo. Chagua "Kwa rafiki" kisha weka namba yake.',
+  'I did not get the M-Pesa prompt.':'Sikupata ujumbe wa M-Pesa.','Check your network and number, then try again. Still stuck? Call us.':'Angalia mtandao na namba, kisha jaribu tena. Bado? Tupigie.',
+  'I paid but did not receive my data.':'Nililipa lakini sikupata data.','Call or WhatsApp 0740430731 with your M-Pesa message.':'Piga au WhatsApp 0740430731 ukiwa na ujumbe wa M-Pesa.',
+  'Get our offers with or without':'Pata ofa zetu uwe na au bila','For myself':'Yangu','For a friend':'Kwa rafiki','Several numbers':'Namba kadhaa','Your M-Pesa number':'Namba yako ya M-Pesa',"Friend's number":'Namba ya rafiki',
+  'The data goes to this number.':'Data itaenda kwa namba hii.','You pay. Your friend gets the data.':'Unalipa, rafiki anapata data.','Up to 5 numbers, one per line. You get a separate M-Pesa prompt and pay for each.':'Hadi namba 5, moja kwa kila mstari. Utapata ujumbe na kulipia kila namba.',
+  'Cancel':'Ghairi','Close':'Funga','Stop':'Simamisha','Try again':'Jaribu tena','Need help?':'Unahitaji msaada?','Check your phone':'Angalia simu yako','Payment received':'Malipo yamepokelewa','Payment not completed':'Malipo hayakukamilika','Still waiting':'Bado tunasubiri','Summary':'Muhtasari',
+  'Paid':'Imelipwa','Not paid':'Haijalipwa','Not confirmed':'Haijathibitishwa','Not started':'Bado','Waiting for your PIN':'Inasubiri PIN yako','My orders':'Oda zangu','No orders from this phone yet.':'Hakuna oda kutoka simu hii.',
+  'Share on WhatsApp':'Mshirikishe rafiki kwa WhatsApp','Share this bundle on WhatsApp':'Shiriki kifurushi hiki kwa WhatsApp','Add this shop to your home screen':'Weka duka hili kwenye skrini ya simu','Forget numbers':'Futa namba','Choose from contacts':'Chagua kutoka anwani','Get help on WhatsApp':'Pata msaada WhatsApp','Order record':'Rekodi ya oda','Clear orders':'Futa oda','Tap again to clear all':'Gusa tena kufuta zote','Checking...':'Inaangalia...','Could not check':'Imeshindwa kuangalia','Waiting':'Inasubiri','Up to 5 numbers, one per line. Pay once for all of them.':'Hadi namba 5, moja kwa kila mstari. Lipa mara moja kwa zote.','Pay with M-Pesa':'Lipa kwa M-Pesa','One payment is not available yet':'Malipo ya mara moja bado hayapatikani','Pay each number separately':'Lipa kila namba kivyake','No internet. Connect to buy.':'Hakuna mtandao. Unganisha ili ununue.'};
+  const R=[[/^Pay KSh (\d+) with M-Pesa$/,'Lipa KSh $1 kwa M-Pesa'],[/^Pay KSh (\d+) for each number$/,'Lipa KSh $1 kwa kila namba'],[/^Enter your PIN to pay KSh (\d+)\. Keep this page open\.$/,'Weka PIN kulipa KSh $1. Usifunge ukurasa huu.'],[/^Yes, send to (.+)$/,'Ndiyo, tuma kwa $1'],[/^Pay KSh (\d+) for (\d+) numbers?$/,'Lipa KSh $1 kwa namba $2'],[/^Buy again: /,'Nunua tena: '],[/^Call (\d+)$/,'Piga $1']];
+  const tr=s=>{const k=s.trim();if(!k)return s;if(D[k])return s.replace(k,()=>D[k]);for(const [a,b] of R)if(a.test(k))return s.replace(k,()=>k.replace(a,b));return s};
+  function walk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))continue;const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}
+    $('#budget').placeholder='Una pesa ngapi? mf. 50'}
+  new MutationObserver(walk).observe(document.body,{childList:true,subtree:true});walk();
+})();
+</script>
+<style>#offline{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#b00020;color:#fff;text-align:center;padding:10px;font-weight:700}#offline[hidden]{display:none}</style>
+<script>
+/* fill own number, pick from contacts, check friend's number, WhatsApp help, offline bar */
+(function(){
+  const form=window.showForm,pay=window.pay,end=window.end;
+  window.showForm=function(err){
+    if(!window.v1)try{window.v1=(JSON.parse(localStorage.getItem('km_last'))||{}).by||''}catch(e){}
+    form(err);
+    const t=$('#to');
+    if(t&&navigator.contacts&&navigator.contacts.select){
+      const b=document.createElement('button');b.type='button';b.className='sec';b.textContent='Choose from contacts';
+      b.onclick=async()=>{try{const c=await navigator.contacts.select(['tel']);if(c[0]&&c[0].tel[0])t.value=c[0].tel[0].replace(/[\s-]/g,'')}catch(e){}};
+      t.after(b);
+    }
+  };
+  let sure='';
+  window.pay=function(){
+    keep();const to=window.v2||'';
+    if(mode==='friend'&&ok(window.v1||'')&&ok(to)&&sure!==to){sure=to;$('#go').textContent='Yes, send to '+to;return}
+    sure='';return pay();
+  };
+  dlg.addEventListener('close',()=>{sure=''});
+  window.end=function(i,t,m,retry){
+    end(i,t,m,retry);if(!retry)return;
+    const a=document.createElement('a');a.className='blink';a.target='_blank';a.rel='noopener';a.textContent='Get help on WhatsApp';
+    a.href='https://wa.me/254740430731?text='+encodeURIComponent('Help with my order: '+cur.name+', KSh '+cur.amount+', paid from '+(window.v1||'')+(mode==='friend'?', for '+window.v2:'')+', '+new Date().toLocaleString('en-GB'));
+    sh.appendChild(a);
+  };
+  const off=document.createElement('div');off.id='offline';off.textContent='No internet. Connect to buy.';document.body.appendChild(off);
+  const net=()=>off.hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
+})();
+</script>
+</body></html>
