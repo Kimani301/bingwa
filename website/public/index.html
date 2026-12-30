@@ -453,4 +453,32 @@ links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
 var on=links[cur];if(pill.scrollWidth>pill.clientWidth)pill.scrollTo({left:on.offsetLeft-pill.clientWidth/2+on.offsetWidth/2,behavior:'smooth'})}
 window.addEventListener('scroll',mark,{passive:true});mark()}catch(e){}})();
 </script>
+<style>
+#extras{max-width:520px;margin:0 auto 22px;display:grid;gap:10px}
+#extras button,#extras a,#extras input{font:700 15px var(--ss);border-radius:14px;padding:13px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--navy);text-align:center;width:100%;cursor:pointer}
+#extras input{cursor:text;text-align:left}#extras .again{background:var(--navy);color:#fff;border-color:var(--navy)}
+#fit{display:grid;gap:8px}
+</style>
+<script>
+(function(){
+  const get=()=>{try{return JSON.parse(localStorage.getItem('km_last'))}catch(e){return null}};
+  const box=document.createElement('div');box.id='extras';
+  box.innerHTML='<div id="again"></div><input id="budget" inputmode="numeric" placeholder="How much do you have? e.g. 50" aria-label="Your budget in shillings"><div id="fit"></div><a id="share" target="_blank" rel="noopener">Share with a friend on WhatsApp</a>';
+  document.querySelector('#chips').before(box);
+  $('#share').href='https://wa.me/?text='+encodeURIComponent('Buy data bundles with M-Pesa here: '+location.origin);
+  const btn=(o,label,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=label+o.name+' - KSh '+o.amount;b.onclick=fn;return b};
+  function extras(){
+    const l=get(),o=l&&O.find(x=>x.id===l.id);
+    $('#again').replaceChildren(...(o?[btn(o,'Buy again: ','again',()=>{window.v1=l.by;window.v2='';pick(o.id)})]:[]));
+    const n=parseInt($('#budget').value,10),fit=n>0?O.filter(x=>x.amount<=n).slice(-3).reverse():[];
+    $('#fit').replaceChildren(...fit.map(x=>btn(x,'','',()=>pick(x.id))));
+    if(n>0&&!fit.length)$('#fit').textContent='No bundle at that amount yet.';
+  }
+  $('#budget').oninput=extras;
+  new MutationObserver(extras).observe($('#grid'),{childList:true});
+  /* remember the last bundle and the buyer's number on this phone only */
+  const realPay=window.pay;
+  window.pay=function(){keep();if(ok(window.v1||''))try{localStorage.setItem('km_last',JSON.stringify({id:cur.id,by:window.v1}))}catch(e){}return realPay()};
+})();
+</script>
 </body></html>
