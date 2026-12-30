@@ -12,6 +12,8 @@ services:
       mountPath: /data
       sizeGB: 1
     envVars:
+      - key: AMB_KEYS
+        sync: false           # ambassador codes, comma separated, 8+ characters each
       - key: DATA_DIR
         value: /data
       - key: TXN_TYPE

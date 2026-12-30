@@ -19,14 +19,16 @@ async function daraja(p,body){const ts=stamp();
   const r=await fetch(BASE+p,{method:'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},
     body:JSON.stringify({BusinessShortCode:SHORTCODE,Password:Buffer.from(SHORTCODE+E.PASSKEY+ts).toString('base64'),Timestamp:ts,...body})});
   return read(r,p.includes('query')?'status check':'prompt')}
-const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,x-shop-key','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS'};
+const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,x-shop-key,x-amb-key','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS'};
 const send=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store',...CORS});res.end(JSON.stringify(o))};
-const body=req=>new Promise(r=>{let b='';req.on('data',d=>{b+=d;if(b.length>2e4)req.destroy()});req.on('end',()=>{try{r(JSON.parse(b||'{}'))}catch(e){r({})}})});
+const body=(req,max=2e4)=>new Promise(r=>{let b='';req.on('data',d=>{b+=d;if(b.length>max)req.destroy()});req.on('end',()=>{try{r(JSON.parse(b||'{}'))}catch(e){r({})}})});
 const openData=()=>{const all=Object.values(db.orders);
   return{pending:all.filter(o=>o.status==='pending'&&Date.now()-o.t<3e5).map(o=>({id:o.id,buyer:local(o.buyer),amount:o.amount})),
     paid:all.filter(o=>o.status==='paid'&&!o.acked).map(o=>({id:o.id,offerId:o.offerId,name:o.name,amount:o.amount,to:local(o.to),buyer:local(o.buyer),receipt:o.receipt||''}))}};
 const waiters=[];
 const flush=()=>{const d=openData();if(!d.paid.length)return;while(waiters.length){const w=waiters.pop();clearTimeout(w.t);send(w.res,200,d)}};
+/* one code per ambassador, comma separated; remove a code to cut that person off */
+const AMB=(E.AMB_KEYS||'').split(',').map(x=>x.trim()).filter(x=>x.length>=8);
 const isShop=req=>SHOP_KEY&&req.headers['x-shop-key']===SHOP_KEY;
 const pub=o=>({id:o.id,status:o.status,reason:o.reason||'',name:o.name,amount:o.amount,to:o.to});
 async function lazyCheck(o){ /* callback lost? ask Safaricom directly */
@@ -41,6 +43,16 @@ http.createServer(async(req,res)=>{try{
   if(req.method==='PUT'&&p==='/api/offers'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
     const a=await body(req);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
     db.offers=a.slice(0,200).map(o=>({id:String(o.id).slice(0,40),name:String(o.name).slice(0,80),amount:Math.round(+o.amount)})).filter(o=>o.amount>0);save();return send(res,200,{ok:1})}
+  if(req.method==='PUT'&&p==='/api/customers'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
+    const a=await body(req,5e5);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
+    db.customers=a.slice(0,3000).map(c=>({p:String(c.p).slice(0,15),n:String(c.n||'').slice(0,60),r:c.r?1:0,l:c.l?1:0,u:String(c.u||'').slice(0,10)}));save();return send(res,200,{ok:1})}
+  if(req.method==='GET'&&p==='/api/customers'){if(!AMB.includes(String(req.headers['x-amb-key']||'')))return send(res,401,{error:'Bad ambassador code'});
+    return send(res,200,db.customers||[])}
+  if(req.method==='PUT'&&p==='/api/sales'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
+    const a=await body(req,1e5);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
+    db.sales=a.slice(0,100).map(x=>({c:String(x.c||'').slice(0,60),p:String(x.p||'').slice(0,15),n:String(x.n||'').slice(0,80),a:+x.a||0,s:String(x.s||'').slice(0,10),t:+x.t||0}));save();return send(res,200,{ok:1})}
+  if(req.method==='GET'&&p==='/api/sales'){if(!AMB.includes(String(req.headers['x-amb-key']||'')))return send(res,401,{error:'Bad ambassador code'});
+    return send(res,200,db.sales||[])}
   if(req.method==='POST'&&p==='/api/pay'){
     const b=await body(req),o=db.offers.find(x=>x.id===b.offerId),buyer=phone(b.buyer),to=phone(b.to||b.buyer);
     if(!o)return send(res,400,{error:'That offer is no longer available'});

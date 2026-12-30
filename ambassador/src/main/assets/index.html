@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="main.css"></head><body><header><div class="brandline"><span class="brandmark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 9.2a14 14 0 0 1 19 0"/><path d="M5.8 12.7a9.3 9.3 0 0 1 12.4 0"/><path d="M9.2 16.1a4.6 4.6 0 0 1 5.6 0"/><circle cx="12" cy="19.6" r="1.6" fill="#f59e0b" stroke="none"/></svg></span><span class="brandcopy"><b>Bn</b><small>AMBASSADOR</small></span></div></header>
+<main id="view"><div id="nav"></div><div class="own" id="m"></div></main>
+<script>
+const K='amb';let S={url:'',key:'',aud:'all',sent:{},off:[],list:[],offers:[],till:'3563482',open:'Hi {name}, a reminder of our offers today:',close:'',skip:3};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+let tab='Sales',flt='All',sales=[],run=null,note='';
+const save=()=>localStorage.setItem(K,JSON.stringify(S)),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const phone=s=>{const m=String(s).replace(/[\s\-()]/g,'').match(/^(?:\+?254|0)?([17]\d{8})$/);return m?'0'+m[1]:''};
+const cat=n=>/sms/i.test(n)?'SMS':/min/i.test(n)?'Minutes':'Data';
+const picked=()=>S.offers.filter(o=>!S.off.includes(o.id));
+const AUD={all:'Everyone',regs:'Regulars, 3+ purchases',lapsed:'Not back in 14 days',Data:'Usually buy Data',Minutes:'Usually buy Minutes',SMS:'Usually buy SMS'};
+const CAT={tunukiwa:'Data',minutes:'Minutes',sms:'SMS'};
+const inAud=(c,a)=>a==='all'||(a==='regs'?c.r:a==='lapsed'?c.l:CAT[c.u]===a);
+const due=()=>S.list.filter(c=>inAud(c,S.aud)&&(!S.skip||!S.sent[c.p]||Date.now()-S.sent[c.p]>=S.skip*864e5));
+function text(c){
+  const body=['Data','Minutes','SMS'].map(k=>{const l=picked().filter(o=>cat(o.name)===k);
+    return l.length?k.toUpperCase()+'\n'+l.map(o=>'Ksh'+o.amount+': '+o.name.replace(/\s*@\s*(ksh|kes)\.?\s*[\d.,]+/i,'')).join('\n'):''}).filter(Boolean).join('\n\n');
+  if(!body)return '';
+  const w=c&&c.n?c.n.trim().split(/\s+/)[0]:'',f=/^[A-Za-z][A-Za-z'-]{1,19}$/.test(w)?' '+w[0].toUpperCase()+w.slice(1).toLowerCase():'';
+  return [S.open.replace(/\s*\{name\}/i,()=>f),body,'Till : 3563482'].join('\n\n');
+}
+async function sync(){
+  loadSales();
+  if(!S.url){note='Enter the shop website address to load the offers.';return draw()}
+  note='Loading offers...';draw();
+  try{const r=await fetch(S.url+'/api/offers');if(!r.ok)throw 0;const a=await r.json();if(!Array.isArray(a))throw 0;
+    S.offers=a.sort((x,y)=>x.amount-y.amount);save();note=a.length?'Offers are up to date.':'The shop has no active offers right now.';
+    const q=await fetch(S.url+'/api/customers',{headers:{'x-amb-key':S.key}});
+    if(q.status===401){S.list=[];save();note='Enter a valid ambassador code on the Customers tab to see customers.'}
+    else{if(!q.ok)throw 0;S.list=await q.json();save()}}
+  catch(e){note='Could not reach the shop. Check the address and your internet. Showing the last saved offers.'}
+  draw();
+}
+async function loadSales(){
+  if(!S.url||!S.key)return;
+  try{const r=await fetch(S.url+'/api/sales',{headers:{'x-amb-key':S.key}});
+    if(r.status===401)sales=[];else if(r.ok)sales=await r.json();else return;
+    if(tab==='Sales')draw()}catch(e){}
+}
+setInterval(loadSales,20000);
+function setUrl(v){v=v.trim().replace(/\/+$/,'');if(v&&!/^https?:\/\//i.test(v))v='https://'+v;S.url=v;save();sync()}
+function tog(i){const id=S.offers[i].id,n=S.off.indexOf(id);n<0?S.off.push(id):S.off.splice(n,1);save()}
+function send(){
+  const q=due().slice(0,100);
+  if(!text()){note='Tick at least one offer first.';return draw()}
+  if(!q.length){note='No customers to text. Add some, or change the skip setting.';return draw()}
+  if(!confirm('Send to '+q.length+' customers? This uses your airtime.'))return;
+  run={q:q,i:0,ok:0,fail:0};step();
+}
+function step(){
+  if(!run)return;
+  if(run.i>=run.q.length)return stop();
+  const c=run.q[run.i++],r=window.Phone?Phone.sendSms(c.p,text(c)):'error';
+  if(r==='ok'){run.ok++;S.sent[c.p]=Date.now();save()}else run.fail++;
+  if(r==='no_permission'){stop();note='Allow SMS for Bn Ambassador in the phone settings, then send again.';return draw()}
+  note='Sending: '+run.i+' of '+run.q.length+'. Keep this app open.';draw();run.t=setTimeout(step,3500);
+}
+function stop(){if(!run)return;clearTimeout(run.t);note=run.ok+' sent, '+run.fail+' failed.';run=null;draw()}
+const field=(l,k)=>'<label class="f">'+l+'</label><input type="text" value="'+esc(S[k])+'" onchange="S.'+k+'=this.value;save();draw()">';
+const preview=()=>{const t=text(due()[0]);return t?'<div class="mkbub">'+esc(t)+'</div><p class="hint">'+t.length+' characters, about '+Math.ceil(t.length/(t.length>160?153:160))+' SMS each.</p>':'<p>Tick at least one offer to see the message.</p>'};
+function draw(){
+  $('nav').innerHTML='<div class="per sub">'+['Sales','Offers','Customers','Message','Send'].map(t=>'<button type="button" class="'+(t===tab?'on':'')+'" onclick="tab=\''+t+'\';note=\'\';draw()">'+t+'</button>').join('')+'</div>';
+  let h='<p role="status">'+esc(note)+'</p>';
+  if(tab==='Sales'){const F={All:0,Live:['queued','dialing','pending'],Success:['success'],Failed:['failed','refunded']},L={queued:'Queued',dialing:'Dialing',pending:'Waiting',success:'Success',failed:'Failed',refunded:'Refunded'};
+    h+='<div class="per sub">'+Object.keys(F).map(k=>'<button type="button" class="'+(k===flt?'on':'')+'" onclick="flt=\''+k+'\';draw()">'+k+'</button>').join('')+'</div>'
+      +(sales.filter(x=>!F[flt]||F[flt].includes(x.s)).map(x=>'<div class="r"><div>'+esc(x.c||x.p)+'<br><small>'+esc(x.p+' \u00B7 '+x.n)+' \u00B7 '+new Date(x.t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div><div style="text-align:right">Ksh '+x.a+'<br><b style="color:var('+(x.s==='success'?'--g':x.s==='failed'?'--r':'--a')+')">'+(L[x.s]||'')+'</b></div></div>').join('')||'<p class="hint">No sales to show. Enter your code on the Customers tab.</p>')
+      +'<button class="btn p" onclick="loadSales()">Refresh sales</button>'}
+  if(tab==='Offers')h+='<h2>Offers to include</h2>'+['Data','Minutes','SMS'].map(k=>{const a=S.offers.map((o,i)=>[o,i]).filter(x=>cat(x[0].name)===k);return a.length?'<div class="mkh"><b>'+k+'<span class="mkc">'+a.length+'</span></b></div><div class="mkg">'+a.map(([o,i])=>'<label class="mkp"><input type="checkbox" '+(S.off.includes(o.id)?'':'checked')+' onchange="tog('+i+')"><span><b>Ksh '+o.amount+'</b>'+esc(o.name)+'</span></label>').join('')+'</div>':''}).join('')
+    +field('Shop website address','url').replace('S.url=this.value;save();draw()','setUrl(this.value)')+'<button class="btn p" onclick="sync()">Refresh offers</button>';
+  if(tab==='Customers')h+=field('Your ambassador code','key').replace('save();draw()','save();sync()')+'<button class="btn p" onclick="sync()">Refresh customers</button><label class="f">Send to</label><select onchange="S.aud=this.value;save();draw()">'
+    +Object.keys(AUD).map(k=>'<option value="'+k+'"'+(k===S.aud?' selected':'')+'>'+AUD[k]+' ('+S.list.filter(c=>inAud(c,k)).length+')</option>').join('')+'</select>'
+    +S.list.filter(c=>inAud(c,S.aud)).map(c=>'<div class="r"><span>'+esc(c.n||'No name')+'</span><span>'+esc(c.p)+'</span></div>').join('');
+  if(tab==='Message')h+=field('Opening line ({name} is the first name)','open')+preview();
+  if(tab==='Send')h+='<label class="f">Skip customers texted in the last</label><select onchange="S.skip=+this.value;save();draw()">'+[0,1,3,7].map(d=>'<option value="'+d+'"'+(d===S.skip?' selected':'')+'>'+(d?d+' day'+(d>1?'s':''):'Do not skip')+'</option>').join('')+'</select>'
+    +'<p>'+due().length+' customers will get it'+(due().length>100?' (100 per round)':'')+'.</p>'+preview()+(run?'<button class="btn p" onclick="stop()">Stop</button>':'<button class="btn p" onclick="send()">Send</button>');
+  $('m').innerHTML=h;
+}
+draw();if(S.url)sync();
+</script></body></html>

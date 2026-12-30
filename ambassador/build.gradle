@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.bn.ambassador'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.bn.ambassador"
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName "1.3"
+    }
+
+    signingConfigs {
+        bn {
+            storeFile file('../app/bn-debug.p12')
+            storePassword 'bnbnbn'
+            keyAlias 'bn'
+            keyPassword 'bnbnbn'
+            storeType 'pkcs12'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.bn
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
