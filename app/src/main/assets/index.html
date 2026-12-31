@@ -771,7 +771,7 @@ function celebrate(s){
     d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.setProperty('--rot',(360+Math.random()*540)+'deg');
     d.style.animationDelay=(Math.random()*.35)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 }
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m){const t=$('#toast');(document.querySelector('dialog[open]')||document.body).appendChild(t);/* a message behind an open pop-up cannot be seen */t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- phone + SMS parsing ---------- */
 function normPhone(p){if(!p)return null;let d=String(p).replace(/\D/g,'');if(d.startsWith('254')&&d.length===12)d='0'+d.slice(3);else if(d.length===9&&/^[17]/.test(d))d='0'+d;return /^0[17]\d{8}$/.test(d)?d:null}
@@ -1382,7 +1382,7 @@ function priceHint(k){
   const p=a-c;e.innerHTML=p<0?'<b style="color:var(--r,#c0392b)">Loss of KSh '+fmt(-p)+' per sale</b>':'Profit per sale: <b>KSh '+fmt(p)+'</b>';
 }
 function saveOffer(){
-  const name=$('#oName').value.trim(),amount=+$('#oAmt').value,ussd=$('#oUssd').value.trim(),id=$('#oId').value,cost=costVal('#oCost');
+  const name=$('#oName').value.trim(),amount=+$('#oAmt').value,ussd=cleanCode($('#oUssd').value),id=$('#oId').value,cost=costVal('#oCost');
   if(!name||!(amount>0)||!/\bn\b/i.test(ussd)||!/^\*.*#$/.test(ussd))return toast('Add a name, a set price, and a code like *180*5*2*n*2*1#');
   if(isNaN(cost))return toast('Enter a valid Safaricom price');
   if(id){const o=offers.find(x=>x.id===id);Object.assign(o,{name,amount,ussd});if(cost===null)delete o.cost;else o.cost=cost}else{const o={id:uid(),name,amount,ussd,on:true};if(cost!==null)o.cost=cost;offers.push(o)}
@@ -1513,11 +1513,14 @@ function openAdv(id){
   adlg.showModal();
 }
 /* *444*5*3*2*1*n*2#  ->  ["*444#","5","3","2","1","n","2"] */
+/* pasted codes: drop spaces and invisible characters, turn look-alike symbols into * and # */
+function cleanCode(t){return String(t||'').normalize('NFKC').replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,'')}
 function parseUssd(code){
-  const c=String(code||'').replace(/\s+/g,'');
-  if(!/^\*[0-9a-z*]+#$/i.test(c))return null;
+  const c=cleanCode(code);
+  if(!/^\*[0-9a-z*#]+#$/i.test(c))return null;
   const p=c.slice(1,-1).split('*');
-  if(p.length<2||p.some(x=>!x))return null;
+  /* a lone # between stars is a menu reply (*444*#*3...); # anywhere else is a mistake */
+  if(p.length<2||p.some((x,i)=>!/^[0-9a-z]+$/i.test(x)&&!(i&&x==='#')))return null;
   return ['*'+p[0]+'#'].concat(p.slice(1));
 }
 function advCode(steps){
