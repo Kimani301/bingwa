@@ -25,12 +25,13 @@ const body=(req,max=2e4)=>new Promise(r=>{let b='';req.on('data',d=>{b+=d;if(b.l
 const openData=()=>{const all=Object.values(db.orders);
   return{pending:all.filter(o=>o.status==='pending'&&Date.now()-o.t<3e5).map(o=>({id:o.id,buyer:local(o.buyer),amount:o.amount})),
     paid:all.filter(o=>o.status==='paid'&&!o.acked).map(o=>({id:o.id,offerId:o.offerId,name:o.name,amount:o.amount,to:local(o.to),buyer:local(o.buyer),receipt:o.receipt||''}))}};
-const waiters=[];
+const waiters=[];let seen=0; /* last time the selling phone asked for orders */
+
 const flush=()=>{const d=openData();if(!d.paid.length)return;while(waiters.length){const w=waiters.pop();clearTimeout(w.t);send(w.res,200,d)}};
 /* one code per ambassador, comma separated; remove a code to cut that person off */
 const AMB=(E.AMB_KEYS||'').split(',').map(x=>x.trim()).filter(x=>x.length>=8);
 const isShop=req=>SHOP_KEY&&req.headers['x-shop-key']===SHOP_KEY;
-const pub=o=>({id:o.id,status:o.status,reason:o.reason||'',name:o.name,amount:o.amount,to:o.to});
+const pub=o=>({delivery:o.delivery||'',id:o.id,status:o.status,reason:o.reason||'',name:o.name,amount:o.amount,to:o.to});
 async function lazyCheck(o){ /* callback lost? ask Safaricom directly */
   if(o.status!=='pending'||Date.now()-o.t<25000||!o.checkout)return;
   try{const j=await daraja('/mpesa/stkpushquery/v1/query',{CheckoutRequestID:o.checkout});
@@ -39,6 +40,7 @@ const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg
 http.createServer(async(req,res)=>{try{
   const u=new URL(req.url,'http://x'),p=u.pathname;
   if(req.method==='OPTIONS'){res.writeHead(204,CORS);return res.end()}
+  if(req.method==='GET'&&p==='/api/status')return send(res,200,{online:waiters.length>0||Date.now()-seen<90000});
   if(req.method==='GET'&&p==='/api/offers')return send(res,200,db.offers.map(o=>({id:o.id,name:o.name,amount:o.amount})));
   if(req.method==='PUT'&&p==='/api/offers'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
     const a=await body(req);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
@@ -73,11 +75,14 @@ http.createServer(async(req,res)=>{try{
   let m=p.match(/^\/api\/order\/(\w+)$/);
   if(req.method==='GET'&&m){const o=db.orders[m[1]];if(!o)return send(res,404,{error:'Not found'});await lazyCheck(o);return send(res,200,pub(o))}
   if(req.method==='GET'&&p==='/api/orders/open'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
-    const d=openData();if(u.searchParams.get('wait')!=='1'||d.paid.length)return send(res,200,d);
+    seen=Date.now();const d=openData();if(u.searchParams.get('wait')!=='1'||d.paid.length)return send(res,200,d);
     const w={res,t:setTimeout(()=>{waiters.splice(waiters.indexOf(w),1);send(res,200,openData())},25000)};waiters.push(w);
     req.on('close',()=>{clearTimeout(w.t);const i=waiters.indexOf(w);if(i>=0)waiters.splice(i,1)});return}
   m=p.match(/^\/api\/orders\/(\w+)\/ack$/);
   if(req.method==='POST'&&m){if(!isShop(req))return send(res,401,{error:'Bad shop key'});const o=db.orders[m[1]];if(o){o.acked=1;save()}return send(res,200,{ok:1})}
+  m=p.match(/^\/api\/orders\/(\w+)\/delivery$/);
+  if(req.method==='POST'&&m){if(!isShop(req))return send(res,401,{error:'Bad shop key'});const o=db.orders[m[1]],s=(await body(req)).status;
+    if(o&&(s==='success'||s==='failed')){o.delivery=s;save()}return send(res,200,{ok:1})}
   const f=path.join(__dirname,'public',p==='/'?'index.html':p);
   if(f.startsWith(path.join(__dirname,'public'))&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});return fs.createReadStream(f).pipe(res)}
   send(res,404,{error:'Not found'})

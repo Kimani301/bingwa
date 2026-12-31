@@ -1731,9 +1731,10 @@ const Web=(()=>{
     const code=w.receipt||('WEB'+w.id);
     /* already handled from the M-Pesa text (same receipt code, or no receipt but same payer and amount a moment ago) */
     const handled=sales.some(x=>x.code===code)||(!w.receipt&&sales.some(x=>!x.web&&x.amount===w.amount&&x.phone===normPhone(w.buyer)&&Date.now()-x.t<600000));
+    if(handled){const x=sales.find(x=>x.code===code);if(x){x.wid=w.id;save()}}
     if(!handled){
       const o=offers.find(x=>x.id===w.offerId)||offers.find(x=>x.on&&x.amount===w.amount),ph=normPhone(w.to);
-      const s={id:uid(),code,amount:w.amount,phone:ph,client:'Website',name:o?o.name:w.name,ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now(),web:1};
+      const s={id:uid(),code,amount:w.amount,phone:ph,client:'Website',name:o?o.name:w.name,ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now(),web:1,wid:w.id};
       if(!ph)fail(s,'Invalid number on web order');else if(!o)fail(s,'Offer no longer exists');else build(s,o);
       if(old&&s.status==='queued'){s.status='failed';s.reason='Was waiting before Bn started. Check you have not already sent it, then tap Retry'}
       sales.unshift(s);addLog('Website order '+w.id+': KSh '+w.amount+' for '+w.to);save();pump();render();
@@ -1750,6 +1751,15 @@ const Web=(()=>{
     }
     looping=false;
   }
+  /* tell the website whether each web order was delivered */
+  let telling=false;
+  setInterval(async()=>{
+    if(telling||!on())return;telling=true;
+    for(const s of sales.filter(s=>s.wid&&(s.status==='success'||s.status==='failed')&&s.told!==s.status)){
+      try{await api('/api/orders/'+s.wid+'/delivery',{method:'POST',body:JSON.stringify({status:s.status})});s.told=s.status;save()}catch(e){break}
+    }
+    telling=false;
+  },8000);
   async function sync(){
     if(on())loop();
     if(!on()||busy)return;busy=true;
