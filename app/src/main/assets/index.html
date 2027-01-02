@@ -916,7 +916,7 @@ async function gotPayment0(body,at){
   /* every genuine M-Pesa payment is taken. A payment with no matching offer is saved as Failed (and the customer is told) so it is never lost. */
   const s={id:uid(),code,amount,phone,client:am?am.a.name:smsName(body),name:o?o.name:'',ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now()};
   if(am)s.amb=am.a.id;
-  if(!why)pbAdd(phone,smsName(body));
+  if(!why)try{BX('pbAdd',phone,smsName(body))}catch(e){}
   if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
   noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
@@ -1110,6 +1110,7 @@ function dialNow(id){
 const slowTick=()=>{
   const now=Date.now();
   /* the phone's heartbeat checks these deadlines, so a paused page timer can never leave customers stuck in the queue */
+  if(balSale&&(!sales.includes(balSale)||balSale.status!=='pending'||now-balSale.ts>180000)){const x=balSale;balSale=null;if(x.status==='pending'){fail(x,'Airtime check did not finish. Check with the customer before you retry');x.soft=1;save()}}
   if(balWait&&now-balTs>75000){clearTimeout(balWait);balWait=null;needBal=false;addLog('Balance check cleared (no reply). Sales can dial again')}
   const qw=sales.find(x=>x.status==='queued'&&now-x.ts>20000);
   if(qw&&now-(window._qlog||0)>60000){window._qlog=now;
@@ -1642,7 +1643,7 @@ function render(){
   const seg=(cur,opts,v2)=>`<div class="per sub" role="tablist">${opts.map(([k,l])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" onclick="${v2}='${k}';fresh=true;render()">${bdg(l)}</button>`).join('')}</div>`;
   if(tab!=='sell')sellBuilt=false;
   if(tab==='home')v.innerHTML=home();
-  else if(tab==='best')v.innerHTML='<div class="roll">'+bestCard(true)+'</div>';
+  else if(tab==='best')v.innerHTML=bestCard(true);
   else if(tab==='marketing'){const ae=document.activeElement,typing=v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing)v.innerHTML=BX('mkView')}
   else if(tab==='sell'){
     const typing=sellBuilt&&v.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
@@ -2299,7 +2300,7 @@ function pbFind(q){
 /* ---------- customer cards and profile ---------- */
 function custTab(r,i){
   const p=normPhone(r.ph);
-  return '<div class="cc"><span>'+(i+1)+'.</span><div><b>'+esc(r.nm||r.ph||'Customer')+'</b><small>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x this week</small></div>'+(p?'<button class="btn p" onclick="profile(\''+p+'\')">Profile</button>':'')+'</div>';
+  return '<ul><li class="row success"><div class="amt">'+fmt(r.tot)+'<small>KSh</small></div><div class="mid"><b>'+(i+1)+'. '+esc(r.nm||r.ph||'Customer')+'</b><span>'+esc(r.ph||'')+'</span><span>'+r.n+(r.n===1?' purchase':' purchases')+' this week</span></div><div class="end">'+(p?'<button class="btn p" aria-label="See profile" onclick="profile(\''+p+'\')">\uD83D\uDC64 Profile</button>':'')+'</div></li></ul>';
 }
 function profile(p){
   const c=cust[p]||{o:{}},name=(pb[p]&&pb[p].n)||c.n||p,day=new Date().setHours(0,0,0,0);
@@ -2777,7 +2778,7 @@ function ambView(){
    +'</div>';
 }
 
-Object.assign(window,{bnSection,bnTeamOwner,bnSendRefund,mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
+Object.assign(window,{custTab,profile,callCust,pbAdd,pbView,pbFind,bnSection,bnTeamOwner,bnSendRefund,mkGo,mkView,mkSet,mkTxt,mkTog,mkCat,mkReset,mkTest,mkSend,mkStop,ambFor,ambOffer,ambSetPkg,ambSetAmt,ambAdd,ambToggle,ambRemove,ambView,bnPinOk,bnPinNo,bnSetPin,bnRemovePin,bnClearHist,bnRefund,bnUnrefund,isBlocked,bnBlock,bnUnblock,bnBlockAdd,bnSaleActs,bnHours,hoursBtn,nearOffers,bnHold,bnOverride,custSync,bnText,bnExport,bnCopyReport,bnEodNow,bnBackup,bnRestore,bnFix,bnGapOk,bnBanners,bnTab,bnGoHealth,bnRst,bnRp,bnCf,bnMore,bnSetOwner,bnEodTime,moreSeg,bnIsTeam});
 window.bnHealthBad=healthBad;
 try{custSync()}catch(e){}
 })();

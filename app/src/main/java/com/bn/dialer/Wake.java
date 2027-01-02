@@ -86,7 +86,7 @@ final class Wake {
             @Override
             public void run() {
                 WebView w = Bridge.web;
-                if (w != null && Bridge.ready && tries++ < 10) {
+                if (w != null && Bridge.ready && tries++ < 50) {
                     try {
                         w.evaluateJavascript("(typeof busy==='function'&&busy())?'1':'0'", v -> {
                             if (v != null && v.contains("1")) H.postDelayed(this, 4000);
