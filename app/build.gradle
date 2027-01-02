@@ -10,8 +10,8 @@ android {
         applicationId "com.bn.dialer"
         minSdk 26
         targetSdk 34
-        versionCode 103
-        versionName "2.02"
+        versionCode 105
+        versionName "2.04"
     }
 
     signingConfigs {

@@ -554,8 +554,8 @@ nav#nav button[hidden],body.att nav#nav .ngrp{display:none!important}
 .cc div{flex:1;min-width:0}.cc b{display:block;font-size:18px;font-variant:small-caps}.cc small{color:var(--mute)}
 #prof{position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
 #prof{font-family:Georgia,'Noto Serif','Times New Roman',serif}
-.pcard{max-width:520px;margin:0 auto;background:var(--card);border:4px double var(--gold);border-radius:6px;padding:24px 18px;text-align:center}
-.pmono{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;border:3px double var(--gold);display:grid;place-items:center;font-size:28px;letter-spacing:2px;color:var(--pr)}
+.pcard{max-width:520px;margin:0 auto;background:var(--card);border:0;border-radius:28px;box-shadow:var(--sh);padding:24px 18px;text-align:center}
+.pmono{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;border:0;background:var(--prs);display:grid;place-items:center;font-size:28px;letter-spacing:2px;color:var(--pr)}
 #prof h1{margin:0;font:700 26px/1.3 Georgia,'Noto Serif',serif;font-variant:small-caps;letter-spacing:1px}
 .pnum{margin:4px 0 16px;color:var(--mute);letter-spacing:2px}
 #prof .btns{justify-content:center}#prof .btn{font-family:inherit}
@@ -1761,7 +1761,7 @@ const Web=(()=>{
   let tLast='',tAt=0;
   const tState=s=>s.refunded?'refunded':s.status==='success'?'delivered':s.held?'checking':s.status!=='failed'?'processing':isDup(s.reason)?'already':!s.name?'unavailable':s.soft?'checking':'failed';
   async function track(){
-    const b=JSON.stringify(sales.filter(s=>s.phone&&!String(s.code).startsWith('SELL')&&Date.now()-s.t<3*864e5).slice(0,400).map(s=>({c:s.code,p:s.phone,o:s.name,a:s.amount,s:tState(s),t:s.t})));
+    const b=JSON.stringify(sales.filter(s=>s.phone&&!String(s.code).startsWith('SELL')).slice(0,500).map(s=>({c:s.code,p:s.phone,o:s.name,a:s.amount,s:tState(s),t:s.t})));
     if(b===tLast&&Date.now()-tAt<60000)return;
     try{await api('/api/track',{method:'PUT',body:b});tLast=b;tAt=Date.now()}catch(e){}
   }

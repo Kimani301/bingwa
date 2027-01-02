@@ -25,6 +25,10 @@ const body=(req,max=2e4)=>new Promise(r=>{let b='';req.on('data',d=>{b+=d;if(b.l
 const openData=()=>{const all=Object.values(db.orders);
   return{pending:all.filter(o=>o.status==='pending'&&Date.now()-o.t<3e5).map(o=>({id:o.id,buyer:local(o.buyer),amount:o.amount})),
     paid:all.filter(o=>o.status==='paid'&&!o.acked).map(o=>({id:o.id,offerId:o.offerId,name:o.name,amount:o.amount,to:local(o.to),buyer:local(o.buyer),receipt:o.receipt||''}))}};
+/* delivered spending for one number, split by kind, this month and in everything Bn has sent */
+const spent=ph=>{const ym=t=>new Date(t+3*36e5).toISOString().slice(0,7),mo=ym(Date.now()),r={Data:[0,0],Minutes:[0,0],SMS:[0,0]};let since=Date.now();
+  for(const v of Object.values(db.track||{}))if(v.p===ph&&v.s==='delivered'){const k=/sms/i.test(v.o)?'SMS':/min/i.test(v.o)?'Minutes':'Data';r[k][1]+=v.a;if(ym(v.t)===mo)r[k][0]+=v.a;since=Math.min(since,v.t)}
+  return{kinds:r,since}};
 const waiters=[],hits={};
 const flush=()=>{const d=openData();if(!d.paid.length)return;while(waiters.length){const w=waiters.pop();clearTimeout(w.t);send(w.res,200,d)}};
 /* one code per ambassador, comma separated; remove a code to cut that person off */
@@ -56,14 +60,14 @@ http.createServer(async(req,res)=>{try{
   if(req.method==='PUT'&&p==='/api/track'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
     const a=await body(req,5e5);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
     const t=db.track||{};for(const x of a.slice(0,500)){const c=String(x.c||'').toUpperCase().slice(0,20),ph=phone(x.p);if(c&&ph)t[c]={p:ph,o:String(x.o||'').slice(0,80),a:+x.a||0,s:String(x.s||'').slice(0,12),t:+x.t||0}}
-    for(const c in t)if(Date.now()-t[c].t>7*864e5)delete t[c];
+    for(const c in t)if(Date.now()-t[c].t>90*864e5)delete t[c];
     db.track=t;db.trackAt=Date.now();save();return send(res,200,{ok:1})}
   if(req.method==='POST'&&p==='/api/track'){
     const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim(),now=Date.now();
     const h=(hits[ip]||[]).filter(x=>now-x<6e5);if(h.length>=60)return send(res,429,{error:'Too many tries. Wait a few minutes.'});h.push(now);hits[ip]=h;
     const b=await body(req),ph=phone(b.phone),code=String(b.code||'').trim().toUpperCase();
-    if(!ph||!/^[A-Z0-9]{8,12}$/.test(code))return send(res,400,{error:'Enter your number and the M-Pesa code from your payment message'});
-    const x=(db.track||{})[code];if(x&&x.p===ph)return send(res,200,{found:1,status:x.s,name:x.o,amount:x.a});
+    if(!ph||!/^[A-Z0-9]{8,12}$/.test(code))return send(res,400,{error:'Check your phone number and paste the whole M-Pesa message'});
+    const x=(db.track||{})[code];if(x&&x.p===ph)return send(res,200,{found:1,status:x.s,name:x.o,amount:x.a,spent:spent(ph)});
     const o=Object.values(db.orders).find(v=>v.receipt===code&&(v.buyer===ph||v.to===ph));
     if(o){const y=(db.track||{})[code];return send(res,200,{found:1,status:y?y.s:'processing',name:o.name,amount:o.amount})}
     return send(res,200,{found:0,offline:now-(db.trackAt||0)>6e5?1:0})}

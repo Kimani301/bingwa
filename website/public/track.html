@@ -1,18 +1,53 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track my order</title>
-<style>body{margin:0;padding:24px 16px;background:#f2fbf1;color:#14231a;font:16px/1.5 system-ui,sans-serif}main{max-width:420px;margin:auto}h1{font-family:Georgia,serif;color:#0e7a34}input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font:inherit;border-radius:10px;border:1px solid #d5ecd3}button{background:#0e7a34;color:#fff;font-weight:700}#r{background:#fff;border-radius:12px;padding:16px;margin-top:14px}#r:empty{display:none}</style>
+<style>
+body{margin:0;padding:20px 14px;background:#0f3d24;color:#2b2418;font:16px/1.55 Georgia,'Noto Serif','Times New Roman',serif}
+main{max-width:440px;margin:auto;background:#fbf6e9;border:0;border-radius:28px;padding:24px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+main>a{color:#0f3d24;font-size:14px}
+h1{margin:10px 0 0;text-align:center;color:#0f3d24;font-size:28px;font-weight:700;font-variant:small-caps;letter-spacing:2px}
+h1:after{content:'\2756';display:block;color:#b08d3c;font-size:16px;margin:4px 0 14px;border-bottom:1px solid #b08d3c;line-height:2.2}
+textarea,input,button{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;font:inherit;border-radius:18px;border:1px solid #e3d8bb;background:#fffdf7;color:inherit}
+button{background:#0f3d24;color:#f6e7bd;border:0;font-variant:small-caps;font-size:19px;letter-spacing:2px}
+#r{margin-top:18px;padding:18px 14px;background:#fff;border-radius:22px;box-shadow:0 6px 18px rgba(15,61,36,.1);text-align:center}#r:empty{display:none}
+#r h2{margin:0;color:#0f3d24;font-variant:small-caps;letter-spacing:1px;font-size:25px}
+#r h3{font-weight:400;font-variant:small-caps;letter-spacing:2px;color:#0f3d24;border-bottom:1px solid #b08d3c;padding-bottom:4px;margin:22px 0 4px}
+.bar{display:flex;margin:16px 0}.bar div{flex:1;font-size:13px;color:#8a8070;border-top:1px solid #b08d3c;position:relative;padding-top:14px}
+.bar div:before{content:'';position:absolute;top:-7px;left:50%;margin-left:-6px;width:11px;height:11px;transform:rotate(45deg);background:#fbf6e9;border:1px solid #b08d3c}
+.bar .on{color:#0f3d24;font-weight:700}.bar .on:before{background:#b08d3c}
+.tiles div{display:flex;align-items:baseline;flex-wrap:wrap;padding:8px 0;text-align:left;border-bottom:1px dotted #8a8070}
+.tiles small:first-child{flex:1;font-size:16px;font-variant:small-caps}.tiles b{font-size:18px}.tiles small:last-child{width:100%;text-align:right;color:#8a8070;font-size:13px}
+.act{display:block;padding:12px;margin-top:12px;border-radius:999px;border:0;background:#0f3d24;color:#f6e7bd;text-decoration:none;font-variant:small-caps;font-size:18px;letter-spacing:1px}
+button{border-radius:999px}
+</style>
 <main><a href="/">&larr; Back</a><h1>Track my order</h1>
-<form id="f"><input id="p" inputmode="tel" placeholder="Phone number, e.g. 0712345678" aria-label="Phone number" required><input id="c" placeholder="M-Pesa code from your message" aria-label="M-Pesa code" autocapitalize="characters" required><button>Check</button></form><div id="r" aria-live="polite"></div></main>
+<form id="f"><input id="p" inputmode="tel" placeholder="Phone number, e.g. 0712345678" aria-label="Phone number" required><textarea id="c" rows="5" placeholder="Paste your M-Pesa message here" aria-label="M-Pesa message" required></textarea><button>Check</button></form><div id="r" aria-live="polite"></div></main>
 <script>
 const M={delivered:['Delivered','Your package was sent.'],processing:['Payment received','We are working on your order. This page updates by itself.'],checking:['Being checked','We are confirming your order. Please contact us before paying again.'],already:['Not delivered','This number had already received the offer. Contact us for help.'],unavailable:['Offer unavailable','We received your money, but no offer is available for it at the moment. Contact us.'],failed:['Not delivered','We received your money but the package did not go through. Contact us.'],refunded:['Refunded','This payment was marked as refunded.']};
 const $=i=>document.getElementById(i);let tm;
+/* the transaction code inside a pasted message (a code typed on its own also works) */
+const codeOf=t=>{const m=t.match(/\b([A-Z0-9]{10})\s+confirmed/i);if(m)return m[1];return (t.match(/\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*[0-9])[A-Z0-9]{10}\b/i)||[''])[0]};
 async function check(){
-  clearTimeout(tm);let h,t;
-  try{const res=await fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('p').value,code:$('c').value})}),j=await res.json();
+  clearTimeout(tm);let h,t;J=null;
+  const code=codeOf($('c').value);
+  try{const res=await fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('p').value,code:code})}),j=await res.json();
     if(!res.ok)[h,t]=['Please check',j.error];
     else if(!j.found)[h,t]=j.offline?['Cannot check right now','Our system has not updated recently. Do not pay again. Try later or contact us.']:['Not found yet','We have no payment with this code for this number. Check both. If you just paid, wait 2 minutes.'];
-    else{[h,t]=M[j.status]||M.checking;t=(j.name?j.name+', ':'')+'KSh '+j.amount+'. '+t;if(j.status==='processing')tm=setTimeout(check,15000)}
+    else{J=j;[h,t]=M[j.status]||M.checking;t=(j.name?j.name+', ':'')+'KSh '+j.amount+'. '+t;if(j.status==='processing')tm=setTimeout(check,15000)}
   }catch(e){[h,t]=['No connection','Check your internet and try again.']}
-  $('r').innerHTML='';const b=document.createElement('h2'),q=document.createElement('p');b.textContent=h;q.textContent=t;$('r').append(b,q);
+  show(h,t,J);
+}
+let J=null;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+function show(h,t,j){
+  const r=$('r');r.innerHTML='';r.append(el('h2',h),el('p',t));
+  if(!j)return;
+  /* progress: paid, sending, delivered */
+  const step=j.status==='delivered'?3:j.status==='processing'||j.status==='checking'?2:1,bar=el('div','','bar');
+  ['Paid','Sending','Delivered'].forEach((n,i)=>bar.append(el('div',n,i<step?'on':'')));r.insertBefore(bar,r.children[1]);
+  if(j.status!=='delivered'){const a=el('a','Get help on WhatsApp','act wa');a.href='https://wa.me/254740430731?text='+encodeURIComponent('Hello, I need help with my order. Number: '+$('p').value+', M-Pesa code: '+codeOf($('c').value)+', KSh '+j.amount+'. Status: '+h);r.append(a)}
+  else if(j.name){const a=el('a','Buy again','act');a.href='/';a.onclick=()=>{try{sessionStorage.setItem('again',JSON.stringify({n:j.name,p:$('p').value}))}catch(e){}};r.append(a)}
+  if(j.spent){const s=j.spent;r.append(el('h3','Your spending'));const g=el('div','','tiles');
+    for(const [k,v] of Object.entries(s.kinds)){const d=el('div');d.append(el('small',k),el('b','KSh '+v[1]),el('small','KSh '+v[0]+' this month'));g.append(d)}
+    r.append(g,el('p','Delivered purchases since '+new Date(s.since).toLocaleDateString()+'.'))}
 }
 $('f').onsubmit=e=>{e.preventDefault();check()};$('p').oninput=$('c').oninput=()=>clearTimeout(tm);
 </script></html>
