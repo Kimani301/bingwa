@@ -63,6 +63,13 @@ final class Wake {
             return;
         }
         woke = true;
+        if (!pm.isInteractive()) {
+            try {
+                app.startActivity(new android.content.Intent(app, WakeActivity.class)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) {
+            }
+        }
         try {
             if (wl != null && wl.isHeld()) wl.release();
             wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK

@@ -571,8 +571,12 @@ nav#nav button[hidden],body.att nav#nav .ngrp{display:none!important}
 .roll .bcr li:before{content:counter(r,upper-roman) '.';min-width:34px;color:var(--mute)}
 .roll .bcrn{font-size:17px;font-variant:small-caps;max-width:52%}
 .roll .bcr li span:last-child{float:none;margin-left:auto;white-space:nowrap;font-size:13px}
-.pbk li{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:17px}
-.pbk li[hidden]{display:none}.pbk h3{margin:16px 4px 2px;color:var(--pr);font-size:20px;border-bottom:3px double var(--gold)}
+.pbk input{box-sizing:border-box;width:100%;border-radius:999px;padding:13px 20px}
+.pbk ul{list-style:none;padding:0;margin:0}
+.pbk li{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--sh);padding:10px 18px 10px 10px;margin:0 0 10px;cursor:pointer}
+.pbk li[hidden]{display:none}.pbk h3{margin:18px 14px 8px;color:var(--pr);font-size:18px}
+.pbk .pav{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--prs);color:var(--pr);font-weight:700}
+.pbk .pin{flex:1;min-width:0}.pbk .pin b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbk .pin small{color:var(--mute);letter-spacing:1px}
 
 /* v1.61: small Sell tab stays on the display while the other tabs are in the left menu */
 #sellfab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--pr);color:#fff;font:700 15px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.28)}
@@ -661,7 +665,8 @@ nav button[data-t=marketing][hidden]{display:none!important}
   <button data-t="more" data-m="alerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16V11a6 6 0 10-12 0v5l-2 2h16zM10 21h4"/></svg><span>Alerts</span></button>
   <button data-t="more" data-m="health"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Health</span><i id="mb" class="ob" hidden></i></button>
   <button data-t="more" data-m="backup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg><span>Backup</span></button>
-  <button data-t="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span><i id="sdot" class="ob" hidden>1</i></button>
+  <button data-t="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+  <button data-t="update"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg><span>Check for update</span><i id="sdot" class="ob" hidden>1</i></button>
 </nav>
 
 <div id="gate" hidden><div class="gcard">
@@ -1676,7 +1681,7 @@ let ss='general';
 const SS=[['general','General'],['dialing','Dialing'],['texts','Texts'],['phone','Phone']];
 function settingsView(){
   const P={
-    general:`${window.Team?Team.account():''}<div class="own"><h2>App update</h2><button type="button" class="updrow${updHas?' has':''}" id="upd" onclick="try{NativeBridge.checkUpdate()}catch(e){toast('Updates are checked in the Android app')}"><span class="updic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><i></i></span><span class="updtx"><b>Check for update</b><small id="updTxt">${updHas?'A new version is ready. Tap to update.':'Tap to check if a newer version is available.'}</small></span></button></div>
+    general:`${window.Team?Team.account():''}
   <h2>Appearance</h2><label class="f" for="th">Theme</label>${sel('th','theme',[['light','Light'],['dark','Dark'],['auto','Match phone']])}
   <div class="own"><h2>Profit</h2><label class="f" for="rate">Commission on normal offers (%)</label><input type="number" id="rate" min="0" step="0.5" value="${set.rate}" onchange="set.rate=Math.max(0,+this.value||0);save();render()"></div>
   <div class="own"><h2>Website</h2><p class="hint" style="margin-top:0">Show your active offers on your website and let clients pay with an M-Pesa prompt. Paid web orders are dialed here automatically.</p>
@@ -2060,7 +2065,7 @@ window.Team=Team;
 Team.init();
 
 $('#sellfab').onclick=()=>{tab='sell';fresh=true;render();window.scrollTo(0,0)};
-$('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.m==='day'){document.body.classList.remove('mo');return daySet()}tab=t.dataset.t;fresh=true;if(t.dataset.m)window.bnTab(t.dataset.m);else render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
+$('#nav').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.t==='update'){document.body.classList.remove('mo');try{NativeBridge.checkUpdate()}catch(x){toast('Updates are checked in the Android app')}return}if(t.dataset.m==='day'){document.body.classList.remove('mo');return daySet()}tab=t.dataset.t;fresh=true;if(t.dataset.m)window.bnTab(t.dataset.m);else render();if(tab==='settings')settingsView();window.scrollTo(0,0)};
 $('#auto').onchange=e=>{set.auto=e.target.checked;save();toast(set.auto?'Auto-dial is ON':'Auto-dial is OFF');pump();render()};
 /* ---------- first-run setup guide (v1.63) ---------- */
 const WZ=(()=>{
@@ -2289,7 +2294,7 @@ sales.forEach(x=>{if(x.phone&&!pb[x.phone]&&!x.web&&!x.amb&&!String(x.code).star
 function pbView(){
   const l=Object.keys(pb).map(p=>({p:p,n:pb[p].n||'No name'})).sort((a,b)=>a.n.localeCompare(b.n));
   let h='',at='';
-  l.forEach(c=>{const k=c.n[0].toUpperCase();if(k!==at){h+=(at?'</ul>':'')+'<h3>'+esc(k)+'</h3><ul>';at=k}h+='<li onclick="profile(\''+esc(c.p)+'\')"><b>'+esc(c.n)+'</b><span>'+esc(c.p)+'</span></li>'});
+  l.forEach(c=>{const k=c.n[0].toUpperCase();if(k!==at){h+=(at?'</ul>':'')+'<h3>'+esc(k)+'</h3><ul>';at=k}h+='<li onclick="profile(\''+esc(c.p)+'\')"><span class="pav" aria-hidden="true">'+esc(c.n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</span><span class="pin"><b>'+esc(c.n)+'</b><small>'+esc(c.p)+'</small></span><span aria-hidden="true">\u203A</span></li>'});
   return '<div class="pbk"><input type="search" placeholder="Search name or number" aria-label="Search phonebook" oninput="pbFind(this.value)"><p class="hint">'+l.length+' saved</p>'+(l.length?h+'</ul>':'<p class="empty">No customers yet.</p>')+'</div>';
 }
 function pbFind(q){
