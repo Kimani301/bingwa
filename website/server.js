@@ -25,13 +25,12 @@ const body=(req,max=2e4)=>new Promise(r=>{let b='';req.on('data',d=>{b+=d;if(b.l
 const openData=()=>{const all=Object.values(db.orders);
   return{pending:all.filter(o=>o.status==='pending'&&Date.now()-o.t<3e5).map(o=>({id:o.id,buyer:local(o.buyer),amount:o.amount})),
     paid:all.filter(o=>o.status==='paid'&&!o.acked).map(o=>({id:o.id,offerId:o.offerId,name:o.name,amount:o.amount,to:local(o.to),buyer:local(o.buyer),receipt:o.receipt||''}))}};
-const waiters=[];let seen=0; /* last time the selling phone asked for orders */
-
+const waiters=[],hits={};
 const flush=()=>{const d=openData();if(!d.paid.length)return;while(waiters.length){const w=waiters.pop();clearTimeout(w.t);send(w.res,200,d)}};
 /* one code per ambassador, comma separated; remove a code to cut that person off */
 const AMB=(E.AMB_KEYS||'').split(',').map(x=>x.trim()).filter(x=>x.length>=8);
 const isShop=req=>SHOP_KEY&&req.headers['x-shop-key']===SHOP_KEY;
-const pub=o=>({delivery:o.delivery||'',id:o.id,status:o.status,reason:o.reason||'',name:o.name,amount:o.amount,to:o.to});
+const pub=o=>({id:o.id,status:o.status,reason:o.reason||'',name:o.name,amount:o.amount,to:o.to});
 async function lazyCheck(o){ /* callback lost? ask Safaricom directly */
   if(o.status!=='pending'||Date.now()-o.t<25000||!o.checkout)return;
   try{const j=await daraja('/mpesa/stkpushquery/v1/query',{CheckoutRequestID:o.checkout});
@@ -40,7 +39,6 @@ const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg
 http.createServer(async(req,res)=>{try{
   const u=new URL(req.url,'http://x'),p=u.pathname;
   if(req.method==='OPTIONS'){res.writeHead(204,CORS);return res.end()}
-  if(req.method==='GET'&&p==='/api/status')return send(res,200,{online:waiters.length>0||Date.now()-seen<90000});
   if(req.method==='GET'&&p==='/api/offers')return send(res,200,db.offers.map(o=>({id:o.id,name:o.name,amount:o.amount})));
   if(req.method==='PUT'&&p==='/api/offers'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
     const a=await body(req);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
@@ -55,6 +53,20 @@ http.createServer(async(req,res)=>{try{
     db.sales=a.slice(0,100).map(x=>({c:String(x.c||'').slice(0,60),p:String(x.p||'').slice(0,15),n:String(x.n||'').slice(0,80),a:+x.a||0,s:String(x.s||'').slice(0,10),t:+x.t||0}));save();return send(res,200,{ok:1})}
   if(req.method==='GET'&&p==='/api/sales'){if(!AMB.includes(String(req.headers['x-amb-key']||'')))return send(res,401,{error:'Bad ambassador code'});
     return send(res,200,db.sales||[])}
+  if(req.method==='PUT'&&p==='/api/track'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
+    const a=await body(req,5e5);if(!Array.isArray(a))return send(res,400,{error:'Bad data'});
+    const t=db.track||{};for(const x of a.slice(0,500)){const c=String(x.c||'').toUpperCase().slice(0,20),ph=phone(x.p);if(c&&ph)t[c]={p:ph,o:String(x.o||'').slice(0,80),a:+x.a||0,s:String(x.s||'').slice(0,12),t:+x.t||0}}
+    for(const c in t)if(Date.now()-t[c].t>7*864e5)delete t[c];
+    db.track=t;db.trackAt=Date.now();save();return send(res,200,{ok:1})}
+  if(req.method==='POST'&&p==='/api/track'){
+    const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim(),now=Date.now();
+    const h=(hits[ip]||[]).filter(x=>now-x<6e5);if(h.length>=60)return send(res,429,{error:'Too many tries. Wait a few minutes.'});h.push(now);hits[ip]=h;
+    const b=await body(req),ph=phone(b.phone),code=String(b.code||'').trim().toUpperCase();
+    if(!ph||!/^[A-Z0-9]{8,12}$/.test(code))return send(res,400,{error:'Enter your number and the M-Pesa code from your payment message'});
+    const x=(db.track||{})[code];if(x&&x.p===ph)return send(res,200,{found:1,status:x.s,name:x.o,amount:x.a});
+    const o=Object.values(db.orders).find(v=>v.receipt===code&&(v.buyer===ph||v.to===ph));
+    if(o){const y=(db.track||{})[code];return send(res,200,{found:1,status:y?y.s:'processing',name:o.name,amount:o.amount})}
+    return send(res,200,{found:0,offline:now-(db.trackAt||0)>6e5?1:0})}
   if(req.method==='POST'&&p==='/api/pay'){
     const b=await body(req),o=db.offers.find(x=>x.id===b.offerId),buyer=phone(b.buyer),to=phone(b.to||b.buyer);
     if(!o)return send(res,400,{error:'That offer is no longer available'});
@@ -75,14 +87,11 @@ http.createServer(async(req,res)=>{try{
   let m=p.match(/^\/api\/order\/(\w+)$/);
   if(req.method==='GET'&&m){const o=db.orders[m[1]];if(!o)return send(res,404,{error:'Not found'});await lazyCheck(o);return send(res,200,pub(o))}
   if(req.method==='GET'&&p==='/api/orders/open'){if(!isShop(req))return send(res,401,{error:'Bad shop key'});
-    seen=Date.now();const d=openData();if(u.searchParams.get('wait')!=='1'||d.paid.length)return send(res,200,d);
+    const d=openData();if(u.searchParams.get('wait')!=='1'||d.paid.length)return send(res,200,d);
     const w={res,t:setTimeout(()=>{waiters.splice(waiters.indexOf(w),1);send(res,200,openData())},25000)};waiters.push(w);
     req.on('close',()=>{clearTimeout(w.t);const i=waiters.indexOf(w);if(i>=0)waiters.splice(i,1)});return}
   m=p.match(/^\/api\/orders\/(\w+)\/ack$/);
   if(req.method==='POST'&&m){if(!isShop(req))return send(res,401,{error:'Bad shop key'});const o=db.orders[m[1]];if(o){o.acked=1;save()}return send(res,200,{ok:1})}
-  m=p.match(/^\/api\/orders\/(\w+)\/delivery$/);
-  if(req.method==='POST'&&m){if(!isShop(req))return send(res,401,{error:'Bad shop key'});const o=db.orders[m[1]],s=(await body(req)).status;
-    if(o&&(s==='success'||s==='failed')){o.delivery=s;save()}return send(res,200,{ok:1})}
   const f=path.join(__dirname,'public',p==='/'?'index.html':p);
   if(f.startsWith(path.join(__dirname,'public'))&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});return fs.createReadStream(f).pipe(res)}
   send(res,404,{error:'Not found'})

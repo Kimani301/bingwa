@@ -550,6 +550,29 @@ nav#nav button[hidden],body.att nav#nav .ngrp{display:none!important}
 .bcr li{padding:3px 0}.bcr li span:last-child{float:right;color:var(--ink)}.bcrn{display:inline-block;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .bcl{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.bcl b{color:var(--ink)}
 .bce{margin:0;padding:8px 0}
+.cc{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px;margin:0 0 10px}
+.cc div{flex:1;min-width:0}.cc b{display:block;font-size:18px;font-variant:small-caps}.cc small{color:var(--mute)}
+#prof{position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
+#prof{font-family:Georgia,'Noto Serif','Times New Roman',serif}
+.pcard{max-width:520px;margin:0 auto;background:var(--card);border:4px double var(--gold);border-radius:6px;padding:24px 18px;text-align:center}
+.pmono{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;border:3px double var(--gold);display:grid;place-items:center;font-size:28px;letter-spacing:2px;color:var(--pr)}
+#prof h1{margin:0;font:700 26px/1.3 Georgia,'Noto Serif',serif;font-variant:small-caps;letter-spacing:1px}
+.pnum{margin:4px 0 16px;color:var(--mute);letter-spacing:2px}
+#prof .btns{justify-content:center}#prof .btn{font-family:inherit}
+#prof h2{font:400 17px Georgia,'Noto Serif',serif;font-variant:small-caps;letter-spacing:2px;color:var(--pr);margin:24px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--gold)}
+#prof ul{list-style:none;padding:0;margin:0;text-align:left}
+#prof li{display:flex;align-items:baseline;gap:8px;padding:7px 0}
+#prof li:before{content:'';order:1;flex:1;border-bottom:1px dotted var(--mute)}#prof li b{order:2}
+.roll,.roll h2,.pbk{font-family:Georgia,'Noto Serif','Times New Roman',serif}
+.roll .bc{border:3px double var(--gold);border-radius:8px;padding:18px 16px}
+.roll .bcn b{font:700 21px/1.3 Georgia,'Noto Serif',serif;font-variant:small-caps;letter-spacing:.6px;white-space:normal}
+.roll .bcr{list-style:none;padding:8px 0 0;counter-reset:r 1}
+.roll .bcr li{counter-increment:r;display:flex;align-items:baseline;gap:8px;padding:8px 0;color:var(--ink)}
+.roll .bcr li:before{content:counter(r,upper-roman) '.';min-width:34px;color:var(--mute)}
+.roll .bcrn{font-size:17px;font-variant:small-caps;max-width:52%}
+.roll .bcr li span:last-child{float:none;margin-left:auto;white-space:nowrap;font-size:13px}
+.pbk li{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:17px}
+.pbk li[hidden]{display:none}.pbk h3{margin:16px 4px 2px;color:var(--pr);font-size:20px;border-bottom:3px double var(--gold)}
 
 /* v1.61: small Sell tab stays on the display while the other tabs are in the left menu */
 #sellfab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--pr);color:#fff;font:700 15px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.28)}
@@ -631,6 +654,7 @@ nav button[data-t=marketing][hidden]{display:none!important}
   <p class="ngrp">Business</p>
   <button data-t="more" data-m="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><span>Reports</span></button>
   <button data-t="more" data-m="day"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Set sales</span></button>
+  <button data-t="more" data-m="phonebook"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h13v18H6zM3 7h5M3 12h5M3 17h5"/></svg><span>Phonebook</span></button>
   <button data-t="more" data-m="customers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.600-6 8-6s8 2 8 6"/></svg><span>Customers</span></button>
   <button data-t="more" data-m="team" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 100-7 3.500 3.500 0 000 7zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 4a3.500 3.500 0 010 7M18 15c2.500.6 4 2.300 4 5"/></svg><span>Team</span></button>
   <p class="ngrp">Setup</p>
@@ -721,6 +745,9 @@ try{if(localStorage.getItem('bs_set')===null&&localStorage.getItem('bs_setup')==
 let offers=L('bs_offers',DEF), sales=L('bs_sales',[]), set=Object.assign({auto:true,wait:3,gap:3,rate:10,balCode:'*144#',dialSim:'auto',readSim:'both',autoBal:true,theme:'light',speed:'balanced',smsOn:true,smsFailOn:true,smsSim:'auto',smsOk:'Your offer of Ksh{amount} has been successfully renewed.',smsNoOn:true,smsNo:'Hi, we received your payment of Ksh{amount} but we have no bundle at that price right now. Please contact us to get your bundle or a refund.',smsDup:'Hi, the number {phone} has already been recommended today. Kindly send a new number.'},L('bs_set',{})), bal=balLoad(), logs=L('bs_log',[]).filter(e=>e&&e.t>Date.now()-864e5), tab='home', per='today', sf='all', ot='normal';
 offers.forEach(o=>{if(o&&o.adv&&!o.cat)o.cat=guessCat(o.name)});const advCat=o=>o.cat||guessCat(o.name);
 const save=()=>{try{syncDaily()}catch(e){}try{BX('custSync')}catch(e){}W('bs_offers',offers);W('bs_sales',sales.slice(0,500));W('bs_set',set);window.Team&&Team.dirty();window.Web&&Web.publishSoon()};
+/* when Bn starts, sales left queued for over 10 minutes are never dialed by themselves */
+sales.forEach(s=>{if(s.status==='queued'&&Date.now()-s.ts>6e5){s.status='failed';s.reason='Was waiting before Bn started. Check you have not already sent it, then tap Retry'}});
+W('bs_sales',sales.slice(0,500));
 /* weekly sales chart: kept apart from the sales list, so Clear sales history never wipes it. It starts fresh every Monday. */
 const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
 let daily=L('bs_daily',{});
@@ -771,7 +798,7 @@ function celebrate(s){
     d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.setProperty('--rot',(360+Math.random()*540)+'deg');
     d.style.animationDelay=(Math.random()*.35)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 }
-function toast(m){const t=$('#toast');(document.querySelector('dialog[open]')||document.body).appendChild(t);/* a message behind an open pop-up cannot be seen */t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- phone + SMS parsing ---------- */
 function normPhone(p){if(!p)return null;let d=String(p).replace(/\D/g,'');if(d.startsWith('254')&&d.length===12)d='0'+d.slice(3);else if(d.length===9&&/^[17]/.test(d))d='0'+d;return /^0[17]\d{8}$/.test(d)?d:null}
@@ -820,7 +847,7 @@ window.onSmsReceived=function(sender,body,slot,at){
     addLog('Balance reply not understood: '+body.replace(/\s+/g,' ').slice(0,120));return balFail('reply had no amount');
   }
   /* only a number written right after "airtime balance" is a balance: a date or phone number in a top-up text is not */
-  if(!isPaySms(body)&&(m=body.match(AIRBAL)))return setBal(parseFloat(m[1].replace(/,/g,'')));
+  if(!isPaySms(body)&&(m=body.match(AIRBAL))){const v=parseFloat(m[1].replace(/,/g,''));if(balSale&&balWait){clearTimeout(balWait);balWait=null;return advBalResult(v)}return setBal(v)}
   if(isTopUp(sender,body))return onTopUp();
   if(/^ussd$/i.test(String(sender))){const a=sales.find(x=>x.status==='dialing');if(a)return a.steps?ussdStep(a,body):ussdOne(a,body)}
   if(/recommendation for/i.test(body)&&(m=body.match(/for\s+(\S+)\s+submitted successfully/i)))return gotSubmitted(normPhone(m[1]),body);
@@ -889,6 +916,7 @@ async function gotPayment0(body,at){
   /* every genuine M-Pesa payment is taken. A payment with no matching offer is saved as Failed (and the customer is told) so it is never lost. */
   const s={id:uid(),code,amount,phone,client:am?am.a.name:smsName(body),name:o?o.name:'',ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now()};
   if(am)s.amb=am.a.id;
+  if(!why)pbAdd(phone,smsName(body));
   if(why){fail(s,'HELD, may be fake: '+why+'. Check your M-Pesa app, then tap Retry only if it is real');s.held=1;s.bal=bal;sales.unshift(s);addLog('HELD payment '+code+' KSh '+amount+' from '+(phone||'?')+': '+why);save();render();return}
   noteBal(bal);
   if(phone&&BX('isBlocked',phone)){fail(s,'Blocked number. Payment kept for refund');s.blocked=1;sales.unshift(s);addLog('Blocked number '+phone+' paid KSh '+amount);save();render();return}
@@ -901,7 +929,7 @@ async function gotPayment0(body,at){
   save();pump();render();
 }
 function fail(s,r){s.status='failed';s.reason=r;s.ts=Date.now();if(s.steps)endSession()}
-const open=(ph,sts)=>sales.slice().reverse().find(s=>!s.adv&&sts.includes(s.status)&&(!ph||s.phone===ph));   /* advanced sales are confirmed only by the airtime deduction, never by a Safaricom text */
+const open=(ph,sts)=>sales.slice().reverse().find(s=>!s.adv&&sts.includes(s.status)&&s.phone===ph);   /* advanced sales are confirmed only by the airtime deduction, never by a Safaricom text */
 /* a sale that only timed out (no reply / no confirmation) is not really dead: a late Safaricom text can still settle it */
 function lateOpen(ph){return ph?sales.slice().reverse().find(s=>!s.adv&&s.status==='failed'&&s.soft&&s.phone===ph&&Date.now()-s.ts<24*3600e3):null}
 function gotSubmitted(ph,body){let s=open(ph,['dialing','queued','pending']);if(!s&&(s=lateOpen(ph))){delete s.soft;s.reason='';addLog('Late "submitted" reply for '+ph+': sale is waiting for confirmation again')}if(!s)return addLog('Submitted reply with no matching sale: '+ph);s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);s.status='pending';s.ts=Date.now();delete s.slow;done()}
@@ -910,7 +938,7 @@ function gotSuccess(ph,body,nc,sale){let s=sale||open(ph,['pending','dialing']),
   if(!s&&(s=lateOpen(ph)))late=true;
   if(!s)return addLog('Success reply with no matching sale: '+ph);
   if(nc&&!s.adv)s.nc=1;if(body)s.msg=String(body).replace(/\s+/g,' ').trim().slice(0,400);s.status='success';s.reason='';delete s.soft;markRep(s);if(late){s.late=1;addLog('Late confirmation: '+ph+' was marked Failed but Safaricom confirmed it. Now Success - do not dial it again')}s.ts=Date.now();try{celebrate(s)}catch(e){}textClient(s,'ok');wantBal(4000);done()}
-function gotFail(ph,body,r){let s=open(ph,['dialing','pending']);if(!s&&(s=lateOpen(ph)))delete s.soft;if(!s)return addLog('Failure reply with no matching sale: '+(ph||'?'));s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);fail(s,r);if(isDup(r))textClient(s,'dup');wantBal(4000);done()}
+function gotFail(ph,body,r){let s=open(ph,['dialing','pending']);if(!s&&!ph){const w=sales.filter(x=>!x.adv&&(x.status==='dialing'||x.status==='pending'));if(w.length===1)s=w[0]}if(!s&&(s=lateOpen(ph)))delete s.soft;if(!s)return addLog('Failure reply with no matching sale: '+(ph||'?'));s.msg=String(body||'').replace(/\s+/g,' ').trim().slice(0,400);fail(s,r);if(isDup(r))textClient(s,'dup');wantBal(4000);done()}
 /* ---------- texts to the customer ---------- */
 const isDup=r=>/already\s+(?:been\s+)?recommended/i.test(String(r||''));
 const smsSimSlot=()=>set.smsSim==='auto'?-1:+set.smsSim;
@@ -956,7 +984,7 @@ const NGAP={fast:60,balanced:110,safe:350};/* v1.52: pause between normal-offer 
 const gapMs=()=>lastNormal?(NGAP[set.speed]??NGAP.balanced):Math.max(spd()[1],Math.max(0,+(set.gap??3)||0)*1000);/* pause between one customer's codes and the next */
 let nextAt=0,pt=null;
 const simSlot=()=>set.dialSim==='auto'?-1:+set.dialSim;
-const busy=()=>(!!refunding&&Date.now()-refunding.t<90000)||!!balWait||!!cal||sales.some(s=>s.status==='dialing');
+const busy=()=>(!!refunding&&Date.now()-refunding.t<90000)||!!balWait||!!balSale||!!cal||sales.some(s=>s.status==='dialing');
 function build(s,o){
   s.name=o.name;s.oid=o.id;s.adv=!!o.adv;if(o.cost!=null&&(o.adv||!o.autoCost))s.cost=o.cost;else delete s.cost;
   if(o.adv){s.steps=o.steps.map(t=>t.replace(/\bn\b/gi,s.phone));s.ussd=s.steps[0]}
@@ -1006,7 +1034,7 @@ let balSale=null,balSaleTry=0;
 function advCheckBalance(s){
   if(!hasBridge()||!set.balCode)return;/* test mode / no balance code: falls back to the old pending+timeout behaviour below */
   balSale=s;balSaleTry=0;delete s.balChk;
-  dialAdvBal(s);
+  setTimeout(()=>dialAdvBal(s),1500);
 }
 function dialAdvBal(s){
   if(balSale!==s)return;/* resolved or superseded while waiting for the USSD channel to free up */
@@ -1016,25 +1044,37 @@ function dialAdvBal(s){
   catch(e){clearTimeout(balWait);balWait=null;advBalResult(null)}
 }
 function advBalResult(v){
-  const s=balSale;balSale=null;
-  if(!s||s.status!=='pending')return;
+  const s=balSale;   /* balSale stays set (queue held) until this sale is decided */
+  if(!s||s.status!=='pending'){balSale=null;return}
   if(v==null){
     if(balSaleTry<3){balSaleTry++;addLog('Balance check for '+s.phone+' had no reply, retrying');balSale=s;return setTimeout(()=>dialAdvBal(s),5000)}
+    balSale=null;
     fail(s,'Could not check the airtime balance after the codes ran, so the deduction is unconfirmed. Check your airtime, then Retry only if nothing was deducted');s.soft=1;return done();
   }
-  setBal(v);
-  if(s.balBefore==null){fail(s,'No airtime balance was known before dialing, so the deduction could not be checked. Check your airtime');s.soft=1;return done()}
+  setBal(v);   /* its pump() cannot dial while balSale is set */
+  if(s.balBefore==null){balSale=null;fail(s,'No airtime balance was known before dialing, so the deduction could not be checked. Check your airtime');s.soft=1;return done()}
   if(v<s.balBefore){
+    balSale=null;
     s.status='success';s.reason='';s.ts=Date.now();markRep(s);addLog('Airtime deducted for '+s.phone+': KSh '+s.balBefore+' to KSh '+v+'. Success');try{celebrate(s)}catch(e){}textClient(s,'ok');return done();
   }
   /* Safaricom can take a few seconds to take the airtime: look again twice before calling it Failed */
-  if((s.balChk||0)<2){s.balChk=(s.balChk||0)+1;addLog('Airtime not deducted yet for '+s.phone+' (KSh '+v+'). Checking again in 10 seconds');balSale=s;balSaleTry=0;return setTimeout(()=>dialAdvBal(s),10000)}
-  fail(s,'Airtime was not deducted (KSh '+s.balBefore+' before, KSh '+v+' after). The offer did not go through');done();
+  const gaps=[3,5,8,12,15];   /* seconds between looks, about 45s in all */
+  if((s.balChk||0)<gaps.length){const g=gaps[s.balChk||0];s.balChk=(s.balChk||0)+1;addLog('Airtime not deducted yet for '+s.phone+' (KSh '+v+'). Checking again in '+g+' seconds');balSale=s;balSaleTry=0;return setTimeout(()=>dialAdvBal(s),g*1000)}
+  balSale=null;
+  fail(s,'Airtime was not deducted (KSh '+s.balBefore+' before, KSh '+v+' after). Check with the customer before you retry');s.soft=1;done();
 }
 function ussdOne(s,txt){
   s.msg=String(txt).replace(/\s+/g,' ').trim().slice(0,400);
   const t=txt.replace(/\s+/g,' ').trim();
   addLog('USSD reply: '+t.slice(0,90));
+  const other=normPhone(findPhone(t));
+  if(other&&other!==s.phone){   /* a late reply for an earlier customer: settle theirs, keep this one waiting */
+    if(isNoCom(t))return gotSuccess(other,t,1);
+    if(/successfully\s+recommended|purchased a gift bundle/i.test(t))return gotSuccess(other,t);
+    if(/submitted successfully/i.test(t))return gotSubmitted(other,t);
+    if(failish(t))return gotFail(other,t,t.slice(0,160));
+    return;
+  }
   if(isNoCom(t))return gotSuccess(s.phone,t,1,s);   /* success, no commission */
   if(failish(t)){const why=t.slice(0,160);fail(s,why);if(isDup(why))textClient(s,'dup');wantBal(2000);return done()}
   s.status='pending';s.ts=Date.now();wantBal(3000);done();
@@ -1280,7 +1320,8 @@ function balDial(wake){
   const popup=()=>{if(NativeBridge.dialUssdWake)NativeBridge.dialUssdWake(set.balCode,simSlot(),wake);else NativeBridge.dialUssd(set.balCode,simSlot())};
   if(set.balSilent===false||!bnSilent(set.balCode))return popup();
   const w=balWait;
-  setTimeout(()=>{if(!w||balWait!==w)return;set.balSilent=false;save();addLog('Background airtime check got no balance. Using the pop-up instead');popup()},8000);
+  const fall=()=>{if(!w||balWait!==w||window.onSilentFail!==fall)return;window.onSilentFail=null;set.balSilent=false;save();addLog('Background airtime check got no balance. Using the pop-up instead');popup()};
+  window.onSilentFail=fall;setTimeout(fall,5000);
 }
 function refreshBal(q){
   const say=m=>{if(!q)toast(m)};
@@ -1321,9 +1362,9 @@ function bestCard(full){
   else{
     const t=l[0];
     body='<div class="bct"><span class="bcc" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><div class="bcn"><b>'+nm(t)+'</b>'+sub(t)+'</div><div class="bca"><b>KSh '+fmt(t.tot)+'</b><small>'+t.n+(t.n===1?' purchase':' purchases')+'</small></div></div>'
-      +(l.length>1?'<ol class="bcr" start="2">'+l.slice(1,full?10:5).map(r=>'<li><span class="bcrn">'+nm(r)+'</span><span>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x</span></li>').join('')+'</ol>':'');
+      +(!full&&l.length>1?'<ol class="bcr" start="2">'+l.slice(1,5).map(r=>'<li><span class="bcrn">'+nm(r)+'</span><span>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x</span></li>').join('')+'</ol>':'');
   }
-  return '<div class="hd"><h2>Best customer this week</h2><small class="wk">by amount spent \u00b7 resets Monday</small></div><div class="bc">'+body+lb+'</div>';
+  return '<div class="hd"><h2>Best customer this week</h2><small class="wk">by amount spent \u00b7 resets Monday</small></div>'+(full&&l.length?l.slice(0,10).map(custTab).join('')+lb:'<div class="bc">'+body+lb+'</div>');
 }
 /* Typed day totals. Only the difference from what Bn recorded is kept, so later sales still add on top. */
 const recorded=a=>{const b=new Date(a);b.setDate(b.getDate()+1);syncDaily();const m={};Object.entries(daily).forEach(([k,e])=>m[k]=e);sales.forEach(x=>{if(x.status==='success')m[x.id]=[x.t,x.amount]});return Object.values(m).filter(e=>e[0]>=a&&e[0]<+b).reduce((n,e)=>n+e[1],0)};
@@ -1382,7 +1423,7 @@ function priceHint(k){
   const p=a-c;e.innerHTML=p<0?'<b style="color:var(--r,#c0392b)">Loss of KSh '+fmt(-p)+' per sale</b>':'Profit per sale: <b>KSh '+fmt(p)+'</b>';
 }
 function saveOffer(){
-  const name=$('#oName').value.trim(),amount=+$('#oAmt').value,ussd=cleanCode($('#oUssd').value),id=$('#oId').value,cost=costVal('#oCost');
+  const name=$('#oName').value.trim(),amount=+$('#oAmt').value,ussd=$('#oUssd').value.trim(),id=$('#oId').value,cost=costVal('#oCost');
   if(!name||!(amount>0)||!/\bn\b/i.test(ussd)||!/^\*.*#$/.test(ussd))return toast('Add a name, a set price, and a code like *180*5*2*n*2*1#');
   if(isNaN(cost))return toast('Enter a valid Safaricom price');
   if(id){const o=offers.find(x=>x.id===id);Object.assign(o,{name,amount,ussd});if(cost===null)delete o.cost;else o.cost=cost}else{const o={id:uid(),name,amount,ussd,on:true};if(cost!==null)o.cost=cost;offers.push(o)}
@@ -1513,14 +1554,11 @@ function openAdv(id){
   adlg.showModal();
 }
 /* *444*5*3*2*1*n*2#  ->  ["*444#","5","3","2","1","n","2"] */
-/* pasted codes: drop spaces and invisible characters, turn look-alike symbols into * and # */
-function cleanCode(t){return String(t||'').normalize('NFKC').replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,'')}
 function parseUssd(code){
-  const c=cleanCode(code);
-  if(!/^\*[0-9a-z*#]+#$/i.test(c))return null;
+  const c=String(code||'').replace(/\s+/g,'');
+  if(!/^\*[0-9a-z*]+#$/i.test(c))return null;
   const p=c.slice(1,-1).split('*');
-  /* a lone # between stars is a menu reply (*444*#*3...); # anywhere else is a mistake */
-  if(p.length<2||p.some((x,i)=>!/^[0-9a-z]+$/i.test(x)&&!(i&&x==='#')))return null;
+  if(p.length<2||p.some(x=>!x))return null;
   return ['*'+p[0]+'#'].concat(p.slice(1));
 }
 function advCode(steps){
@@ -1604,7 +1642,7 @@ function render(){
   const seg=(cur,opts,v2)=>`<div class="per sub" role="tablist">${opts.map(([k,l])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" onclick="${v2}='${k}';fresh=true;render()">${bdg(l)}</button>`).join('')}</div>`;
   if(tab!=='sell')sellBuilt=false;
   if(tab==='home')v.innerHTML=home();
-  else if(tab==='best')v.innerHTML=bestCard(true);
+  else if(tab==='best')v.innerHTML='<div class="roll">'+bestCard(true)+'</div>';
   else if(tab==='marketing'){const ae=document.activeElement,typing=v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing)v.innerHTML=BX('mkView')}
   else if(tab==='sell'){
     const typing=sellBuilt&&v.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
@@ -1713,7 +1751,15 @@ const Web=(()=>{
   /* every website call has a time limit, so a slow or sleeping server can never hang Bn */
   const api=async(p,o={})=>{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),o.ms||8000);try{const r=await fetch(set.webUrl.replace(/\/+$/,'')+p,{method:o.method||'GET',headers:{'Content-Type':'application/json','x-shop-key':set.webKey},body:o.body,signal:ac.signal});if(!r.ok)throw new Error(r.status===401?'wrong shop key':'error '+r.status);return await r.json()}catch(e){if(e&&e.name==='AbortError')throw new Error('website not answering');throw e}finally{clearTimeout(to)}};
   let last='',pend=[],busy=false;
-  async function publish(){const b=JSON.stringify(offers.filter(offerLive).map(o=>({id:o.id,name:o.name,amount:o.amount})));if(b===last)return;await api('/api/offers',{method:'PUT',body:b});last=b}
+  /* order tracking: only a short status goes to the website, never names, reasons or balances */
+  let tLast='',tAt=0;
+  const tState=s=>s.refunded?'refunded':s.status==='success'?'delivered':s.held?'checking':s.status!=='failed'?'processing':isDup(s.reason)?'already':!s.name?'unavailable':s.soft?'checking':'failed';
+  async function track(){
+    const b=JSON.stringify(sales.filter(s=>s.phone&&!String(s.code).startsWith('SELL')&&Date.now()-s.t<3*864e5).slice(0,400).map(s=>({c:s.code,p:s.phone,o:s.name,a:s.amount,s:tState(s),t:s.t})));
+    if(b===tLast&&Date.now()-tAt<60000)return;
+    try{await api('/api/track',{method:'PUT',body:b});tLast=b;tAt=Date.now()}catch(e){}
+  }
+  async function publish(){await track();const b=JSON.stringify(offers.filter(offerLive).map(o=>({id:o.id,name:o.name,amount:o.amount})));if(b===last)return;await api('/api/offers',{method:'PUT',body:b});last=b}
   let pt2=null,pubBusy=false;
   function publishSoon(){
     if(!on())return;
@@ -1731,10 +1777,9 @@ const Web=(()=>{
     const code=w.receipt||('WEB'+w.id);
     /* already handled from the M-Pesa text (same receipt code, or no receipt but same payer and amount a moment ago) */
     const handled=sales.some(x=>x.code===code)||(!w.receipt&&sales.some(x=>!x.web&&x.amount===w.amount&&x.phone===normPhone(w.buyer)&&Date.now()-x.t<600000));
-    if(handled){const x=sales.find(x=>x.code===code);if(x){x.wid=w.id;save()}}
     if(!handled){
       const o=offers.find(x=>x.id===w.offerId)||offers.find(x=>x.on&&x.amount===w.amount),ph=normPhone(w.to);
-      const s={id:uid(),code,amount:w.amount,phone:ph,client:'Website',name:o?o.name:w.name,ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now(),web:1,wid:w.id};
+      const s={id:uid(),code,amount:w.amount,phone:ph,client:'Website',name:o?o.name:w.name,ussd:'',status:'queued',reason:'',t:Date.now(),ts:Date.now(),web:1};
       if(!ph)fail(s,'Invalid number on web order');else if(!o)fail(s,'Offer no longer exists');else build(s,o);
       if(old&&s.status==='queued'){s.status='failed';s.reason='Was waiting before Bn started. Check you have not already sent it, then tap Retry'}
       sales.unshift(s);addLog('Website order '+w.id+': KSh '+w.amount+' for '+w.to);save();pump();render();
@@ -1751,15 +1796,6 @@ const Web=(()=>{
     }
     looping=false;
   }
-  /* tell the website whether each web order was delivered */
-  let telling=false;
-  setInterval(async()=>{
-    if(telling||!on())return;telling=true;
-    for(const s of sales.filter(s=>s.wid&&(s.status==='success'||s.status==='failed')&&s.told!==s.status)){
-      try{await api('/api/orders/'+s.wid+'/delivery',{method:'POST',body:JSON.stringify({status:s.status})});s.told=s.status;save()}catch(e){break}
-    }
-    telling=false;
-  },8000);
   async function sync(){
     if(on())loop();
     if(!on()||busy)return;busy=true;
@@ -2239,6 +2275,44 @@ function bnHold(q){
 }
 function bnOverride(){lowOver=Date.now()+10*60000;lowFlag=0;addLog('Low airtime hold skipped for 10 minutes');pump();render()}
 
+/* ---------- phonebook: one entry per number, names are the two from the M-Pesa text ---------- */
+let pb=L('bs_pb',{});
+const two=n=>String(n||'').trim().split(/\s+/).slice(0,2).join(' ');
+function pbAdd(ph,name){
+  if(!ph)return;const n=two(name),e=pb[ph];
+  if(e&&(!n||e.n===n))return;
+  pb[ph]={n:n||''};W('bs_pb',pb);
+}
+/* one-time fill from past M-Pesa sales (not typed or website sales) */
+sales.forEach(x=>{if(x.phone&&!pb[x.phone]&&!x.web&&!x.amb&&!String(x.code).startsWith('SELL'))pbAdd(x.phone,x.client)});
+function pbView(){
+  const l=Object.keys(pb).map(p=>({p:p,n:pb[p].n||'No name'})).sort((a,b)=>a.n.localeCompare(b.n));
+  let h='',at='';
+  l.forEach(c=>{const k=c.n[0].toUpperCase();if(k!==at){h+=(at?'</ul>':'')+'<h3>'+esc(k)+'</h3><ul>';at=k}h+='<li onclick="profile(\''+esc(c.p)+'\')"><b>'+esc(c.n)+'</b><span>'+esc(c.p)+'</span></li>'});
+  return '<div class="pbk"><input type="search" placeholder="Search name or number" aria-label="Search phonebook" oninput="pbFind(this.value)"><p class="hint">'+l.length+' saved</p>'+(l.length?h+'</ul>':'<p class="empty">No customers yet.</p>')+'</div>';
+}
+function pbFind(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('.pbk li').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(q));
+  document.querySelectorAll('.pbk h3').forEach(h=>h.hidden=![...h.nextElementSibling.children].some(e=>!e.hidden));
+}
+/* ---------- customer cards and profile ---------- */
+function custTab(r,i){
+  const p=normPhone(r.ph);
+  return '<div class="cc"><span>'+(i+1)+'.</span><div><b>'+esc(r.nm||r.ph||'Customer')+'</b><small>KSh '+fmt(r.tot)+' \u00b7 '+r.n+'x this week</small></div>'+(p?'<button class="btn p" onclick="profile(\''+p+'\')">Profile</button>':'')+'</div>';
+}
+function profile(p){
+  const c=cust[p]||{o:{}},name=(pb[p]&&pb[p].n)||c.n||p,day=new Date().setHours(0,0,0,0);
+  const mine=sales.filter(s=>s.phone===p),today=mine.filter(s=>s.status==='success'&&s.t>=day);
+  const li=(a,b)=>'<li><span>'+esc(a)+'</span><b>'+esc(b)+'</b></li>';
+  let d=document.getElementById('prof');if(!d){d=document.createElement('div');d.id='prof';document.body.appendChild(d)}
+  d.innerHTML='<button class="btn" onclick="this.parentNode.remove()">Back</button><div class="pcard"><div class="pmono" aria-hidden="true">'+esc(String(name).split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())+'</div><h1>'+esc(name)+'</h1><p class="pnum">'+esc(p)+'</p>'
+   +'<div class="btns"><button class="btn p" onclick="callCust(\''+p+'\')">\uD83D\uDCDE Call</button><button class="btn" onclick="bnText(\''+p+'\')">\u2709\uFE0F Message</button></div>'
+   +'<h2>Account</h2><ul>'+li('All purchases',c.c||0)+li('Total spent','KSh '+fmt(c.t||0))+li('Last purchase',c.l?new Date(c.l).toLocaleDateString():'None yet')+'</ul>'
+   +'<h2>Today: '+today.length+' bought</h2><ul>'+today.map(s=>li(s.name||'Offer','KSh '+s.amount)).join('')+'</ul>'
+   +'<h2>Offers they buy</h2><ul>'+Object.entries(c.o||{}).sort((a,b)=>b[1]-a[1]).map(e=>li(e[0],e[1]+'x')).join('')+'</ul></div>';
+}
+function callCust(p){if(window.NativeBridge&&NativeBridge.openDialer)NativeBridge.openDialer(p);else toast('Calling works in the installed app')}
 /* ---------- customers ---------- */
 let cust=L('bs_cust',{});
 function custSync(){
@@ -2582,7 +2656,7 @@ function bnRp(k){rpk=k;fresh=true;render()}
 function bnCf(k){cf=k;fresh=true;render()}
 const segS=(cur,opts,fn)=>'<div class="per mini" role="tablist">'+opts.map(o=>'<button role="tab" aria-selected="'+(o[0]===cur)+'" class="'+(o[0]===cur?'on':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
 const teamOwner=()=>!!(window.Team&&Team.isOwner&&Team.isOwner());
-const MORE={reports:'Reports',customers:'Customers',team:'Team',alerts:'Alerts',health:'Health',backup:'Backup'};
+const MORE={reports:'Reports',customers:'Customers',phonebook:'Phonebook',team:'Team',alerts:'Alerts',health:'Health',backup:'Backup'};
 function moreAllowed(k){return k==='team'?teamOwner():!(document.body.classList.contains('att')&&(k==='alerts'||k==='backup'))}
 const bnSection=()=>mt==='amb'?'customers':mt;
 const bnTeamOwner=()=>teamOwner();
@@ -2590,7 +2664,7 @@ function moreSeg(){return '<div class="mhead"><h2>'+MORE[bnSection()]+'</h2></di
 function bnIsTeam(){return mt==='team'&&teamOwner()}
 function bnMore(){
   if(mt!=='amb'&&!moreAllowed(mt))mt='reports';
-  return moreSeg()+(mt==='reports'?repView():mt==='customers'||mt==='amb'?custView():mt==='health'?healthView():mt==='alerts'?alertsView()+holdView():backupView());
+  return moreSeg()+(mt==='reports'?repView():mt==='customers'||mt==='amb'?custView():mt==='phonebook'?pbView():mt==='health'?healthView():mt==='alerts'?alertsView()+holdView():backupView());
 }
 function repView(){
   const l=range(rpk),S=summ(l),top=byOffer(l);

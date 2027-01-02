@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track my order</title>
+<style>body{margin:0;padding:24px 16px;background:#f2fbf1;color:#14231a;font:16px/1.5 system-ui,sans-serif}main{max-width:420px;margin:auto}h1{font-family:Georgia,serif;color:#0e7a34}input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font:inherit;border-radius:10px;border:1px solid #d5ecd3}button{background:#0e7a34;color:#fff;font-weight:700}#r{background:#fff;border-radius:12px;padding:16px;margin-top:14px}#r:empty{display:none}</style>
+<main><a href="/">&larr; Back</a><h1>Track my order</h1>
+<form id="f"><input id="p" inputmode="tel" placeholder="Phone number, e.g. 0712345678" aria-label="Phone number" required><input id="c" placeholder="M-Pesa code from your message" aria-label="M-Pesa code" autocapitalize="characters" required><button>Check</button></form><div id="r" aria-live="polite"></div></main>
+<script>
+const M={delivered:['Delivered','Your package was sent.'],processing:['Payment received','We are working on your order. This page updates by itself.'],checking:['Being checked','We are confirming your order. Please contact us before paying again.'],already:['Not delivered','This number had already received the offer. Contact us for help.'],unavailable:['Offer unavailable','We received your money, but no offer is available for it at the moment. Contact us.'],failed:['Not delivered','We received your money but the package did not go through. Contact us.'],refunded:['Refunded','This payment was marked as refunded.']};
+const $=i=>document.getElementById(i);let tm;
+async function check(){
+  clearTimeout(tm);let h,t;
+  try{const res=await fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('p').value,code:$('c').value})}),j=await res.json();
+    if(!res.ok)[h,t]=['Please check',j.error];
+    else if(!j.found)[h,t]=j.offline?['Cannot check right now','Our system has not updated recently. Do not pay again. Try later or contact us.']:['Not found yet','We have no payment with this code for this number. Check both. If you just paid, wait 2 minutes.'];
+    else{[h,t]=M[j.status]||M.checking;t=(j.name?j.name+', ':'')+'KSh '+j.amount+'. '+t;if(j.status==='processing')tm=setTimeout(check,15000)}
+  }catch(e){[h,t]=['No connection','Check your internet and try again.']}
+  $('r').innerHTML='';const b=document.createElement('h2'),q=document.createElement('p');b.textContent=h;q.textContent=t;$('r').append(b,q);
+}
+$('f').onsubmit=e=>{e.preventDefault();check()};$('p').oninput=$('c').oninput=()=>clearTimeout(tm);
+</script></html>

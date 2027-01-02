@@ -95,6 +95,17 @@ public class Bridge {
 
     /** M-Pesa texts in the phone inbox newer than "since" (ms), so the page can catch up on any it missed. */
     /** Opens the SIM Toolkit for a refund. */
+    /** Opens the phone's dialer with the number filled in; the owner presses call. */
+    @JavascriptInterface
+    public void openDialer(String phone) {
+        try {
+            ctx.startActivity(new android.content.Intent(android.content.Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(phone)))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            toast("Could not open the dialer");
+        }
+    }
+
     @JavascriptInterface
     public String startRefund(String phone, String amount, int sim) {
         try {
@@ -273,6 +284,7 @@ public class Bridge {
                     @Override
                     public void onReceiveUssdResponseFailed(TelephonyManager t, String request, int failureCode) {
                         js("try{addLog('Background code FAILED, error " + failureCode + "')}catch(e){}");
+                        js("window.onSilentFail&&window.onSilentFail()");
                         toast("Background dial got no reply (code " + failureCode + "). Check the sale before resending.");
                     }
                 }, MAIN);
